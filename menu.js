@@ -574,7 +574,7 @@ const DATA={
  "meals": {
   "b1": [
    "Raspberry almond crunch",
-   "Dry-toast the oats and chopped almonds. Cool, then layer with yoghurt, cinnamon and berries. Boil imported frozen berries for 1 minute and cool them first."
+   "If using imported frozen berries, boil them for at least 1 minute and let them cool. Dry-toast the oats and chopped almonds. Cool the oats and almonds, then layer with yoghurt, cinnamon and berries."
   ],
   "b2": [
    "Chocolate banana overnight oats",
@@ -582,11 +582,11 @@ const DATA={
   ],
   "b3": [
    "Banana oat pancakes",
-   "Blend oats, banana, egg and 50 g of the yoghurt. Brush a nonstick pan with oil. Cook small pancakes over medium heat until set. Add the berries and remaining yoghurt."
+   "If using imported frozen berries, boil them for at least 1 minute and let them cool. Blend oats, banana, egg and 50 g of the yoghurt. Brush a nonstick pan with oil. Cook small pancakes over medium heat until set. Add the berries and remaining yoghurt."
   ],
   "s1": [
    "Iced latte, eggs and kiwi",
-   "Boil the eggs until firm. Pour espresso over ice with the milk. Split the snack across the day if you prefer."
+   "Boil the eggs until firm. Pour espresso over ice with the milk. Slice the kiwi and serve alongside, or save it for later."
   ],
   "s2": [
    "Kiwi and almond pot",
@@ -598,11 +598,11 @@ const DATA={
   ],
   "l1": [
    "Smoky garlic chicken bowl",
-   "Season diced chicken with smoked paprika and black pepper. Sear in oil, adding garlic near the end. Warm the beans with the cooked rice. Add diced veg and spoon over lemon yoghurt."
+   "Cook the rice or reheat a prepared portion until steaming hot. Season diced chicken with smoked paprika and black pepper. Sear in oil, adding garlic near the end. Warm the beans with the cooked rice. Mix the lemon juice into the yoghurt. Top the bowl with diced cucumber, pepper and the dressing."
   ],
   "d1": [
    "Teriyaki salmon and wedges",
-   "Air-fry oiled wedges at 200\u00b0C. Add broccoli for the last 7 minutes. Bake salmon at 180\u00b0C, brushing on honey, soy and garlic near the end. Start checking after 10 minutes and cook to 63\u00b0C."
+   "Air-fry oiled wedges at 200°C. Add broccoli for the last 7 minutes. Bake salmon at 180°C, brushing on honey, soy and garlic near the end. Start checking the salmon after 10 minutes."
   ],
   "l2": [
    "Two toasted chicken wraps",
@@ -610,7 +610,7 @@ const DATA={
   ],
   "d2": [
    "Double smash burger and fries",
-   "Air-fry thin, oiled fries at 200\u00b0C. Smash two 80 g beef balls in a hot pan. Flip when browned and cook to 71\u00b0C. Mix ketchup and yoghurt for the toasted bun. Toss shredded cabbage and carrot with lemon."
+   "Air-fry thin, oiled fries at 200°C. Smash two 80 g beef balls in a hot pan. Flip when browned and finish cooking both patties. Mix ketchup and yoghurt for the toasted bun. Toss shredded cabbage and carrot with lemon."
   ],
   "l3": [
    "Black pepper chicken stir-fry",
@@ -618,11 +618,11 @@ const DATA={
   ],
   "d3": [
    "Lemon cream cod and potatoes",
-   "Roast diced potatoes and carrots with the oil at 200\u00b0C. Add broccoli near the end. Simmer the cod gently in cream, garlic and a splash of water until it flakes. Add lemon off the heat."
+   "Roast diced potatoes and carrots with the oil at 200°C. Add broccoli near the end. Simmer the cod gently in cream, garlic and a splash of water until it flakes. Add lemon off the heat."
   ],
   "l4": [
    "Crispy chicken tacos",
-   "Toss shredded veg with lemon and 35 g yoghurt. Coat chicken strips in the other 15 g, crushed cornflakes and paprika. Mist with oil and air-fry at 190\u00b0C to 74\u00b0C inside. Start checking at 10 minutes. Fill the tortillas and serve extra slaw alongside."
+   "Toss shredded veg with lemon and 35 g yoghurt. Coat chicken strips in the other 15 g, crushed cornflakes and paprika. Mist with oil and air-fry at 190°C until cooked through. Start checking at 10 minutes. Fill the tortillas and serve extra slaw alongside."
   ],
   "d4": [
    "Creamy garlic chicken pasta",
@@ -638,11 +638,11 @@ const DATA={
   ],
   "l6": [
    "Cornflake chicken burger",
-   "Mix 35 g yoghurt with ketchup. Coat flattened chicken in the other 15 g, crushed cornflakes and cayenne. Brush with oil and air-fry at 190\u00b0C to 74\u00b0C inside. Serve on the toasted bun with sauce and lemon slaw."
+   "Mix 35 g yoghurt with ketchup. Coat flattened chicken in the other 15 g, crushed cornflakes and cayenne. Brush with oil and air-fry at 190°C until cooked through. Toss the cabbage and carrot with lemon juice. Serve on the toasted bun with sauce and lemon slaw."
   ],
   "d6": [
    "Garlic steak, prawns and fries",
-   "Use half the oil on the fries and air-fry at 200\u00b0C. Sear the steak in the remaining oil. Rest it while you stir-fry broccoli and pepper. Add garlic and cooked prawns last, just long enough to heat through."
+   "Use half the oil on the fries and air-fry at 200°C. Sear the steak in the remaining oil. Rest it while you stir-fry broccoli and pepper. Add garlic and cooked prawns last, just long enough to heat through."
   ],
   "l7": [
    "Prawn and egg fried rice",
@@ -650,7 +650,7 @@ const DATA={
   ],
   "d7": [
    "Loaded chicken fries",
-   "Air-fry oiled fries at 200\u00b0C. Sear chicken in a nonstick pan with smoked paprika, chilli and garlic. Warm the beans with salsa. Spoon over fries just before eating. Top with yoghurt and serve with cucumber and cabbage."
+   "Air-fry oiled fries at 200°C. Sear chicken in a nonstick pan with smoked paprika, chilli and garlic. Warm the beans with salsa. Spoon over fries just before eating. Top with yoghurt and serve with cucumber and cabbage."
   ],
   "quick": [
    "Banana almond bowl",
