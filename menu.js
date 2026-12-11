@@ -564,7 +564,7 @@ const DATA={
   "bun": "https://www.matvaretabellen.no/hamburgerbrod-fint-kjopt/",
   "choc": "https://www.matvaretabellen.no/sjokolade-mork-70-kakao/",
   "wrap": "https://kassal.app/vare/89934-tortilla-whole-wheat-medium-8-pack-320g-santa-maria-7311311020636",
-  "yog": "https://www.tine.no/merkevarer/tine-yoghurt/produkter/tine-yoghurt-naturell-gresk-type-430g",
+  "yog": "https://www.tine.no/produkter/tine-yoghurt-gresk-naturell",
   "cream": "https://www.tine.no/merkevarer/tine-fl%C3%B8te/produkter/tine-matfl%C3%B8te-laktosefri",
   "milk": "https://www.tine.no/merkevarer/tine-laktosefri/produkter/tine-laktosefri-lettmelk-0-5-fett",
   "skyr": "https://www.skyr.no/produkter/skyr-naturell",

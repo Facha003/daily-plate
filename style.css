@@ -19,3 +19,5 @@ body.open{overflow:hidden}dialog{width:min(545px,100%);max-height:92vh;max-heigh
 @media(max-width:355px){.hero .desc{padding-left:10px;padding-right:7px}.hero .line .btn{padding:8px;font-size:.875rem}.hero .icon:not(.heart){height:38px;width:38px}.days span{font-size:.75rem}.ring{display:none}.meal .thumb{width:42px;height:48px}.nutrition{grid-template-columns:.82fr 1.25fr}.modalfoot{padding-left:11px;padding-right:11px}.modalbody{padding-left:12px;padding-right:12px}}
 
 .phone{display:none}@media(min-width:1024px){nav{margin-right:0}.phone{display:flex;align-items:center;gap:6px;border:1px solid var(--edge);background:white;min-height:43px;padding:0 14px;border-radius:24px;font-size:.9rem;font-weight:600;color:var(--green)}.phone:hover{background:var(--pale)}}
+
+.item .translation{display:block;font-size:.855rem;margin-top:2px;line-height:1.35}.item .grow{overflow-wrap:anywhere}.item strong{white-space:nowrap}.shopnote{margin:0 0 16px}.item [lang=nb]{hyphens:auto}
