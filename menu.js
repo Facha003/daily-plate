@@ -1,25 +1,25 @@
 const DATA={
  "r": {
   "b1": {
-   "yog": 200,
-   "oats": 65,
-   "berry": 100,
+   "yog": 150,
+   "oats": 75,
+   "berry": 80,
    "nut": 20
   },
   "b2": {
-   "oats": 70,
+   "oats": 80,
    "milk": 100,
-   "yog": 200,
+   "yog": 150,
    "banana": 100,
    "choc": 10
   },
   "b3": {
    "oats": 60,
-   "egg": 55,
+   "egg": 110,
    "banana": 100,
    "oil": 3,
-   "yog": 150,
-   "berry": 100
+   "yog": 85,
+   "berry": 80
   },
   "s1": {
    "milk": 400,
@@ -29,30 +29,31 @@ const DATA={
   "s2": {
    "milk": 300,
    "kiwi": 80,
-   "yog": 150,
+   "yog": 100,
    "nut": 20
   },
   "s3": {
    "milk": 400,
-   "yog": 100,
    "kiwi": 80,
+   "yog": 80,
    "nut": 20
   },
   "l1": {
    "thigh": 175,
-   "rice": 75,
-   "bean": 80,
+   "rice": 90,
    "cucumber": 80,
    "pepper": 80,
+   "cabbage": 80,
    "yog": 40,
    "garlic": 5,
    "lemon": 10,
    "oil": 5
   },
   "d1": {
-   "salmon": 150,
-   "potato": 250,
-   "broccoli": 160,
+   "salmon": 125,
+   "potato": 325,
+   "carrot": 120,
+   "pepper": 80,
    "honey": 10,
    "soy": 10,
    "garlic": 5,
@@ -61,7 +62,7 @@ const DATA={
   "l2": {
    "thigh": 150,
    "wrap": 80,
-   "bean": 80,
+   "carrot": 100,
    "salsa": 40,
    "pepper": 80,
    "cucumber": 80,
@@ -69,7 +70,7 @@ const DATA={
    "oil": 5
   },
   "d2": {
-   "beef": 160,
+   "beef": 200,
    "bun": 70,
    "potato": 200,
    "oil": 5,
@@ -90,14 +91,14 @@ const DATA={
    "garlic": 5
   },
   "d3": {
-   "cod": 200,
+   "salmon": 125,
    "potato": 300,
-   "broccoli": 150,
-   "carrot": 60,
-   "cream": 50,
+   "spinach": 150,
+   "carrot": 100,
+   "yog": 60,
    "lemon": 10,
    "garlic": 5,
-   "oil": 10
+   "oil": 5
   },
   "l4": {
    "thigh": 150,
@@ -111,11 +112,12 @@ const DATA={
   },
   "d4": {
    "thigh": 150,
-   "pasta": 80,
-   "cream": 50,
-   "broccoli": 160,
+   "pasta": 95,
+   "spinach": 150,
+   "yog": 60,
    "garlic": 5,
-   "onion": 20
+   "onion": 20,
+   "oil": 5
   },
   "l5": {
    "thigh": 175,
@@ -129,8 +131,8 @@ const DATA={
    "oil": 5
   },
   "d5": {
-   "salmon": 150,
-   "rice": 75,
+   "salmon": 125,
+   "rice": 90,
    "cucumber": 80,
    "carrot": 80,
    "honey": 10,
@@ -151,28 +153,27 @@ const DATA={
    "lemon": 10
   },
   "d6": {
-   "steak": 150,
-   "shrimp": 50,
-   "potato": 300,
+   "beef": 200,
+   "potato": 325,
    "oil": 10,
    "garlic": 5,
-   "broccoli": 150,
-   "pepper": 70
+   "cabbage": 150,
+   "pepper": 80
   },
   "l7": {
-   "shrimp": 150,
+   "thigh": 150,
    "egg": 110,
-   "rice": 75,
-   "oil": 5,
-   "carrot": 70,
+   "rice": 70,
+   "carrot": 100,
    "pepper": 80,
    "onion": 20,
-   "soy": 10
+   "soy": 10,
+   "oil": 5
   },
   "d7": {
    "thigh": 175,
-   "potato": 250,
-   "bean": 80,
+   "potato": 300,
+   "carrot": 80,
    "salsa": 50,
    "oil": 5,
    "yog": 50,
@@ -446,6 +447,55 @@ const DATA={
    31.9,
    43.9,
    11
+  ],
+  "breast": [
+   111,
+   23,
+   0,
+   2.1,
+   0
+  ],
+  "spinach": [
+   19,
+   2.2,
+   0.2,
+   0.6,
+   2
+  ],
+  "bread": [
+   239,
+   9.3,
+   40.6,
+   3.1,
+   6
+  ],
+  "white": [
+   355,
+   7.5,
+   79.6,
+   0.7,
+   0
+  ],
+  "blue": [
+   46,
+   0,
+   9,
+   0.5,
+   3
+  ],
+  "olive": [
+   892,
+   0.2,
+   0,
+   99,
+   0
+  ],
+  "milk1": [
+   35,
+   3.5,
+   3.1,
+   1,
+   0
   ]
  },
  "week": [
@@ -493,42 +543,37 @@ const DATA={
   ]
  ],
  "qty": {
-  "yog": 2100,
-  "oats": 455,
-  "berry": 500,
+  "yog": 1700,
+  "oats": 505,
+  "berry": 400,
   "nut": 140,
-  "thigh": 1350,
-  "rice": 300,
-  "bean": 240,
+  "thigh": 1500,
+  "rice": 325,
   "cucumber": 440,
-  "pepper": 450,
+  "pepper": 540,
+  "cabbage": 590,
   "garlic": 45,
   "lemon": 70,
   "oil": 79,
   "milk": 2800,
-  "egg": 550,
+  "egg": 660,
   "kiwi": 560,
-  "salmon": 300,
-  "potato": 1300,
-  "broccoli": 620,
+  "salmon": 375,
+  "potato": 1450,
+  "carrot": 850,
   "honey": 20,
   "soy": 40,
   "banana": 400,
   "choc": 20,
   "wrap": 160,
   "salsa": 90,
-  "beef": 160,
+  "beef": 400,
   "bun": 140,
   "ketchup": 35,
-  "cabbage": 360,
-  "carrot": 480,
   "onion": 90,
-  "cod": 200,
-  "cream": 100,
+  "spinach": 300,
   "corn": 40,
-  "pasta": 160,
-  "steak": 150,
-  "shrimp": 200
+  "pasta": 175
  },
  "urls": {
   "thigh": "https://www.matvaretabellen.no/kylling-overlar-lar-uten-larklubbe-uten-skinn-ra/",
@@ -569,9 +614,956 @@ const DATA={
   "milk": "https://www.tine.no/merkevarer/tine-laktosefri/produkter/tine-laktosefri-lettmelk-0-5-fett",
   "skyr": "https://www.skyr.no/produkter/skyr-naturell",
   "berries": "https://www.mattilsynet.no/mat-og-drikke/forbrukere/frukt-baer-og-gronnsaker-bor-skylles-eller-kokes",
-  "ricesafe": "https://www.mattilsynet.no/mat-og-drikke/forbrukere/kokt-ris-og-pasta-som-star-fremme-kan-lage-giftstoffer"
+  "ricesafe": "https://www.mattilsynet.no/mat-og-drikke/forbrukere/kokt-ris-og-pasta-som-star-fremme-kan-lage-giftstoffer",
+  "breast": "https://www.matvaretabellen.no/kylling-filet-uten-skinn-ra/",
+  "spinach": "https://www.matvaretabellen.no/spinat-fryst-ra/",
+  "bread": "https://www.matvaretabellen.no/brod-grovt-50-75-kjopt/",
+  "white": "https://www.matvaretabellen.no/ris-polert-jasminris-torr/",
+  "blue": "https://www.matvaretabellen.no/blabaer-fryst/",
+  "olive": "https://www.matvaretabellen.no/olivenolje/",
+  "milk1": "https://www.tine.no/merkevarer/tine-laktosefri/produkter/tine-laktosefri-lettmelk-1fett-1%2C75L"
  },
  "meals": {
+  "b1": [
+   "Raspberry almond crunch",
+   "Dry-toast the {oats} and chopped {nut} in a pan. Let them cool. Layer with {yog}, {berry} and a pinch of cinnamon."
+  ],
+  "b2": [
+   "Chocolate banana overnight oats",
+   "Mash half the {banana} and mix with {milk}, {oats} and {yog}. Cover and refrigerate overnight. Top with the rest of the fruit and {choc} in the morning."
+  ],
+  "b3": [
+   "Banana oat pancakes",
+   "Blend the {oats}, {banana}, {egg} and 35 g of the {yog}. Let the batter rest for 5 minutes. Brush a nonstick pan with {oil}. Cook small pancakes on medium heat until fully set on both sides. Serve with {berry} and the remaining {yog}."
+  ],
+  "s1": [
+   "Iced latte, eggs and kiwi",
+   "Boil the eggs until firm. Pour the {milk} over ice with optional espresso. Slice the {kiwi} and serve alongside."
+  ],
+  "s2": [
+   "Kiwi and almond pot",
+   "Top the {yog} with chopped {kiwi} and {nut}. Serve the {milk} cold or use it for a latte."
+  ],
+  "s3": [
+   "Kiwi crunch and a latte",
+   "Spoon the {yog} over chopped {kiwi} and sprinkle with {nut}. Use the {milk} for a latte or split it into two drinks."
+  ],
+  "l1": [
+   "Smoky garlic chicken bowl",
+   "Cook the {rice} according to the pack. Season diced {thigh} with smoked paprika and pepper. Sear in {oil} and add {garlic} near the end. Combine {lemon} and {yog}. Layer the grain, cooked meat, diced {cucumber}, {pepper} and shredded {cabbage}. Drizzle with the dressing."
+  ],
+  "d1": [
+   "Teriyaki salmon and wedges",
+   "Cut the {potato} into wedges, toss with {oil} and roast at 200°C. Roast the {carrot} sticks and sliced {pepper} alongside until tender. Check wedges at 20 minutes and roast until golden. Bake the {salmon} at 180°C, brushing with {honey}, {soy} and {garlic} towards the end. Start checking the centre after 10 minutes."
+  ],
+  "l2": [
+   "Two toasted chicken wraps",
+   "Sear strips of {thigh} in {oil} with paprika and chilli. Top the warm {wrap} with the filling, {salsa} and shredded {carrot}. Fold and toast until crisp. Dip sliced {cucumber} and {pepper} in {yog}."
+  ],
+  "d2": [
+   "Double smash burger and fries",
+   "Air-fry thin {potato} fries in {oil} at 200°C until crisp, checking at 15 minutes. Smash two 100 g balls of {beef} in a hot pan. Flip once browned and finish cooking. Mix {ketchup} and {yog} for the toasted {bun}. Toss shredded {cabbage} and {carrot} with {lemon}."
+  ],
+  "l3": [
+   "Black pepper chicken stir-fry",
+   "Cook the {rice}. Brown sliced {thigh} in half the {oil} and set aside when fully cooked. Stir-fry {carrot}, {pepper} and {onion} in the remaining oil. Return the meat with {garlic}, {soy}, a splash of water and cracked pepper. Serve on the {rice}."
+  ],
+  "d3": [
+   "Lemon salmon and potatoes",
+   "Roast diced {potato} and {carrot} with {oil} at 200°C until tender, checking after 20 minutes. Bake the {salmon} at 180°C until done, checking after 10 minutes. Cook the {spinach} with {garlic} according to the pack, letting excess liquid evaporate. Take the pan off the heat and stir in {yog} and {lemon}. Serve with the roast vegetables."
+  ],
+  "l4": [
+   "Crispy chicken tacos",
+   "Mix shredded {cabbage} and {carrot} with {lemon} and 35 g of {yog}. Coat strips of {thigh} with the other 15 g of {yog}, crushed {corn} and smoked paprika. Mist with {oil} and air-fry at 190°C, checking after 10 minutes. Fill the warm {wrap} and serve extra slaw alongside."
+  ],
+  "d4": [
+   "Creamy garlic chicken pasta",
+   "Cook the {pasta}, reserving some cooking water. Brown diced {thigh} in {oil} until cooked through. Add {garlic} and {spinach} and cook according to the pack. Remove from the heat and stir in {yog} and a splash of cooking water. Toss with the {pasta} and finish with {onion}."
+  ],
+  "l5": [
+   "Lemon pepper chicken pasta salad",
+   "Boil the {pasta} as directed. Sear peppered {thigh} in {oil}, adding {garlic} near the end. Cool the cooked meat and {pasta} promptly. Stir {lemon} into the {yog}. Toss with diced {cucumber}, {pepper}, {onion} and {pasta}, then top with sliced meat."
+  ],
+  "d5": [
+   "Honey chilli salmon rice bowl",
+   "Cook the {rice}. Toss {cucumber} and {carrot} ribbons in {lemon}. Sear cubed {salmon} in a nonstick pan. Lower the heat and glaze with {honey}, {soy}, {garlic} and chilli flakes. Serve on {rice} with the vegetables and {onion}."
+  ],
+  "l6": [
+   "Cornflake chicken burger",
+   "Mix 35 g of {yog} with {ketchup}. Coat flattened {thigh} in the other 15 g of {yog}, crushed {corn} and cayenne. Brush with {oil} and air-fry at 190°C, checking after 10 minutes. Toss shredded {cabbage} and {carrot} with {lemon}. Serve on the toasted {bun} with sauce and slaw."
+  ],
+  "d6": [
+   "Garlic beef patties and fries",
+   "Use half the {oil} on {potato} fries and air-fry at 200°C until crisp, checking after 15 minutes. Form two thin patties from the {beef} and brown both sides in the remaining oil. Add {garlic} for the final minute and cook through. Sauté shredded {cabbage} and sliced {pepper} in the same pan."
+  ],
+  "l7": [
+   "Chicken and egg fried rice",
+   "Cook the {rice} or use a properly chilled portion. Scramble the eggs in a little {oil} and set aside. Stir-fry diced {thigh} until cooked through in the remaining oil. Add finely diced {carrot} and {pepper}. Stir in the {rice}, {soy}, eggs and {onion} and heat through."
+  ],
+  "d7": [
+   "Loaded chicken fries",
+   "Toss {potato} fries in {oil} and air-fry at 200°C until crisp, checking at 15 minutes. Sear diced {thigh} in a nonstick pan with smoked paprika, chilli and {garlic}. Spoon over the fries with {salsa} and {yog}. Serve with shredded {carrot}, {cabbage} and sliced {cucumber}."
+  ],
+  "quick": [
+   "Banana almond bowl",
+   "Slice the {banana}. Stir the {oats} into the {yog} with a splash of water. Top with fruit, crushed {nut} and cinnamon."
+  ]
+ },
+ "names": {
+  "thigh": "chicken thigh",
+  "rice": "dry brown rice",
+  "bean": "drained black beans",
+  "cucumber": "cucumber",
+  "pepper": "red pepper",
+  "yog": "Greek yoghurt",
+  "garlic": "garlic",
+  "lemon": "lemon juice",
+  "oil": "oil",
+  "salmon": "salmon",
+  "potato": "potatoes",
+  "broccoli": "broccoli",
+  "honey": "honey",
+  "soy": "soy sauce",
+  "oats": "oats",
+  "berry": "raspberries",
+  "nut": "almonds",
+  "egg": "egg",
+  "kiwi": "kiwi",
+  "milk": "milk",
+  "banana": "banana",
+  "choc": "dark chocolate",
+  "wrap": "tortilla",
+  "salsa": "salsa",
+  "beef": "lean beef mince",
+  "bun": "bun",
+  "ketchup": "ketchup",
+  "cabbage": "cabbage",
+  "carrot": "carrot",
+  "onion": "spring onion",
+  "cod": "cod",
+  "cream": "cooking cream",
+  "corn": "cornflakes",
+  "pasta": "dry wholewheat pasta",
+  "steak": "sirloin steak",
+  "shrimp": "cooked peeled prawns",
+  "breast": "chicken breast, skinless",
+  "spinach": "frozen spinach",
+  "bread": "wholegrain bread",
+  "white": "jasmine rice, dry",
+  "blue": "blueberries",
+  "olive": "olive oil",
+  "milk1": "lactose-free milk, 1%"
+ },
+ "legacy": {
+  "b1": {
+   "yog": 200,
+   "oats": 65,
+   "berry": 100,
+   "nut": 20
+  },
+  "b2": {
+   "oats": 70,
+   "milk": 100,
+   "yog": 200,
+   "banana": 100,
+   "choc": 10
+  },
+  "b3": {
+   "oats": 60,
+   "egg": 55,
+   "banana": 100,
+   "oil": 3,
+   "yog": 150,
+   "berry": 100
+  },
+  "s1": {
+   "milk": 400,
+   "egg": 110,
+   "kiwi": 80
+  },
+  "s2": {
+   "milk": 300,
+   "kiwi": 80,
+   "yog": 150,
+   "nut": 20
+  },
+  "s3": {
+   "milk": 400,
+   "yog": 100,
+   "kiwi": 80,
+   "nut": 20
+  },
+  "l1": {
+   "thigh": 175,
+   "rice": 75,
+   "bean": 80,
+   "cucumber": 80,
+   "pepper": 80,
+   "yog": 40,
+   "garlic": 5,
+   "lemon": 10,
+   "oil": 5
+  },
+  "d1": {
+   "salmon": 150,
+   "potato": 250,
+   "broccoli": 160,
+   "honey": 10,
+   "soy": 10,
+   "garlic": 5,
+   "oil": 5
+  },
+  "l2": {
+   "thigh": 150,
+   "wrap": 80,
+   "bean": 80,
+   "salsa": 40,
+   "pepper": 80,
+   "cucumber": 80,
+   "yog": 30,
+   "oil": 5
+  },
+  "d2": {
+   "beef": 160,
+   "bun": 70,
+   "potato": 200,
+   "oil": 5,
+   "ketchup": 20,
+   "yog": 30,
+   "cabbage": 100,
+   "carrot": 60,
+   "lemon": 10
+  },
+  "l3": {
+   "thigh": 200,
+   "rice": 75,
+   "carrot": 80,
+   "pepper": 70,
+   "onion": 20,
+   "oil": 8,
+   "soy": 10,
+   "garlic": 5
+  },
+  "d3": {
+   "cod": 200,
+   "potato": 300,
+   "broccoli": 150,
+   "carrot": 60,
+   "cream": 50,
+   "lemon": 10,
+   "garlic": 5,
+   "oil": 10
+  },
+  "l4": {
+   "thigh": 150,
+   "wrap": 80,
+   "corn": 20,
+   "oil": 5,
+   "cabbage": 90,
+   "carrot": 70,
+   "yog": 50,
+   "lemon": 10
+  },
+  "d4": {
+   "thigh": 150,
+   "pasta": 80,
+   "cream": 50,
+   "broccoli": 160,
+   "garlic": 5,
+   "onion": 20
+  },
+  "l5": {
+   "thigh": 175,
+   "pasta": 80,
+   "yog": 50,
+   "lemon": 10,
+   "cucumber": 100,
+   "pepper": 70,
+   "onion": 15,
+   "garlic": 5,
+   "oil": 5
+  },
+  "d5": {
+   "salmon": 150,
+   "rice": 75,
+   "cucumber": 80,
+   "carrot": 80,
+   "honey": 10,
+   "lemon": 10,
+   "soy": 10,
+   "onion": 15,
+   "garlic": 5
+  },
+  "l6": {
+   "thigh": 175,
+   "bun": 70,
+   "corn": 20,
+   "oil": 5,
+   "ketchup": 15,
+   "yog": 50,
+   "cabbage": 100,
+   "carrot": 60,
+   "lemon": 10
+  },
+  "d6": {
+   "steak": 150,
+   "shrimp": 50,
+   "potato": 300,
+   "oil": 10,
+   "garlic": 5,
+   "broccoli": 150,
+   "pepper": 70
+  },
+  "l7": {
+   "shrimp": 150,
+   "egg": 110,
+   "rice": 75,
+   "oil": 5,
+   "carrot": 70,
+   "pepper": 80,
+   "onion": 20,
+   "soy": 10
+  },
+  "d7": {
+   "thigh": 175,
+   "potato": 250,
+   "bean": 80,
+   "salsa": 50,
+   "oil": 5,
+   "yog": 50,
+   "garlic": 5,
+   "cucumber": 100,
+   "cabbage": 70
+  },
+  "quick": {
+   "yog": 300,
+   "oats": 80,
+   "banana": 100,
+   "nut": 15
+  }
+ },
+ "fuel": {
+  "banana": 100,
+  "bread": 50,
+  "honey": 10
+ },
+ "prices": {
+  "thigh": 175,
+  "breast": 159,
+  "beef": 210,
+  "steak": 410,
+  "salmon": 165,
+  "egg": 4.5,
+  "yog": 67,
+  "skyr": 96,
+  "milk": 32.5,
+  "milk1": 33,
+  "cream": 120,
+  "rice": 40,
+  "white": 34,
+  "oats": 25,
+  "pasta": 36,
+  "wrap": 86,
+  "bun": 70,
+  "bread": 44,
+  "corn": 62,
+  "nut": 155,
+  "choc": 300,
+  "berry": 162,
+  "blue": 88,
+  "banana": 36,
+  "kiwi": 8,
+  "potato": 22,
+  "spinach": 49,
+  "cucumber": 65,
+  "carrot": 25,
+  "pepper": 83,
+  "cabbage": 25,
+  "onion": 190,
+  "garlic": 140,
+  "lemon": 55,
+  "oil": 46,
+  "olive": 180,
+  "soy": 115,
+  "salsa": 58,
+  "ketchup": 42,
+  "honey": 138
+ },
+ "micros": {
+  "thigh": [
+   1,
+   0,
+   9,
+   0.7,
+   8,
+   0.2,
+   24,
+   13,
+   3,
+   307,
+   1.4
+  ],
+  "oats": [
+   0,
+   0,
+   55,
+   4.1,
+   36,
+   0,
+   128,
+   3,
+   0,
+   413,
+   2.7
+  ],
+  "berry": [
+   0,
+   0,
+   28,
+   1,
+   31,
+   0,
+   23,
+   0,
+   24,
+   190,
+   0.3
+  ],
+  "nut": [
+   0,
+   0,
+   260,
+   3.4,
+   76,
+   0,
+   260,
+   2,
+   1,
+   745,
+   3.3
+  ],
+  "egg": [
+   60,
+   2.5,
+   55,
+   2,
+   68,
+   1.3,
+   13,
+   22,
+   0,
+   140,
+   1.4
+  ],
+  "banana": [
+   0,
+   0,
+   7,
+   0.3,
+   38,
+   0,
+   28,
+   0,
+   11,
+   348,
+   0.2
+  ],
+  "kiwi": [
+   6,
+   0,
+   38,
+   0.2,
+   16,
+   0,
+   15,
+   0,
+   91,
+   295,
+   0.1
+  ],
+  "salmon": [
+   4,
+   7,
+   7,
+   0.3,
+   7,
+   5.3,
+   26,
+   19,
+   0,
+   451,
+   0.4
+  ],
+  "beef": [
+   2,
+   0.1,
+   3,
+   2.2,
+   6,
+   1.8,
+   22,
+   8,
+   0,
+   350,
+   5.1
+  ],
+  "steak": [
+   2,
+   0,
+   5,
+   2.3,
+   6,
+   0.9,
+   22,
+   6,
+   0,
+   355,
+   3.7
+  ],
+  "cod": [
+   216,
+   0.5,
+   11,
+   0.1,
+   11,
+   1.3,
+   24,
+   24,
+   0,
+   426,
+   0.4
+  ],
+  "shrimp": [
+   34,
+   0.4,
+   80,
+   0.2,
+   12,
+   2,
+   45,
+   31,
+   0,
+   166,
+   1.2
+  ],
+  "rice": [
+   2,
+   0,
+   11,
+   1.3,
+   14,
+   0,
+   115,
+   14,
+   0,
+   193,
+   2.1
+  ],
+  "potato": [
+   1,
+   0,
+   9,
+   0.7,
+   22,
+   0,
+   34,
+   0,
+   13,
+   522,
+   0.3
+  ],
+  "bean": [
+   0,
+   0,
+   71,
+   2,
+   12,
+   0,
+   41,
+   0,
+   0,
+   265,
+   0.9
+  ],
+  "corn": [
+   2,
+   0,
+   4,
+   0.2,
+   4,
+   0,
+   11,
+   0,
+   0,
+   83,
+   2
+  ],
+  "pasta": [
+   1,
+   0,
+   39,
+   3.6,
+   29,
+   0,
+   103,
+   15,
+   0,
+   426,
+   2.8
+  ],
+  "oil": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "honey": [
+   0,
+   0,
+   6,
+   0.4,
+   2,
+   0,
+   2,
+   0,
+   1,
+   52,
+   0.2
+  ],
+  "salsa": [
+   0,
+   0,
+   27,
+   0.7,
+   16,
+   0,
+   16,
+   0,
+   1,
+   325,
+   0.2
+  ],
+  "soy": [
+   null,
+   0,
+   17,
+   2.4,
+   11,
+   0,
+   37,
+   1,
+   0,
+   180,
+   0.2
+  ],
+  "ketchup": [
+   1,
+   0,
+   13,
+   0.4,
+   27,
+   0,
+   13,
+   0,
+   1,
+   265,
+   0.2
+  ],
+  "cabbage": [
+   0,
+   0,
+   48,
+   0.2,
+   23,
+   0,
+   12,
+   0,
+   14,
+   250,
+   0.1
+  ],
+  "carrot": [
+   1,
+   0,
+   30,
+   0.2,
+   27,
+   0,
+   11,
+   0,
+   1,
+   233,
+   0.2
+  ],
+  "cucumber": [
+   0,
+   0,
+   19,
+   0.2,
+   8,
+   0,
+   9,
+   0,
+   2,
+   175,
+   0.1
+  ],
+  "pepper": [
+   3,
+   0,
+   7,
+   0.4,
+   75,
+   0,
+   11,
+   0,
+   126,
+   216,
+   0.2
+  ],
+  "broccoli": [
+   0,
+   0,
+   51,
+   0.8,
+   105,
+   0,
+   26,
+   1,
+   23,
+   434,
+   0.4
+  ],
+  "onion": [
+   2,
+   0,
+   72,
+   1.5,
+   64,
+   0,
+   20,
+   1,
+   19,
+   276,
+   0.4
+  ],
+  "garlic": [
+   3,
+   0,
+   19,
+   1.9,
+   5,
+   0,
+   25,
+   2,
+   17,
+   620,
+   1
+  ],
+  "lemon": [
+   0,
+   0,
+   7,
+   0.1,
+   13,
+   0,
+   7,
+   1,
+   36,
+   130,
+   0
+  ],
+  "bun": [
+   0,
+   0,
+   14,
+   0.8,
+   33,
+   0,
+   24,
+   1,
+   1,
+   139,
+   0.9
+  ],
+  "skyr": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "milk": [
+   17,
+   0.8,
+   130,
+   0,
+   5,
+   0.6,
+   9,
+   2,
+   0,
+   160,
+   0.3
+  ],
+  "wrap": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "cream": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "yog": [
+   16,
+   0.1,
+   141,
+   0,
+   0,
+   0.5,
+   12,
+   4,
+   0,
+   153,
+   0.6
+  ],
+  "choc": [
+   0,
+   3.7,
+   51,
+   9.4,
+   15,
+   0.3,
+   170,
+   0,
+   0,
+   560,
+   2.6
+  ],
+  "breast": [
+   0,
+   0,
+   4,
+   0.4,
+   10,
+   0.3,
+   32,
+   10,
+   3,
+   390,
+   0.6
+  ],
+  "spinach": [
+   0,
+   0,
+   112,
+   0.9,
+   44,
+   0,
+   30,
+   0,
+   0,
+   308,
+   0.8
+  ],
+  "bread": [
+   1,
+   0,
+   25,
+   1.7,
+   30,
+   0,
+   52,
+   3,
+   0,
+   226,
+   1.3
+  ],
+  "white": [
+   2,
+   0,
+   0,
+   0,
+   11,
+   0,
+   10,
+   0,
+   0,
+   56,
+   1.6
+  ],
+  "blue": [
+   0,
+   0,
+   10,
+   0.3,
+   6,
+   0,
+   6,
+   0,
+   4,
+   85,
+   0.1
+  ],
+  "olive": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "milk1": [
+   17,
+   0,
+   120,
+   0,
+   5,
+   0.48,
+   9,
+   2,
+   0,
+   150,
+   0.3
+  ]
+ },
+ "origMethods": {
   "b1": [
    "Raspberry almond crunch",
    "If using imported frozen berries, boil them for at least 1 minute and let them cool. Dry-toast the oats and chopped almonds. Cool the oats and almonds, then layer with yoghurt, cinnamon and berries."
@@ -657,42 +1649,15 @@ const DATA={
    "Slice the banana. Stir the oats into the yoghurt and loosen with water if needed. Finish with banana, crushed almonds and cinnamon."
   ]
  },
- "names": {
-  "thigh": "chicken thigh",
-  "rice": "dry brown rice",
-  "bean": "drained black beans",
-  "cucumber": "cucumber",
-  "pepper": "red pepper",
-  "yog": "Greek yoghurt",
-  "garlic": "garlic",
-  "lemon": "lemon juice",
-  "oil": "oil",
-  "salmon": "salmon",
-  "potato": "potatoes",
-  "broccoli": "broccoli",
-  "honey": "honey",
-  "soy": "soy sauce",
-  "oats": "oats",
-  "berry": "raspberries",
-  "nut": "almonds",
-  "egg": "egg",
-  "kiwi": "kiwi",
-  "milk": "milk",
-  "banana": "banana",
-  "choc": "dark chocolate",
-  "wrap": "tortilla",
-  "salsa": "salsa",
-  "beef": "lean beef mince",
-  "bun": "bun",
-  "ketchup": "ketchup",
-  "cabbage": "cabbage",
-  "carrot": "carrot",
-  "onion": "spring onion",
-  "cod": "cod",
-  "cream": "cooking cream",
-  "corn": "cornflakes",
-  "pasta": "dry wholewheat pasta",
-  "steak": "sirloin steak",
-  "shrimp": "cooked peeled prawns"
+ "refs": {
+  "yog": "https://www.matvaretabellen.no/yoghurt-naturell-2-fett-gresk-tyrkisk/",
+  "milk": "https://www.matvaretabellen.no/lettmelk-0-5-fett-vitamin-d-laktosefri/",
+  "lift": "https://www.olympiatoppen.no/fagomrader/idrettspsernaering/faktaark/fakta-om-mat-og-drikke-for-trening/",
+  "nordic": "https://www.helsedirektoratet.no/rapporter/referanseverdier-for-energi-og-naeringsstoffer/anbefalinger-om-energi-og-naeringsstoffer-ved-planlegging-av-kosthold/vitaminer-og-mineraler"
+ },
+ "rates": {
+  "salmon": "https://meny.no/varer/fisk-skalldyr/fisk/laks",
+  "milk": "https://meny.no/varer/meieri-egg/melk/lettmelk/lettmelk-0-5-7038010052682",
+  "yog": "https://meny.no/varer/meieri-egg/yoghurter/matyoghurt/yoghurt-gresk-type-7038010069451"
  }
 };
