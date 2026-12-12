@@ -1,6 +1,6 @@
 'use strict';
 const $=selector=>document.querySelector(selector), page=$('#page'),sheet=$('#sheet');
-const ns='dailyplate.v1', defaults=()=>({dates:{},basket:{},lifts:{},prices:{},budget:{},likes:[],entries:{},times:['08:00','12:30','16:00','19:00'],dairy:'yog'});
+const ns='dailyplate.v1', defaults=()=>({dates:{},basket:{},lifts:{},prices:{},budget:{},likes:[],entries:{},times:['08:00','12:30','16:00','19:00'],dairy:'yog',lowSun:false});
 let state=defaults(),persistent=true;
 try {Object.assign(state,JSON.parse(localStorage.getItem(ns)||'{}'));localStorage.setItem(ns,JSON.stringify(state))}catch{persistent=false}
 const save=()=>{try{localStorage.setItem(ns,JSON.stringify(state)); persistent=true}catch{persistent=false;notify("Storage is blocked. Changes only last while this tab is open.")}};
@@ -198,7 +198,7 @@ function render(){
  page.innerHTML=(!persistent?'<p class="warn">Local storage is blocked. Changes may be lost on close.</p>':'')+({home:homePage,recipes:recipesPage,nutrition:dailyNutrition,shop:shopPage,progress:progressPage})[view]();
  document.title=pageInfo[view][0]+' · Daily Plate'
 }
-function goto(v){closeSheet();if(v==='nutrition'){nutWeek=false;if(view==='shop'&&monday(sel)!==shoppingWeek)sel=shoppingWeek;if(view==='progress'&&monday(sel)!==progressWeek)sel=progressWeek}view=v;if(v==='home')sel=today;if(v==='progress')progressWeek=monday(sel);if(v==='recipes'){category='All';search='';selecting=null}if(v==='shop'){shoppingWeek=monday(sel);hideBought=false}render();window.scrollTo(0,0)}
+function goto(v){closeSheet();if(v==='nutrition'){nutWeek=false;microPlan=false;gapsOnly=false;if(view==='shop'&&monday(sel)!==shoppingWeek)sel=shoppingWeek;if(view==='progress'&&monday(sel)!==progressWeek)sel=progressWeek}view=v;if(v==='home')sel=today;if(v==='progress')progressWeek=monday(sel);if(v==='recipes'){category='All';search='';selecting=null}if(v==='shop'){shoppingWeek=monday(sel);hideBought=false}render();window.scrollTo(0,0)}
 function calendar(){return `<div class="calendar">${icon('ChevronLeft','dayweek:-7','Previous week','flat')}<div class="days">${Array.from({length:7},(_,i)=>{let k=shift(monday(sel),i);return `<button class="${k===sel?'on ':''}${k===today?'now ':''}${day(k).every(m=>m.done)?'dot':''}" data-a="date:${k}" aria-label="${dayName(k)} ${fmt(k)}" aria-pressed="${k===sel}"><span>${dayName(k).slice(0,3)}</span><b>${date(k).getDate()}</b></button>`}).join('')}</div>${icon('ChevronRight','dayweek:7','Next week','flat')}</div>`}
 function hero(m){
  if(!m)return `<section class="complete row"><div><h2>All four meals logged</h2><p>You can still adjust any meal below.</p></div>${svg('CircleCheck',46)}</section>`;
@@ -209,7 +209,7 @@ function rowMeal(m){let {id,i,v,done}=m;return `<div class="meal ${done?'done':'
 
 function nutrition(ms){
  const target=sum([...ms,training(sel)]),done=ms.filter(m=>m.done),ate=sum(training(sel).done?[...done,training(sel)]:done),ratio=j=>Math.min(1,ate[j]/target[j]);
- return `<section class="panel nutrition"><div class="row"><h2>Daily nutrition</h2><span>${done.length} of 4 logged</span></div><div class="summary"><div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="none" stroke="#ffffff30" stroke-width="9"/><circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100*(1-ratio(0))}"/></svg>${svg('Flame',33)}</div><div class="energy"><strong>${num(ate[0])}</strong><span class="sub"> / ${num(target[0])} kcal</span><p>Logged</p></div></div><div class="macros">${['Protein','Carbs','Fat'].map((t,i)=>`<div class="macro"><b>${t}</b><div class="track"><i style="width:${ratio(i+1)*100}%"></i></div><span>${num(ate[i+1])} / ${num(target[i+1])} g</span></div>`).join('')}</div><button class="nutJump" data-a="nutrition">View nutrition ${svg('ChevronRight',16)}</button></section>`
+ return `<section class="panel nutrition"><div class="row"><h2>Daily nutrition</h2><span>${done.length} of 4 logged</span></div><div class="summary"><div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="none" stroke="#ffffff30" stroke-width="9"/><circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100*(1-ratio(0))}"/></svg>${svg('Flame',33)}</div><div class="energy"><strong>${num(ate[0])}</strong><span class="sub"> / ${num(target[0])} kcal</span><p>Logged</p></div></div><div class="macros">${['Protein','Carbs','Fat'].map((t,i)=>`<div class="macro"><b>${t}</b><div class="track"><i style="width:${ratio(i+1)*100}%"></i></div><span>${num(ate[i+1])} / ${num(target[i+1])} g</span></div>`).join('')}</div><button class="nutJump" data-a="nutrition">View nutrition · ${goalCount(nutritionStats(sel))}/19 goals met ${svg('ChevronRight',16)}</button></section>`
 }
 function checkin(k){let entry=state.entries[k]||{};return `<section class="panel dailycheck"><div class="row"><h2>${entry.weight?'Check-in saved':'Quick check-in'}</h2>${svg('Scale',22)}</div><p class="statushint">${fmt(k,{weekday:'short',day:'numeric',month:'short'})} · Before breakfast, after the bathroom</p><form class="checkForm" data-date="${k}"><div class="measure">${[['weight','Weight','kg'],['waist','Waist','cm']].map(([n,t,u])=>`<label>${t}<span class="control"><input name="${n}" inputmode="decimal" autocomplete="off" placeholder="—" value="${esc(entry[n]||'')}" maxlength="6" aria-label="${t} in ${u}">${u}</span></label>`).join('')}</div><div class="warn" role="alert"></div><button class="btn full ${entry.weight?'ghost':''}" type="submit">${entry.weight?'Update':'Save'} check-in</button><p class="meta">Weight most mornings. Waist once a week at the same spot.</p></form></section>`}
 function plain(a,n,t){return `<button class="plainrow" data-a="${a}">${svg(n)}${t}${svg('ChevronRight',17)}</button>`}
@@ -384,12 +384,154 @@ function editPrices(){
  ${items.map(k=>`<label class="rate"><span class="grow">${ingredientName(k,label(k),true)}</span><span>kr / ${rateUnit(k)}</span><input aria-label="Price for ${label(k)}" name="${k}" inputmode="decimal" placeholder="${baseRates[k]}" value="${state.prices?.[k]??''}"></label>`).join('')}
  <p class="warn" role="alert"></p><button type="submit" class="btn full savePrices">Save prices</button></form>`)
 }
-const microLabels=['Iodine','Vitamin D','Calcium','Iron','Folate','Vitamin B12','Magnesium','Selenium','Vitamin C','Potassium','Zinc'];
 
+// The order matches the nutrient columns in menu.js. Values per 100 g, copper in µg.
+const microLabels=['Iodine','Vitamin D','Calcium','Iron','Folate (B9)','Vitamin B12','Magnesium','Selenium','Vitamin C','Potassium','Zinc','Vitamin A','Vitamin E','Thiamin (B1)','Riboflavin (B2)','Niacin (B3)','Vitamin B6','Phosphorus','Copper','Sodium'];
+const sodiumIndex=19;
+const nutUnit=i=>[0,1,4,5,7,11,18].includes(i)?'µg':'mg';
+const adequate=new Set([0,5,6,7,9,12,17]);
+const upper={0:600,1:100,2:2500,3:60,7:255,10:25,12:300,16:12,17:3000,18:5000};
+const foodIdeas=[
+ [['egg',110],['milk',250],['yog',150]],
+ [['milk',250],['egg',110],['salmon',150]],
+ [['milk',250],['yog',150],['nut',25]],
+ [['oats',60],['egg',110],['beef',100]],
+ [['pepper',100],['egg',110],['spinach',100]],
+ [['milk',250],['egg',110],['salmon',100]],
+ [['oats',60],['nut',25],['rice',75]],
+ [['egg',110],['thigh',150],['salmon',150]],
+ [['pepper',100],['kiwi',80],['potato',200]],
+ [['potato',200],['banana',120],['milk',250]],
+ [['oats',60],['egg',110],['beef',100]],
+ [['carrot',80],['spinach',100],['egg',110]],
+ [['nut',25],['egg',110],['oil',10]],
+ [['oats',60],['bread',80],['rice',75]],
+ [['egg',110],['yog',150],['nut',25]],
+ [['thigh',150],['breast',150],['salmon',100]],
+ [['potato',200],['banana',120],['salmon',100]],
+ [['oats',60],['egg',110],['milk',250]],
+ [['oats',60],['nut',25],['potato',200]]
+];
+let microPlan=false,gapsOnly=false;
+const dailyRefs=kcal=>{
+ const mj=kcal*.004184;
+ return [150,state.lowSun?20:10,1000,9,330,4,350,90,110,3500,12.7,800,11,Number((.1*mj).toFixed(2)),1.6,Number((1.6*mj).toFixed(2)),1.8,550,900,2300]
+};
+const precise=n=>Number(n.toFixed(2)).toLocaleString('en-GB');
+function measureMicro(n,i){
+ const value=n>0&&n<.005?'&lt;0.01':n<20?precise(n):num(n);
+ return value+' '+nutUnit(i)
+}
+const pctText=ratio=>ratio>0&&ratio<.01?'&lt;1%':(ratio<1?Math.min(99,Math.round(ratio*100)):Math.round(ratio*100))+'%';
+function goalRows(info,plan){
+ return dailyRefs(info.plan[0]).map((goal,i)=>{
+  const whole=microData(info.p,i,info.div),value=plan?whole:microData(info.l,i,info.div);
+  const fraction=value.total/goal,limit=i===sodiumIndex,high=limit?value.total>goal:(upper[i]&&value.total>upper[i]);
+  return {i,goal,whole,value,fraction,limit,high:!!high,met:!limit&&!value.empty&&fraction>=1-1e-10}
+ })
+}
+function goalCount(info,plan=false){
+ return goalRows(info,plan).filter(r=>r.met&&!r.high).length
+}
+function foodLine(k,g,v,i,div=1,price=false){
+ const portion=div===1?grams(k,g):precise(g/div)+(k.startsWith('milk')?' ml':' g')+'/day';
+ return `<div class="sourceLine"><span>${label(k)}<small>${portion}${price?' · '+money(unitCost(k,g))+' est. · '+num(DATA.db[k][0]*g/100)+' kcal':''}</small></span><b>${measureMicro(v,i)}</b></div>`
+}
+function rankedFoods(d,q,i,div=1){
+ const rows=d.entries.map(([k,v])=>foodLine(k,q[k],v,i,div));
+ const rest=rows.length>3?`<details class="otherFoods"><summary>${rows.length-3} more sources</summary>${rows.slice(3).join('')}</details>`:'';
+ return rows.slice(0,3).join('')+rest+(d.missing.length?`<p class="small">* Missing values for ${d.missing.map(label).join(', ')}. The estimate may be low.</p>`:'')
+}
+function nextMeals(info,i){
+ const list=info.items.filter(m=>!m.done).map(m=>({m,v:microData(m.q,i).total})).filter(o=>o.v>0).sort((a,b)=>b.v-a.v);
+ if(!list.length)return '';
+ return `<div class="foodCaption">Still on the menu</div>${list.slice(0,2).map(({m,v})=>{
+  const isMeal=m.i!==undefined;
+  return `<button class="sourceLine" data-a="mealNut:${isMeal?m.i:4}"><span>${isMeal?slots[m.i]:'Workout snack'}<small>${isMeal?m.name:fuelName(m)}</small></span><b>+${measureMicro(v,i)} ${svg('ChevronRight',15)}</b></button>`
+ }).join('')}`
+}
+function sourceDetail(row,info,plan){
+ const {i,goal,value,whole,limit,high,met}=row,week=info.div===7;
+ const plannedTotal=whole.empty?'unknown':measureMicro(whole.total,i)+(whole.missing.length?'*':'');
+ const remaining=Math.max(0,goal-value.total);
+ let note=value.empty?'No values available for these foods.':limit?`${measureMicro(value.total,i)} sodium is about ${precise(value.total*.0025)} g salt. Added salt is excluded.`:high?`Above the adult upper level of ${measureMicro(upper[i],i)} a day. Check your usual intake and any supplements with a clinician if this repeats.`:met?'Reference reached. Going above 100% alone is no reason to cut a food.':`${measureMicro(remaining,i)} below the reference${value.missing.length?' in the available data':''}.`;
+ if(!plan&&!whole.empty)note+=` Full plan · ${plannedTotal}${week?' per day':''}.`;
+ const sources=value.entries.length?`<div class="foodCaption">${plan?'In the plan':'From your log'}${week?' · daily average':''}</div>`:'';
+ const more=!plan&&!week&&(!met||limit)&&!high?nextMeals(info,i):'';
+ let advice='';
+ if(limit){
+  const [k,g]=['soy','ketchup','salsa'].map(k=>[k,(plan?info.p:info.l)[k]||0]).find(([,g])=>g>=5)||[];
+  advice=k?`<p class="small">Using 5 g less ${label(k).toLowerCase()} per serving cuts about ${measureMicro(DATA.micros[k][i]*.05,i)} of sodium.</p>`:'<p class="small">Compare salt per 100 g on sauce, wrap and bread labels. Choose a lower-salt option if you often go over.</p>'
+ }else if(!whole.empty&&whole.total<goal-1e-8&&!met&&foodIdeas[i]){
+  const choices=foodIdeas[i].map(([k,g])=>[k,g,DATA.micros[k][i]*g/100]).filter(([,g,v])=>v>0);
+  advice=`<div class="foodCaption">Food ideas · one portion</div>${choices.map(([k,g,v])=>foodLine(k,g,v,i,1,true)).join('')}<p class="small">Options for a future meal. These portions are outside the totals.</p>`
+ }
+ let ref=limit?'Daily maximum · 5.75 g of salt':(adequate.has(i)?'Adequate intake (AI)':'Recommended intake (RI)')+' · '+measureMicro(goal,i)+'/day';
+ if(i===1)ref+=state.lowSun?' for little or no sun exposure.':' with usual sun exposure. For little or no sun, choose 20 µg in Preferences.';
+ if(i===13||i===15)ref+=` · ${i===13?'0.1 mg':'1.6 mg NE'} per MJ of planned energy.`;
+ if(i===11)ref+=' · Retinol equivalents (RE).';
+ if(i===12)ref+=' · Alpha-tocopherol equivalents.';
+ if(upper[i]&&!high)ref+=` Adult upper level · ${measureMicro(upper[i],i)}/day over time.`;
+ return `<div class="nutSources goalDetail"><p>${note}</p>${sources}${rankedFoods(value,plan?info.p:info.l,i,info.div)}${more}${advice}<p class="small goalRef">${ref}</p></div>`
+}
+function progressRow(row,info,plan){
+ const {i,goal,value,fraction,met,high,limit}=row,name=microLabels[i];
+ const pct=value.empty?'—':pctText(met?Math.max(1,fraction):fraction);
+ const amount=value.empty?'—':measureMicro(value.total,i)+(value.missing.length?'*':'');
+ const flag=high?(limit?'Over limit':'Review'):met?'Met':limit?'of limit':'';
+ const fill=Math.max(0,Math.min(fraction*100,100));
+ return `<details class="goalRow${limit?' ceiling':''}${high?' caution':''}"><summary>
+ <span class="goalName">${name} ${svg('ChevronDown',15)}</span><span class="goalPct">${met&&!high?svg('Check',17):''}${flag?'<span>'+flag+'</span> ':''}${pct}</span>
+ <span class="goalTrack" aria-hidden="true"><span style="width:${fill.toFixed(3)}%"></span></span>
+ <span class="goalStats"><span>${amount} / ${measureMicro(goal,i)}</span><span>${value.empty?'No data':limit?'Maximum':high?'Above upper level':met?'Goal reached':measureMicro(goal-value.total,i)+' to goal'}</span></span>
+ </summary>${sourceDetail(row,info,plan)}</details>`
+}
+function goalNotes(){
+ return `<details class="nutAbout"><summary>How to read these goals</summary>
+ <p>Norwegian daily references for men aged 18–24. Use them to review patterns across weeks. A shortfall in the log cannot diagnose a deficiency or explain tiredness.</p>
+ <p>RI means recommended intake. AI is an estimate used when a recommendation is less certain. Going above either does not automatically mean too much. “Review” flags selected adult upper levels for regular intake. Sodium has a separate maximum.</p>
+ <p>Food only. Supplements, added salt, cooking losses and food outside your logged meals are excluded. Estimates use Matvaretabellen and package labels. * marks a partial value. Brands, cooking and rounding can change totals.</p>
+ <p>Vitamin D uses ${state.lowSun?20:10} µg/day. You can change sun exposure in Preferences. B1 and B3 use the energy in the full plan.</p>
+ <p><a href="${DATA.refs.nordic}" target="_blank" rel="noopener">Norwegian reference values</a> · <a href="${DATA.refs.upper}" target="_blank" rel="noopener">Upper levels</a></p>
+ <p>Similar foods used for some values include <a href="${DATA.refs.wrap}" target="_blank" rel="noopener">wheat wraps</a>, <a href="${DATA.refs.yog}" target="_blank" rel="noopener">Greek yoghurt</a> and lactose-free milk (<a href="${DATA.refs.milk}" target="_blank" rel="noopener">0.5%</a> or <a href="${DATA.refs.milk1}" target="_blank" rel="noopener">1%</a>).</p>
+ ${textbtn('Preferences and food labels','prefs','Info')}</details>
+ <details class="nutAbout"><summary>7 more nutrients without food data</summary>
+ <p>We don’t have enough food values to track these reliably. These are daily adequate intakes for the same group.</p>
+ ${[['Vitamin K','75 µg'],['Pantothenic acid (B5)','5 mg'],['Biotin (B7)','40 µg'],['Choline','400 mg'],['Fluoride','3.8 mg'],['Manganese','3 mg'],['Molybdenum','65 µg']].map(([k,v])=>`<div class="sourceLine"><span>${k}</span><b>${v}</b></div>`).join('')}</details>`
+}
+function mineralPanel(info,staticPlan=false){
+ const plan=staticPlan||microPlan,filter=!staticPlan&&gapsOnly,week=info.div===7;
+ const rows=goalRows(info,plan),sodium=rows.pop(),met=rows.filter(r=>r.met&&!r.high).length;
+ const shown=rows.filter(r=>!filter||!r.met||r.high).sort((a,b)=>Number(b.high)-Number(a.high)||(a.whole.total/a.goal-b.whole.total/b.goal));
+ const empty=!plan&&!info.eaten.length;
+ const tabs=staticPlan?'':`<div class="timeTabs microTabs" role="group" aria-label="Micronutrient totals">${['Logged','Planned'].map((t,j)=>`<button data-a="microMode:${j}" aria-pressed="${plan===!!j}">${t}</button>`).join('')}</div>`;
+ const count=`<div class="goalSummary"><b aria-live="polite">${met} of ${rows.length} goals met</b>${staticPlan?'':`<button class="focusGaps" data-a="microFilter" aria-pressed="${filter}">${filter?'Show all':'Show gaps'}</button>`}</div>`;
+ const hint=empty?`Log meals to fill the bars. The full plan covers ${goalCount(info,true)} of ${rows.length} goals.`:plan?'All planned portions, including logged meals.':'Only meals marked as eaten count.';
+ return `<h2>Vitamins & minerals</h2>${tabs}${count}
+ <p class="small goalHint">${week?'Daily average across all 7 days. ':''}${hint} Tap a bar for food sources.</p>
+ ${rows.some(r=>r.value.missing.length)?'<p class="small goalPartial">* Some food data is missing.</p>':''}
+ <div class="barList">${shown.map(row=>progressRow(row,info,plan)).join('')||'<p class="allMet">All 19 references reached.</p>'}</div>
+ <div class="limitTitle">Daily limit</div><p class="small">Keep below this amount. Added salt is excluded.</p>${progressRow(sodium,info,plan)}
+ <p class="small goalEnd">Men 18–24 · Norwegian references. Look at your usual intake over time. A low bar alone doesn’t mean you have a deficiency.</p>${goalNotes()}`
+}
+function mineralTable(q){
+ const refs=dailyRefs(nutritionStats(sel).plan[0]);
+ return `<p class="small">Per serving · share of the daily reference. Tap for sources.</p><div class="nutTable">${microLabels.map((name,i)=>{
+  const d=microData(q,i),amount=d.empty?'—':measureMicro(d.total,i)+(d.missing.length?'*':'');
+  return `<details class="nutMineral"><summary><span class="nutDataLine single"><span>${svg('ChevronDown',15)}${name}</span><b>${amount}${d.empty?'':`<small>${pctText(d.total/refs[i])} of ${i===sodiumIndex?'limit':'goal'}</small>`}</b></span></summary><div class="nutSources">${rankedFoods(d,q,i)||'No contribution from these foods.'}</div></details>`
+ }).join('')}</div><p class="small nutNote">* Partial estimate. A dash means no data. Food only, before cooking losses.</p>`
+}
+function weeklyNutrition(w){
+ const info=nutritionStats(w,true);
+ modal('Nutrition · '+weekName(w),`<h3>Daily average for this week</h3>${factbar(info.plan)}<div class="weekGoals">${mineralPanel(info,true)}</div>`)
+}
+
+
+let showMacroTable=false;
 let nutWeek=false;
 const macros=['Calories','Protein','Carbs','Fat','Fibre'];
 const roundedAmount=(n,s='')=>num(Math.max(0,n))+s;
-const nutUnit=i=>[0,1,4,5,7].includes(i)?'µg':'mg';
+
 function microData(q,i,div=1){
  let entries=[],missing=[],total=0;
  for(const [k,g] of Object.entries(q)){
@@ -405,21 +547,15 @@ function showValue(n,i){
  if(n<.05)return '<0.1';
  return n<20?Number(n.toFixed(1)).toLocaleString('en-GB'):num(n)
 }
-function mineralTable(q,logged=null,div=1){
- const missing=new Set();
- let rows=microLabels.map((name,i)=>{
-  const p=microData(q,i,div),e=logged?microData(logged,i,div):null,unit=nutUnit(i);
-  p.missing.forEach(k=>missing.add(k));
-  const amount=x=>x.empty?'—':showValue(x.total,i)+' '+unit+(x.missing.length?'*':'');
-  const sources=p.entries.slice(0,4).map(([k,v])=>`<span class="row"><span>${label(k)}</span><b>${showValue(v,i)} ${unit}</b></span>`).join('');
-  return `<details class="nutMineral"><summary><span class="nutDataLine${logged?'':' single'}"><span>${svg('ChevronDown',15)}${name}</span>${e?`<b>${amount(e)}</b>`:''}<b>${amount(p)}</b></span></summary><div class="nutSources">${sources?`<span class="meta">${logged?'Top sources in the plan':'Top sources in this serving'}</span>${sources}`:'No recorded sources in these ingredients.'}${p.missing.length?`<span class="meta">No values for ${p.missing.map(label).join(', ')}.</span>`:''}</div></details>`
- }).join('');
- return `<div class="nutTable"><div class="nutDataLine nutLegend${logged?'':' single'}"><span>Nutrient</span>${logged?'<span>Logged</span><span>Planned</span>':'<span>Per serving</span>'}</div>${rows}</div>${missing.size?`<p class="small nutNote">* Partial totals. Some values are missing for ${[...missing].map(label).join(', ')}. A dash means no data.</p>`:''}`
+function foodMicros(k,g){
+ const known=DATA.micros[k]||[];
+ const rows=known.map((v,i)=>({i,n:v==null?null:v*g/100})).filter(d=>d.n>0).map(({i,n})=>`<span class="sourceLine"><span>${microLabels[i]}</span><b>${measureMicro(n,i)}</b></span>`);
+ return '<div class="microContrib"><span class="meta">Vitamins & minerals in this portion</span>'+rows.join('')+(!rows.length?'<span class="small">No contributions recorded.</span>':'')+(known.includes(null)?'<span class="small">Some values are unavailable.</span>':'')+'</div>'
 }
 function perIngredient(m){
  return `<div class="nutIngredients">${Object.entries(m.q).map(([k,g])=>{
   let v=calculate({[k]:g});
-  return `<details class="nutFood"><summary><span class="row"><span class="grow">${label(k)}<span class="meta">${grams(k,g)}</span></span><b>${num(v[0])} kcal</b>${svg('ChevronDown',16)}</span></summary><div class="nutContrib">${macros.slice(1).map((t,j)=>`<span>${t}<b>${showValue(v[j+1])} g</b></span>`).join('')}</div></details>`
+  return `<details class="nutFood"><summary><span class="row"><span class="grow">${label(k)}<span class="meta">${grams(k,g)}</span></span><b>${num(v[0])} kcal</b>${svg('ChevronDown',16)}</span></summary><div class="nutContrib">${macros.slice(1).map((t,j)=>`<span>${t}<b>${showValue(v[j+1])} g</b></span>`).join('')}</div>${foodMicros(k,g)}</details>`
  }).join('')}</div>`
 }
 function expandRecipeNutrition(m){
@@ -438,7 +574,7 @@ function dailyNutrition(){
  const when=nutWeek?weekName(monday(sel)):fmt(sel,{weekday:'long',day:'numeric',month:'long'});
  const nav=nutWeek?`<div class="nutWeekNav">${icon('ChevronLeft','dayweek:-7','Previous week')}<b>${when}</b>${icon('ChevronRight','dayweek:7','Next week')}</div>`:calendar();
  const total=`<section class="nutTotal"><div class="row"><div><div class="tag">${nutWeek?'Daily average':'Calories logged'}</div><div class="nutBig">${num(logged[0])}<span> / ${num(plan[0])} kcal</span></div><div class="nutRest">${roundedAmount(left[0])} kcal left${nutWeek?' per day':''}</div></div><div class="nutGauge"><svg viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="39" stroke="#ffffff30"/><circle cx="45" cy="45" r="39" stroke="var(--lime)" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100-frac(0)*100}"/></svg><b>${Math.floor(frac(0)*100)}%</b></div></div></section>
- <section class="panel macroTable"><div class="macroLine nutLegend"><span>${nutWeek?'Per day':'Grams'}</span><span>Logged</span><span>Left</span><span>Planned</span></div>${macros.slice(1).map((t,j)=>`<div class="macroLine"><span>${t}</span><b>${num(logged[j+1])} g</b><span>${roundedAmount(left[j+1])} g</span><b>${num(plan[j+1])} g</b><span class="nutRail"><i style="width:${frac(j+1)*100}%"></i></span></div>`).join('')}<p class="small nutNote">${nutWeek?'Daily averages over all seven days. Unlogged meals count as zero eaten.':'Left is the food still on your plan. Totals include any workout snack.'}</p></section>`;
+ <div class="nutActions"><button data-a="expandMacros" aria-expanded="${showMacroTable}" aria-controls="macroRows">Macros & fibre ${svg("ChevronDown",16)}</button><button data-a="jumpMeals">${nutWeek?"Days":"Meals"} ${svg("ChevronDown",16)}</button></div><section class="panel macroTable" id="macroRows"><div class="macroLine nutLegend"><span>${nutWeek?'Per day':'Grams'}</span><span>Logged</span><span>Left</span><span>Planned</span></div>${macros.slice(1).map((t,j)=>`<div class="macroLine"><span>${t}</span><b>${num(logged[j+1])} g</b><span>${roundedAmount(left[j+1])} g</span><b>${num(plan[j+1])} g</b><span class="nutRail"><i style="width:${frac(j+1)*100}%"></i></span></div>`).join('')}<p class="small nutNote">${nutWeek?'Daily averages over all seven days. Meals you haven’t logged are excluded from the total.':'Left is the food still on your plan. Totals include any workout snack.'}</p></section>`;
  const list=nutWeek?days.map(({key:k,items:ms})=>{
    let v=sum(ms),a=sum(ms.filter(m=>m.done));
    return `<button class="nutDish" data-a="nutDate:${k}"><span class="grow"><b>${dayName(k)} · ${fmt(k)}</b><span class="meta">${num(a[0])} of ${num(v[0])} kcal logged · ${num(v[1])} g protein planned</span></span>${svg('ChevronRight',18)}</button>`
@@ -448,29 +584,15 @@ function dailyNutrition(){
  }).join('');
  return `<div class="heading nutHead"><div><div class="line"><h1>Nutrition</h1>${(nutWeek?monday(sel)!==monday(today):sel!==today)?textbtn(nutWeek?'This week':'Today','nutNow'):''}</div><p class="dim">${nutWeek?'Plan and food log':when}</p></div>${nav}</div>
  <div class="row nutSwitch"><div class="timeTabs">${['Day','Week'].map((t,i)=>`<button aria-pressed="${nutWeek===!!i}" data-a="nutSpan:${i}">${t}</button>`).join('')}</div><span class="meta">${eaten.length} of ${items.length} logged</span></div>
- <div class="nutLayout"><div class="nutMain">${total}</div><section class="panel nutMinerals"><h2>Vitamins & minerals</h2><p class="small">${nutWeek?'Daily averages. ':''}Tap a nutrient to see which foods supply it.</p>${mineralTable(info.p,info.l,info.div)}<details class="nutAbout"><summary>How estimates work</summary><p class="small">Based on the portions you choose and mark as eaten. Ingredient values come from Matvaretabellen and product labels, with estimates for similar foods. Cooking losses, supplements and added salt are excluded. Grams and calories are rounded separately. The plan describes meals, not individual medical needs.</p>${textbtn('Ingredient sources in Preferences','prefs','Info')}</details></section>
+ <div class="nutLayout"><div class="nutMain">${total}</div><section class="panel nutMinerals">${mineralPanel(info)}</section>
  <section class="panel nutMeals"><h2>${nutWeek?'Daily breakdown':'Meal breakdown'}</h2>${list}</section></div>`
 }
 function mealNutrition(i){
  const m=planned(sel)[i],isFuel=i===4;
- modal(isFuel?'Pre-workout':slots[i]+' · '+fmt(sel),`<div class="recipehead">${im(isFuel?'fuel':m.id)}<div><h2>${isFuel?fuelName(m):m.name}</h2><p class="small">${m.done?'Logged':'Planned'} · 1 serving</p></div></div>${factbar(m.v)}<h3>Nutrition by ingredient</h3><p class="small">Tap an ingredient for protein, carbs, fat and fibre.</p>${perIngredient(m)}<h3>Vitamins & minerals</h3>${mineralTable(m.q)}`,btn(isFuel?'Workout':'Recipe',isFuel?'lift':'meal:'+i,'','ghost')+btn(m.done?'Undo log':'Log food',isFuel?'logfuel':'log:'+i,m.done?'RotateCcw':'Check'))
+ modal(isFuel?'Pre-workout':slots[i]+' · '+fmt(sel),`<div class="recipehead">${im(isFuel?'fuel':m.id)}<div><h2>${isFuel?fuelName(m):m.name}</h2><p class="small">${m.done?'Logged':'Planned'} · 1 serving</p></div></div>${factbar(m.v)}<h3>Nutrition by ingredient</h3><p class="small">Tap an ingredient for macros, vitamins and minerals.</p>${perIngredient(m)}<h3>Vitamins & minerals</h3>${mineralTable(m.q)}`,btn(isFuel?'Workout':'Recipe',isFuel?'lift':'meal:'+i,'','ghost')+btn(m.done?'Undo log':'Log food',isFuel?'logfuel':'log:'+i,m.done?'RotateCcw':'Check'))
 }
 
 
-function weeklyNutrition(w){
- const {qty,days}=weekTotals(w),avg=days.map(d=>sum(d)).reduce((a,v)=>a.map((n,i)=>n+v[i]/7),[0,0,0,0,0]);
- const partial=new Set();
- const rows=microLabels.map((item,i)=>{
-  let v=0;for(let [k,g]of Object.entries(qty)){let n=DATA.micros[k]?.[i];if(n==null)partial.add(k);else v+=n*g/700}
-  let u=[0,1,4,5,7].includes(i)?'µg':'mg';
-  return `<div class="microRow"><span>${item}</span><b>${v<20?v.toFixed(1):num(v)} ${u}</b></div>`
- }).join('');
- modal('Nutrition · '+weekName(w),`<h3>Daily average for this week</h3><p class="small">Planned portions including workouts, meal changes and swaps. These are food estimates before cooking losses, averaged over seven days.</p>
- ${factbar(avg)}${rows}
- <p class="small space">${partial.size?'Partial totals. Some nutrient values are unavailable for '+[...partial].map(k=>label(k)).join(', ')+'. ':''}No supplements or added salt counted. Values vary by brand and preparation.</p>
- <h3>What to watch</h3><p>Milk, yoghurt and eggs supply iodine. Salmon and fortified milk provide vitamin D. Adult reference amounts are about 150 µg of iodine and 10 µg of vitamin D per day for most younger adults. Food estimates can’t diagnose deficiencies.</p>
- <p class="small">Matvaretabellen values with dairy estimates using TINE labels and comparable <a target="_blank" rel="noopener" href="${DATA.refs.yog}">yoghurt</a> and <a target="_blank" rel="noopener" href="${DATA.refs.milk}">milk</a>. See <a target="_blank" rel="noopener" href="${DATA.refs.nordic}">Norwegian reference values</a> and Preferences for food sources.</p>`)
-}
 function prep(){
  const w=view==='shop'?shoppingWeek:monday(sel),tot=weekTotals(w);
  const keys=['thigh','breast','beef','steak','salmon','rice','white','pasta'];
@@ -501,6 +623,7 @@ function extraForm(f,data){
  return false
 }
 function loadExtras(a,v){
+ a.lowSun=v.lowSun===true;
  if(validDate(v.start))a.start=v.start;
  for(let [k,t] of Object.entries(v.lifts||{}))if(validDate(k)&&typeof t.lift==='boolean'&&['toast','plain','fruit','meal'].includes(t.mode))a.lifts[k]={lift:t.lift,mode:t.mode,done:!!t.done,time:validTime(t.time)?t.time:''};
  for(let [k,r]of Object.entries(savings))if(v.budget?.[k]===r)a.budget[k]=r;
@@ -515,7 +638,7 @@ function loadExtras(a,v){
 
 
 function prefs(){
- modal('Preferences',`<form id="settings"><h3>Meal times</h3><p class="small">Your phone’s local time determines the featured meal. These times do not send notifications.</p><div class="measure">${slots.map((t,i)=>`<label class="field">${t}<input required type="time" name="time${i}" value="${state.times[i]}"></label>`).join('')}</div><label class="field">Dairy for unlogged meals<select name="dairy"><option value="yog">Lactose-free Greek yoghurt</option><option value="skyr" ${state.dairy==='skyr'?'selected':''}>Q Skyr Naturell</option></select></label><p class="small">Skyr is lactose-reduced. Use it if you tolerate it. The switch keeps portion weights and updates your nutrition and groceries.</p><div class="warn" role="alert"></div><button class="btn full" type="submit">Save preferences</button></form>
+ modal('Preferences',`<form id="settings"><h3>Meal times</h3><p class="small">Your phone’s local time determines the featured meal. These times do not send notifications.</p><div class="measure">${slots.map((t,i)=>`<label class="field">${t}<input required type="time" name="time${i}" value="${state.times[i]}"></label>`).join('')}</div><label class="field">Dairy for unlogged meals<select name="dairy"><option value="yog">Lactose-free Greek yoghurt</option><option value="skyr" ${state.dairy==='skyr'?'selected':''}>Q Skyr Naturell</option></select></label><p class="small">Skyr is lactose-reduced. Use it if you tolerate it. The switch keeps portion weights and updates your nutrition and groceries.</p><label class="field">Vitamin D reference<select name="sun"><option value="usual">Usual sun exposure · 10 µg/day</option><option value="low" ${state.lowSun?'selected':''}>Little or no sun · 20 µg/day</option></select></label><p class="small">Changes the food reference for all dates. Supplements are excluded from the bars.</p><div class="warn" role="alert"></div><button class="btn full" type="submit">Save preferences</button></form>
  <div class="sectionsep"></div><h3>On your iPhone</h3><p>Open in Safari, tap Share and choose Add to Home Screen. Turn on Open as Web App, then tap Add. Open from that icon before you start logging.</p>
  <h3>Your data</h3><p class="small">Saved on this device in this browser only. A new browser or Home Screen installation may have separate storage. Clearing site data removes your entries.</p>${plain('backup','Download','Back up progress')}${plain('import','Upload','Restore a backup')}<input hidden type="file" accept="application/json,.json" id="restore">
  <details><summary>Nutrition and ingredients</summary><p class="small">Estimates per serving include sauces, breading and cooking oil. Dry spices and coffee are excluded. Use halal chicken and beef and check packaged ingredients. Values can vary by brand. Photos illustrate the dishes.</p>${Object.keys(baseRates).sort().map(k=>`<a class="item" href="${DATA.urls[k]}" rel="noopener" target="_blank">${label(k)}</a>`).join('')}</details>`)
@@ -539,7 +662,7 @@ async function restore(file){
 document.addEventListener('submit',e=>{
  const f=e.target;e.preventDefault();const data=new FormData(f);if(extraForm(f,data))return;
  if(f.id==='settings'){const times=slots.map((_,i)=>data.get('time'+i));if(times.some((t,i)=>i&&t<=times[i-1])){f.querySelector('.warn').textContent='Choose increasing times from breakfast to dinner.';return}
- state.times=times;state.dairy=data.get('dairy');save();closeSheet();render();notify('Preferences saved');return}
+ state.times=times;state.dairy=data.get('dairy');state.lowSun=data.get('sun')==='low';save();closeSheet();render();notify('Preferences saved');return}
  if(f.matches('.checkForm')){let k=f.dataset.date,entry={...state.entries[k]},fail=msg=>f.querySelector('.warn').textContent=msg;
  for(const t of ['weight','waist']){let val=data.get(t).trim().replace(',','.');if(val&&(!/^\d{1,3}(\.\d{1,2})?$/.test(val)||Number(val)<=0))return fail('Enter a positive number in kg or cm.');if(val)entry[t]=Number(val);else delete entry[t]}
  if(!entry.weight&&!entry.waist)return fail('Enter weight or waist to save.');state.entries[k]=entry;save();closeSheet();render();notify('Check-in saved')}
@@ -558,6 +681,10 @@ document.addEventListener('click',e=>{
  if(!['mark','bought'].includes(a))$('#toast').classList.remove('show');
  if(pageInfo[a]){goto(a);return}
  switch(a){
+ case 'microMode':microPlan=!!i;render();document.querySelector('[data-a="microMode:'+i+'"]')?.focus?.({preventScroll:true});break;
+ case 'microFilter':gapsOnly=!gapsOnly;render();document.querySelector('[data-a="microFilter"]')?.focus?.({preventScroll:true});break;
+ case 'expandMacros':showMacroTable=!showMacroTable;b.setAttribute?.('aria-expanded',String(showMacroTable));break;
+ case 'jumpMeals':$('.nutMeals')?.scrollIntoView?.({block:'start'});break;
  case 'nutSpan':nutWeek=!!i;render();break;
  case 'nutNow':sel=today;render();break;
  case 'nutDate':sel=p;nutWeek=false;render();window.scrollTo(0,0);break;

@@ -107,3 +107,81 @@ nav button .navicon{padding-inline:12px}.nutJump{margin:0 0 -9px;min-height:36px
 }
 @media(max-width:365px){.timeTabs button{min-width:64px}.nutBig{font-size:1.7rem}.nutGauge{width:58px;height:58px;font-size:.85rem}.nutBig span{font-size:.8rem}.nutLayout .panel{padding:14px}.macroLine:not(.nutLegend),.nutDataLine:not(.nutLegend){font-size:.82rem}.nutLegend{font-size:.74rem}.nutDataLine,.macroLine{gap:4px}.nutDish{gap:9px}.nutDish>.thumb{width:51px;height:51px}.nutDish .meta{font-size:.79rem}.nutDataLine>:first-child{gap:2px}.nutTotal{padding:14px}.nutContrib span{font-size:.73rem}}
 
+
+
+/* Food intake and daily references */
+.nutLayout{grid-template-areas:"macros minerals" "meals minerals" ". minerals";grid-template-rows:auto auto 1fr}
+.nutMinerals,.weekGoals{--fill:#1c9256;--textfill:#12673d}
+.nutMinerals h2,.weekGoals h2{margin:0 0 13px}
+.nutActions{display:none}
+.microTabs{width:100%}.microTabs button{flex:1;min-height:39px}
+.microTabs button[aria-pressed=true]{background:var(--green);color:white}
+.goalSummary,.goalPct,.goalName,.goalStats,.sourceLine,.nutActions{align-items:center;gap:8px}
+.goalSummary,.goalPct,.goalName,.goalStats,.sourceLine{display:flex}
+.goalSummary,.goalStats,.sourceLine{justify-content:space-between}
+.goalSummary{margin-top:11px;color:var(--green);min-height:40px}
+.goalSummary>b{font-size:1.07rem;letter-spacing:-.02em}
+.focusGaps{border:1px solid #bfcebf;background:#fbfdf9;border-radius:99px;padding:6px 13px;font-size:.85rem;min-height:38px;font-weight:640}
+.focusGaps[aria-pressed=true]{background:var(--pale);border-color:#7ca26d}
+.goalHint,.goalPartial,.goalEnd{font-size:.855rem;margin:6px 0 0}
+.goalEnd,.barList{margin-top:13px}
+.goalRow{border-top:1px solid var(--edge)}
+.goalRow>summary{display:grid;grid-template-columns:1fr auto;gap:7px 6px;list-style:none;padding:14px 0;line-height:1.28;color:var(--ink)}
+.goalRow>summary:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.goalRow>summary::-webkit-details-marker{display:none}
+.goalName{font-weight:650;font-size:1rem;gap:4px}.goalName svg{color:var(--muted)}
+.goalRow[open] .goalName svg{transform:rotate(180deg)}
+.goalPct{color:var(--textfill);font-size:.95rem;font-weight:720;gap:4px}
+.goalPct>span{font-size:.78rem;font-weight:590}
+.goalStats,.goalTrack{grid-column:1/-1}
+.goalTrack{background:#e7ede6;border-radius:99px;height:10px;overflow:hidden}
+.goalTrack span{display:block;height:100%;background:var(--fill);border-radius:inherit}
+.goalStats{font-size:.84rem;color:var(--muted);font-weight:490;flex-wrap:wrap;row-gap:3px}
+.goalStats span:first-child{color:#334b3e;font-weight:550}
+.goalRow.ceiling{--fill:#5785a7;--textfill:#315977;border-top:0}
+.goalRow.caution{--fill:#c2761a;--textfill:#8b4b05}
+.goalRow.caution .goalStats span:last-child{color:var(--textfill);font-weight:630}
+.limitTitle{margin:13px 0 5px;font-size:1.1rem;font-weight:680;padding-top:21px;border-top:1px solid #cedace}
+.nutSources.goalDetail{color:var(--ink);gap:8px}
+.goalDetail p,.nutAbout p,.goalDetail .small{margin:0;font-size:.875rem;line-height:1.48}
+.foodCaption{font-weight:700;letter-spacing:.01em;font-size:.87rem;color:var(--green);margin:6px 0 1px;padding-top:11px;border-top:1px solid #d6e1d1}
+.sourceLine{width:100%;text-align:left;line-height:1.35;font-size:.9rem;padding:3px 0;gap:12px}
+.sourceLine b{font-size:.87rem;white-space:nowrap;font-weight:680}
+.sourceLine small,.nutDataLine.single small{display:block;font-size:.8rem;color:var(--muted);font-weight:450;margin-top:2px}
+button.sourceLine{min-height:44px}
+button.sourceLine b{color:var(--green)}
+.otherFoods>summary,.nutMineral .otherFoods>summary{color:var(--green);font-size:.84rem;padding:5px 0;min-height:34px;text-decoration:underline}
+.nutSources .goalRef{margin:4px 0 0;border-top:1px solid #d6e1d1;padding-top:9px;font-size:.82rem}
+.nutAbout>summary{padding:15px 0}
+.nutAbout p{margin:0 0 12px;font-size:.86rem;color:var(--muted)}
+.nutAbout+.nutAbout{margin-top:0}
+.nutAbout .sourceLine{padding-block:6px}
+.allMet{background:var(--pale);border-radius:14px;padding:14px;color:var(--green)}
+.weekGoals{margin-top:20px}
+.nutDataLine.single{grid-template-columns:1.34fr 1fr}
+.microContrib{display:grid;gap:6px;padding:0 4px 12px}
+.microContrib .sourceLine{padding:0;font-size:.84rem}
+.microContrib .sourceLine b{font-size:.84rem}
+.microContrib .meta{margin-top:0}
+@media(max-width:820px){
+ .nutActions{display:flex;justify-content:space-between;border-radius:0 0 19px 19px;border:1px solid var(--edge);background:#fff;padding:0 14px}
+ .nutActions button{min-height:47px;font-size:.89rem;font-weight:650;color:var(--green)}
+ .nutActions button svg{margin-left:4px}
+ .nutActions:has([aria-expanded=true]){border-radius:0}
+ .nutActions button[aria-expanded=true] svg{transform:rotate(180deg)}
+ .nutActions:has([aria-expanded=false])+.macroTable{display:none}
+ .nutMeals{order:2;scroll-margin:12px}.nutMinerals{order:1}
+ .goalRow>summary{padding:13px 0}
+ .goalStats{font-size:.82rem}
+ .nutLayout .nutMinerals{padding-bottom:5px}
+ .goalName{font-size:.98rem}
+}
+@media(max-width:365px){
+ .goalSummary>b{font-size:.97rem}
+ .goalPct,.goalName{font-size:.88rem}
+ .goalStats,.goalPct>span{font-size:.75rem}
+ .goalSummary .focusGaps{padding:5px 10px;font-size:.79rem}
+ .goalDetail{padding:11px}.sourceLine,.sourceLine b{font-size:.82rem}
+ .nutActions button{font-size:.82rem}
+}
+
