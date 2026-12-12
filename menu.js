@@ -1,10 +1,10 @@
 const DATA={
  "r": {
   "b1": {
-   "yog": 150,
+   "yog": 200,
    "oats": 75,
    "berry": 80,
-   "nut": 20
+   "nut": 10
   },
   "b2": {
    "oats": 80,
@@ -33,14 +33,14 @@ const DATA={
    "nut": 20
   },
   "s3": {
-   "milk": 400,
+   "milk": 450,
    "kiwi": 80,
-   "yog": 80,
-   "nut": 20
+   "yog": 55,
+   "nut": 15
   },
   "l1": {
-   "thigh": 175,
-   "rice": 90,
+   "thigh": 200,
+   "rice": 75,
    "cucumber": 80,
    "pepper": 80,
    "cabbage": 80,
@@ -50,8 +50,8 @@ const DATA={
    "oil": 5
   },
   "d1": {
-   "salmon": 125,
-   "potato": 325,
+   "salmon": 150,
+   "potato": 275,
    "carrot": 120,
    "pepper": 80,
    "honey": 10,
@@ -81,7 +81,7 @@ const DATA={
    "lemon": 10
   },
   "l3": {
-   "thigh": 200,
+   "thigh": 175,
    "rice": 75,
    "carrot": 80,
    "pepper": 70,
@@ -91,7 +91,7 @@ const DATA={
    "garlic": 5
   },
   "d3": {
-   "salmon": 125,
+   "salmon": 150,
    "potato": 300,
    "spinach": 150,
    "carrot": 100,
@@ -131,7 +131,7 @@ const DATA={
    "oil": 5
   },
   "d5": {
-   "salmon": 125,
+   "salmon": 150,
    "rice": 90,
    "cucumber": 80,
    "carrot": 80,
@@ -155,7 +155,7 @@ const DATA={
   "d6": {
    "beef": 200,
    "potato": 325,
-   "oil": 10,
+   "oil": 8,
    "garlic": 5,
    "cabbage": 150,
    "pepper": 80
@@ -163,7 +163,7 @@ const DATA={
   "l7": {
    "thigh": 150,
    "egg": 110,
-   "rice": 70,
+   "rice": 60,
    "carrot": 100,
    "pepper": 80,
    "onion": 20,
@@ -172,7 +172,7 @@ const DATA={
   },
   "d7": {
    "thigh": 175,
-   "potato": 300,
+   "potato": 275,
    "carrot": 80,
    "salsa": 50,
    "oil": 5,
@@ -543,23 +543,23 @@ const DATA={
   ]
  ],
  "qty": {
-  "yog": 1700,
+  "yog": 1800,
   "oats": 505,
   "berry": 400,
-  "nut": 140,
+  "nut": 100,
   "thigh": 1500,
-  "rice": 325,
+  "rice": 300,
   "cucumber": 440,
   "pepper": 540,
   "cabbage": 590,
   "garlic": 45,
   "lemon": 70,
-  "oil": 79,
-  "milk": 2800,
+  "oil": 77,
+  "milk": 2900,
   "egg": 660,
   "kiwi": 560,
-  "salmon": 375,
-  "potato": 1450,
+  "salmon": 450,
+  "potato": 1375,
   "carrot": 850,
   "honey": 20,
   "soy": 40,
@@ -941,11 +941,6 @@ const DATA={
    "banana": 100,
    "nut": 15
   }
- },
- "fuel": {
-  "banana": 100,
-  "bread": 50,
-  "honey": 10
  },
  "prices": {
   "thigh": 175,
@@ -2048,7 +2043,6 @@ const DATA={
  "refs": {
   "yog": "https://www.matvaretabellen.no/yoghurt-naturell-2-fett-gresk-tyrkisk/",
   "milk": "https://www.matvaretabellen.no/lettmelk-0-5-fett-vitamin-d-laktosefri/",
-  "lift": "https://olympiatoppen.no/fagomrader/idrettspsernaering/faktaark/fakta-om-mat-og-drikke-for-trening/",
   "nordic": "https://www.helsedirektoratet.no/rapporter/referanseverdier-for-energi-og-naeringsstoffer/anbefalinger-om-energi-og-naeringsstoffer-ved-planlegging-av-kosthold/vitaminer-og-mineraler",
   "wrap": "https://www.matvaretabellen.no/tortilla-wraps-burrito-hvetemel/",
   "milk1": "https://www.matvaretabellen.no/lettmelk-1-0-fett-laktosefri/",
@@ -2058,5 +2052,42 @@ const DATA={
   "salmon": "https://meny.no/varer/fisk-skalldyr/fisk/laks",
   "milk": "https://meny.no/varer/meieri-egg/melk/lettmelk/lettmelk-0-5-7038010052682",
   "yog": "https://meny.no/varer/meieri-egg/yoghurter/matyoghurt/yoghurt-gresk-type-7038010069451"
+ },
+ "previousWeights": {
+  "b1": {
+   "yog": 150,
+   "nut": 20
+  },
+  "l1": {
+   "rice": 90,
+   "thigh": 175
+  },
+  "l3": {
+   "thigh": 200
+  },
+  "s3": {
+   "nut": 20,
+   "yog": 80,
+   "milk": 400
+  },
+  "d6": {
+   "oil": 10
+  },
+  "l7": {
+   "rice": 70
+  },
+  "d7": {
+   "potato": 300
+  },
+  "d1": {
+   "potato": 325,
+   "salmon": 125
+  },
+  "d5": {
+   "salmon": 125
+  },
+  "d3": {
+   "salmon": 125
+  }
  }
 };

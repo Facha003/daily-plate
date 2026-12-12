@@ -1,8 +1,8 @@
 'use strict';
 const $=selector=>document.querySelector(selector), page=$('#page'),sheet=$('#sheet');
-const ns='dailyplate.v1', defaults=()=>({dates:{},basket:{},lifts:{},routines:{},singleWeeks:{},prices:{},budget:{},likes:[],entries:{},times:['08:00','12:30','16:00','19:00'],dairy:'yog',lowSun:false});
+const ns='dailyplate.v1', defaults=()=>({dates:{},basket:{},extraFood:{},prices:{},budget:{},likes:[],entries:{},times:['08:00','12:30','16:00','19:00'],dairy:'skyr',lowSun:false});
 let state=defaults(),persistent=true;
-try {Object.assign(state,JSON.parse(localStorage.getItem(ns)||'{}'));localStorage.setItem(ns,JSON.stringify(state))}catch{persistent=false}
+try {Object.assign(state,JSON.parse(localStorage.getItem(ns)||'{}'))}catch{persistent=false}
 const save=()=>{try{localStorage.setItem(ns,JSON.stringify(state)); persistent=true}catch{persistent=false;notify("Storage is blocked. Changes only last while this tab is open.")}};
 const pad=n=>String(n).padStart(2,'0'), key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const date=k=>new Date(k+'T12:00:00'), shift=(k,n)=>{let d=date(k);d.setDate(d.getDate()+n);return key(d)},dow=k=>(date(k).getDay()+6)%7, monday=k=>shift(k,-dow(k));
@@ -79,6 +79,7 @@ function portion(from,to,g){
 }
 const validTime=t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
 const validDate=k=>typeof k==='string'&&/^\d{4}-\d\d-\d\d$/.test(k)&&key(date(k))===k;
+if(persistent){try{state.extraFood=readExtraFood(JSON.parse(localStorage.getItem(ns)||'{}'));localStorage.setItem(ns,JSON.stringify(state))}catch{persistent=false}}
 const baseRates=DATA.prices, rateUnit=k=>k==='kiwi'||k==='egg'?'each':k.startsWith('milk')?'L':'kg';
 const unitCost=(k,g)=>(state.prices?.[k]??baseRates[k]??0)*g/(k==='egg'?55:k==='kiwi'?80:1000);
 const cost=q=>Object.entries(q).reduce((p,[k,g])=>p+unitCost(k,g),0);
@@ -97,10 +98,11 @@ function choiceMap(id,dairy,custom={},fixed=false,budget=state.budget||{}){
  }
  return map
 }
-function buildMeal(id,dairy=state.dairy,swaps={},locked=false,old=false,budget){
+function buildMeal(id,dairy=state.dairy,swaps={},locked=false,old=false,budget,previous=false){
+ const weights=previous?{...DATA.r[id],...DATA.previousWeights[id]}:DATA.r[id];
  const map=choiceMap(id,dairy,swaps,locked,budget),q={};
  if(old){Object.assign(q,DATA.legacy[id]);if(dairy==='skyr'&&q.yog){q.skyr=q.yog;delete q.yog}}
- else for(let [k,g]of Object.entries(DATA.r[id]))if(map[k]!=='none')addQty(q,{[map[k]]:portion(k,map[k],g)});
+ else for(let [k,g]of Object.entries(weights))if(map[k]!=='none')addQty(q,{[map[k]]:portion(k,map[k],g)});
  let name=old?DATA.origMethods[id][0]:title(id);
  if(!old){
   if(map.salmon&&map.salmon!=='salmon')name=name.replace(/salmon/i,'chicken');
@@ -129,157 +131,44 @@ function buildMeal(id,dairy=state.dairy,swaps={},locked=false,old=false,budget){
   if(map.lemon==='none')name=name.replace('Lemon ','');
   name=name[0].toUpperCase()+name.slice(1);
  }
- return {id,dairy,map,q,old,name,v:calculate(q),price:cost(q)}
+ return {id,dairy,map,q,weights,old,name,v:calculate(q),price:cost(q)}
 }
 function amounts(id,dairy){return buildMeal(id,dairy).q}
 function metrics(id,dairy){return buildMeal(id,dairy).v}
 function day(k,budget){return DATA.week[dow(k)].map((base,i)=>{
  let item=state.dates[k]?.[i]||{},id=item.id||base;
  let old=!!(item.done&&!item.swaps);
- return {...buildMeal(id,item.dairy||state.dairy,item.swaps,!!item.done,old,budget),base,i,done:!!item.done,custom:item.swaps||{}}
+ return {...buildMeal(id,item.dairy||state.dairy,item.swaps,!!item.done,old,budget,!!item.done&&!item.portionVersion),base,i,done:!!item.done,custom:item.swaps||{}}
 })}
-// Repeat three weekly sessions. A saved date can override its week without changing the template.
-const firstMonday='2026-12-14',defaultSplit=[0,2,4],splitSets={A:14,B:18,C:16};
-const isSplit=x=>Array.isArray(x)&&x.length===3&&new Set(x).size===3&&x.every(d=>Number.isInteger(d)&&d>=0&&d<7);
-const shortDay=k=>fmt(k,{weekday:'short'});
-function splitRule(k){
- const w=monday(k),once=state.singleWeeks?.[w];
- if(isSplit(once))return once;
- const latest=Object.keys(state.routines||{}).filter(d=>d<=k).sort().pop();
- if(latest)return state.routines[latest];
- // Respect a start date explicitly set in earlier versions.
- if(validDate(state.start))return state.start;
- return k>=firstMonday?defaultSplit:null
-}
-function splitSession(k){
- const rule=splitRule(k);
- if(isSplit(rule))return 'ABC'[rule.indexOf(dow(k))]||'';
- if(!validDate(rule)||k<rule)return '';
- const elapsed=Math.round((date(k)-date(rule))/86400000);
- return elapsed%2?'':'ABC'[(elapsed/2)%3]
-}
-function training(k){
- const entry=state.lifts?.[k]||{},slot=splitSession(k);
- const lift=entry.done|| (entry.lift??!!slot);
- const session=lift?(entry.session||slot):'';
- const mode=entry.mode||'toast',q=!lift||mode==='meal'?{}:mode==='fruit'?{banana:100}:mode==='plain'?{banana:100,bread:50}:DATA.fuel;
- return {lift,session,mode,time:entry.time||'',done:!!entry.done,q,v:calculate(q),price:cost(q)}
-}
-const sessionLabel=t=>t.session?'Full body '+t.session:'Training';
-function nextSession(k){
- for(let j=1;j<=14;j++){
-  const d=shift(k,j),t=training(d);
-  if(t.lift)return 'Next · '+shortDay(d)+(t.session?' '+t.session:'')
+// Keep food already logged in older versions. Future days always start with four meals.
+function readExtraFood(saved){
+ const out={},valid=x=>['toast','fruit','plain'].includes(x);
+ if(saved.extraFood&&typeof saved.extraFood==='object'){
+  for(const [k,mode] of Object.entries(saved.extraFood))if(validDate(k)&&valid(mode))out[k]=mode
+ }else{
+  for(const [k,t] of Object.entries(saved.lifts||{}))if(validDate(k)&&t?.done===true&&valid(t.mode))out[k]=t.mode
  }
- return 'Training instead?'
+ return out
 }
-function scheduleWeek(){
- const k=view==='shop'?shoppingWeek:view==='progress'?progressWeek:sel;
- return monday(k<firstMonday&&!splitRule(k)?firstMonday:k)
+function withSavedFood(ms,k){
+ const mode=state.extraFood?.[k];
+ if(!mode)return ms;
+ const q=mode==='fruit'?{banana:100}:mode==='plain'?{banana:100,bread:50}:{banana:100,bread:50,honey:10};
+ const name={fruit:'Banana',plain:'Banana & toast',toast:'Banana & honey toast'}[mode];
+ return [...ms,{id:'fuel',name,i:4,q,v:calculate(q),price:cost(q),done:true}]
 }
-function weekTemplate(w){
- const rule=splitRule(w);
- if(isSplit(rule))return rule;
- const days=Array.from({length:7},(_,i)=>splitSession(shift(w,i)));
- const picks=['A','B','C'].map(letter=>days.indexOf(letter));
- return isSplit(picks)?picks:defaultSplit
-}
-function protectEditedWeeks(w,singleWeeks){
- // Keep other weeks with explicit time or food choices on the template those choices came from.
- for(const k of Object.keys(state.lifts)){
-  const future=monday(k);
-  if(future<=w||singleWeeks[future]||state.routines?.[future])continue;
-  const previous=splitRule(future);
-  if(isSplit(previous))singleWeeks[future]=[...previous]
- }
-}
-function trainingEditor(){
- const w=scheduleWeek(),week=weekTemplate(w),alt=validDate(splitRule(w));
- modal('Training days',`<form id="trainingWeek">
-  <div class="splitIntro"><span class="tag">${weekName(w)}</span><h2>Full body · 3 days</h2><p class="small">48 sets per week · 3 min rest between sets</p></div>
-  ${alt?'<p class="small">Saving a weekly plan replaces the every-other-day pattern for the weeks you choose.</p>':''}
-  ${week.map((d,i)=>{
-    const letter='ABC'[i];
-    return `<label class="splitSelect"><span class="sessionBadge">${letter}</span><span><b>Day ${letter}</b><small>${splitSets[letter]} sets</small></span><select name="slot${i}" aria-label="Day ${letter} weekday">${Array.from({length:7},(_,j)=>`<option value="${j}" ${j===d?'selected':''}>${dayName(shift(w,j))}</option>`).join('')}</select></label>`
-  }).join('')}
-  <label class="field">Apply to<select name="scope"><option value="once">This week only</option><option value="repeat">Every week from ${fmt(w)}</option></select></label>
-  <p class="small">Snacks and groceries follow training days. Saved food logs stay on their dates. Other weeks you edited separately keep their own schedule.</p>
-  <div class="warn" role="alert"></div>
-  <button type="submit" class="btn full">Save training days</button></form>`)
-}
-function setTrainingWeek(f,data){
- const w=scheduleWeek(),days=[0,1,2].map(i=>Number(data.get('slot'+i))),repeat=data.get('scope')==='repeat';
- const fail=message=>{f.querySelector('.warn').textContent=message;return true};
- if(!isSplit(days))return fail('Choose a different weekday for A, B and C.');
- const old=weekTemplate(w),keys=Array.from({length:7},(_,j)=>shift(w,j));
- const before={routines:state.routines,singleWeeks:state.singleWeeks,lifts:state.lifts};
- const routines={...state.routines},singleWeeks={...state.singleWeeks},lifts={...state.lifts};
- // Move a saved time and snack with a rescheduled session, but never move a logged snack.
- const moving=[];
- for(let i=0;i<3;i++){
-  if(old[i]===days[i])continue;
-  const src=keys[old[i]],dest=keys[days[i]],entry=state.lifts[src];
-  if(entry?.done||state.lifts[dest]?.done)return fail('Keep logged snacks on their dates. To change that session, edit its food log first.');
-  if(!old.includes(days[i])&&state.lifts[dest]?.lift)return fail('There’s a separate workout on '+dayName(dest)+'. Pick another day or set that date to Rest first.');
-  if(entry?.lift)moving.push([dest,{...entry,session:'ABC'[i]}]);
-  delete lifts[src];delete lifts[dest]
- }
- for(const [k,t] of moving)lifts[k]=t;
- if(repeat){protectEditedWeeks(w,singleWeeks);routines[w]=days;delete singleWeeks[w]}else singleWeeks[w]=days;
- // Any alternate rule anchored mid-week must not split a newly chosen recurring week.
- if(repeat)for(const k of keys.slice(1))delete routines[k];
- Object.assign(state,{routines,singleWeeks,lifts});save();closeSheet();render();
- notify(repeat?'Weekly training days saved':'Training days saved for '+weekName(w),()=>{Object.assign(state,before);save();render()});
- return true
-}
-function restoreSchedule(a,v){
- for(const [k,rule] of Object.entries(v.routines||{})){
-  if(!validDate(k))continue;
-  if((dow(k)===0&&isSplit(rule))||rule===k)a.routines[k]=rule
- }
- for(const [k,days] of Object.entries(v.singleWeeks||{}))if(validDate(k)&&dow(k)===0&&isSplit(days))a.singleWeeks[k]=days
+function planned(k,budget){return withSavedFood(day(k,budget),k)}
+function removeExtraFood(){
+ const k=sel,previous=state.extraFood[k];
+ if(!previous)return;
+ delete state.extraFood[k];save();closeSheet();render();notify('Snack log removed',()=>{state.extraFood[k]=previous;save();render()})
 }
 
-
-function planned(k,budget){return [...day(k,budget),training(k)]}
 function weekTotals(w,budget){
  let qty={},costs=0,days=[];
  for(let j=0;j<7;j++){const d=planned(shift(w,j),budget);days.push(d);d.forEach(m=>{addQty(qty,m.q);costs+=m.price})}
  return {qty,costs,days}
 }
-function saveLift(k,updates){
- state.lifts??={};state.lifts[k]={...state.lifts[k],...updates};save();closeSheet();render()
-}
-function fuelTime(t){if(!t)return 'Set time';const h=Number(t.slice(0,2));return pad((h+23)%24)+t.slice(2)+(h===0?' · day before':'')}
-const mealCueTime=t=>pad((Number(t.slice(0,2))+22)%24)+t.slice(2)+(Number(t.slice(0,2))<2?' · day before':'');
-const fuelName=t=>({toast:'Banana & honey toast',plain:'Banana & toast',fruit:'Banana',meal:'Use a planned meal'})[t.mode];
-function trainingRow(k){
- const t=training(k);
- if(!t.lift)return `<button class="liftCard rest" data-a="lift">${svg('Moon',19)}<span class="grow">Rest day</span><span class="muted">${nextSession(k)}</span>${svg('ChevronRight',17)}</button>`;
- return `<div class="liftCard"><button class="grow line" data-a="lift">${t.mode==='meal'?svg('Dumbbell',25):im('fuel','fuelPic')}<span class="grow"><span class="tag">${sessionLabel(t)}${t.time?' '+t.time:''} · ${t.time?(t.mode==='meal'?'Meal '+mealCueTime(t.time):'Eat '+fuelTime(t.time)):'Set time'}</span><b>${fuelName(t)}</b><span class="meta">${t.mode==='meal'?'Eat 2–3 hours before lifting':num(t.v[2])+' g carbs · '+num(t.v[0])+' kcal · '+money(t.price)}</span></span>${svg('ChevronRight',17)}</button>${t.mode!=='meal'?`<button aria-pressed="${t.done}" aria-label="${t.done?'Uncheck':'Log'} pre-workout food" class="check" data-a="logfuel">${tick(t.done)}</button>`:''}</div>`
-}
-function liftSheet(lift=training(sel).lift){
- const t=training(sel),mode=t.mode,session=t.session||splitSession(sel);
- modal('Workout · '+fmt(sel),`<div class="sessionTop"><div><h2>${lift?(session?'Full body '+session:'Training day'):'Rest day'}</h2><span class="small">${lift&&session?splitSets[session]+' sets · 3 min rest':dayName(sel)}</span></div>${textbtn('Edit training days','trainingDays','CalendarDays')}</div><form id="workout">
- <div class="line">${btn('Lift','lift:yes','Dumbbell',lift?'':'ghost')}${btn('Rest','lift:no','Moon',lift?'ghost':'')}</div>
- <input type="hidden" name="lift" value="${lift?'yes':'no'}">
- ${lift?`<label class="field">When will you lift? <input type="time" name="clock" value="${t.time}"></label>
- <p class="hint" id="eatAt">${cue(t.time,mode)}</p>
- <label class="field">Pre-workout food<select name="mode">${['toast','plain','fruit','meal'].map(v=>`<option value="${v}" ${v===mode?'selected':''}>${fuelName({mode:v})}</option>`).join('')}</select></label>
- <div id="fuelDetail">${fuelDetail(mode)}</div><p class="small space">${session?"Your time and food apply to this date only.":"This adds a single session. Use Edit training days to move a workout."}</p><details class="alternateRule"><summary>Other schedules</summary><label class="repeat"><input type="checkbox" name="repeat"> Start every other day from ${fmt(sel)}</label><p class="small">This replaces the weekly pattern from this date. Later schedule changes and food logs are kept.</p></details>`:`<p class="hint space">Keep the four meals. No extra workout snack on ${fmt(sel)}. Use Edit training days to move a session.</p>`}
- <button class="btn full space" type="submit">Save day</button>
- </form><h3>For an hour of lifting</h3><p>Choose a regular meal with carbs and protein 2–3 hours beforehand, or a smaller snack about an hour before. If you have just eaten, choose the planned meal. Drink water and have your next meal after lifting.</p><p class="small">${t.done?'Changing the food or switching to rest clears the snack log. ':''}<a href="${DATA.refs.lift}" target="_blank" rel="noopener">Olympiatoppen · Before training</a></p>`)
-}
-function cue(t,mode){
- if(mode==='meal')return t?'Aim for a planned meal around <b>'+mealCueTime(t)+'</b>, about two hours before lifting.':'Choose a meal with carbs and protein 2–3 hours before lifting.';
- return t?'Eat around <b>'+fuelTime(t)+'</b> for your '+t+' session.':'Have this about an hour before you lift. You can leave the time open.'
-}
-function fuelDetail(mode){
- const q=mode==='toast'?DATA.fuel:mode==='plain'?{banana:100,bread:50}:mode==='fruit'?{banana:100}:null;
- return q?`<p>${Object.entries(q).map(([k,g])=>grams(k,g)+' '+word(k)).join(' · ')}</p><p class="small">${num(calculate(q)[2])} g carbs · ${summary(calculate(q))} · ${money(cost(q))}</p><p class="small">Already included in the day’s total and groceries. Try the banana alone if the full snack feels heavy.</p>`:'<p class="small">No extra calories or groceries. Log the meal as usual.</p>'
-}
-
-
 const sum=ms=>[0,1,2,3,4].map(j=>ms.reduce((n,m)=>n+m.v[j],0));
 const summary=v=>`${num(v[0])} kcal · ${num(v[1])} g protein`;
 const fav=id=>icon('Heart','like:'+id,state.likes.includes(id)?'Remove from favourites':'Save to favourites','heart '+(state.likes.includes(id)?'liked':''));
@@ -288,7 +177,7 @@ function notify(msg,undo){clearTimeout(timer);undoAction=undo;let t=$('#toast');
 function changeMeal(k,i,update,msg){let prev=state.dates[k]?.[i];state.dates[k]??={};state.dates[k][i]=update;save();closeSheet();render();notify(msg,()=>{state.dates[k][i]=prev||{};save();render()})}
 function toggle(i){
  const m=day(sel)[i];
- changeMeal(sel,i,{id:m.id,done:!m.done,dairy:m.done?null:m.dairy,swaps:m.done?(m.old?{}:m.custom):m.map},m.done?'Meal unchecked':slots[i]+' logged')
+ changeMeal(sel,i,{id:m.id,portionVersion:2,done:!m.done,dairy:m.done?null:m.dairy,swaps:m.done?(m.old?{}:m.custom):m.map},m.done?'Meal unchecked':slots[i]+' logged')
 }
 const pageInfo={home:['Today','CalendarDays'],recipes:['Recipes','BookOpen'],nutrition:['Nutrition','Leaf'],shop:['Shopping','ShoppingBasket'],progress:['Progress','ChartNoAxesCombined']};
 function render(){
@@ -306,14 +195,14 @@ function hero(m){
 function rowMeal(m){let {id,i,v,done}=m;return `<div class="meal ${done?'done':''}"><button data-a="meal:${i}" class="open">${im(id,'thumb')}<div class="grow"><div class="when">${slots[i]} <span>${state.times[i]}</span></div><h3>${m.name}</h3><div class="meta">${summary(v)}</div></div></button><button aria-label="${done?'Uncheck':'Log'} ${slots[i]}" aria-pressed="${done}" class="check" data-a="log:${i}">${tick(done)}</button></div>`}
 
 function nutrition(ms){
- const target=sum([...ms,training(sel)]),done=ms.filter(m=>m.done),ate=sum(training(sel).done?[...done,training(sel)]:done),ratio=j=>Math.min(1,ate[j]/target[j]);
- return `<section class="panel nutrition"><div class="row"><h2>Daily nutrition</h2><span>${done.length} of 4 logged</span></div><div class="summary"><div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="none" stroke="#ffffff30" stroke-width="9"/><circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100*(1-ratio(0))}"/></svg>${svg('Flame',33)}</div><div class="energy"><strong>${num(ate[0])}</strong><span class="sub"> / ${num(target[0])} kcal</span><p>Logged</p></div></div><div class="macros">${['Protein','Carbs','Fat'].map((t,i)=>`<div class="macro"><b>${t}</b><div class="track"><i style="width:${ratio(i+1)*100}%"></i></div><span>${num(ate[i+1])} / ${num(target[i+1])} g</span></div>`).join('')}</div><button class="nutJump" data-a="nutrition">View nutrition · ${goalCount(nutritionStats(sel))}/19 goals met ${svg('ChevronRight',16)}</button></section>`
+ const items=withSavedFood(ms,sel),target=sum(items),done=items.filter(m=>m.done),ate=sum(done),ratio=j=>Math.min(1,ate[j]/target[j]);
+ return `<section class="panel nutrition"><div class="row"><h2>Daily nutrition</h2><span>${done.length} of ${items.length} logged</span></div><div class="summary"><div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="none" stroke="#ffffff30" stroke-width="9"/><circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100*(1-ratio(0))}"/></svg>${svg('Flame',33)}</div><div class="energy"><strong>${num(ate[0])}</strong><span class="sub"> / ${num(target[0])} kcal</span><p>Logged</p></div></div><div class="macros">${['Protein','Carbs','Fat'].map((t,i)=>`<div class="macro"><b>${t}</b><div class="track"><i style="width:${ratio(i+1)*100}%"></i></div><span>${num(ate[i+1])} / ${num(target[i+1])} g</span></div>`).join('')}</div><button class="nutJump" data-a="nutrition">View nutrition · ${goalCount(nutritionStats(sel))}/19 goals met ${svg('ChevronRight',16)}</button></section>`
 }
 function checkin(k){let entry=state.entries[k]||{};return `<section class="panel dailycheck"><div class="row"><h2>${entry.weight?'Check-in saved':'Quick check-in'}</h2>${svg('Scale',22)}</div><p class="statushint">${fmt(k,{weekday:'short',day:'numeric',month:'short'})} · Before breakfast, after the bathroom</p><form class="checkForm" data-date="${k}"><div class="measure">${[['weight','Weight','kg'],['waist','Waist','cm']].map(([n,t,u])=>`<label>${t}<span class="control"><input name="${n}" inputmode="decimal" autocomplete="off" placeholder="—" value="${esc(entry[n]||'')}" maxlength="6" aria-label="${t} in ${u}">${u}</span></label>`).join('')}</div><div class="warn" role="alert"></div><button class="btn full ${entry.weight?'ghost':''}" type="submit">${entry.weight?'Update':'Save'} check-in</button><p class="meta">Weight most mornings. Waist once a week at the same spot.</p></form></section>`}
 function plain(a,n,t){return `<button class="plainrow" data-a="${a}">${svg(n)}${t}${svg('ChevronRight',17)}</button>`}
 function homePage(){
  let ms=day(sel),idx=focusIndex(ms),dateLabel=sel===today?'Today':sel===shift(today,1)?'Tomorrow':sel===shift(today,-1)?'Yesterday':dayName(sel);
- return `<div class="heading"><div><div class="line"><h1>${dateLabel}</h1>${sel!==today?textbtn('Back to today','home'):''}</div><p class="dim">${fmt(sel,{weekday:'long',day:'numeric',month:'long'})}</p></div>${calendar()}</div><div class="columns dashboard"><div class="col">${hero(ms[idx])}${trainingRow(sel)}<section class="others"><div class="row sectiontitle listtitle"><h2>${idx<0?'Meals':'Other meals'}</h2><span class="counter">${ms.filter(m=>m.done).length} of 4 logged</span></div><div class="meals">${ms.filter(m=>m.i!==idx).map(rowMeal).join('')}</div>${day(shift(sel,1))[0].id==='b2'&&day(shift(sel,1))[0].map.oats==='oats'&&!day(shift(sel,1))[0].done?`<button data-a="overnight" class="quick"><span class="icon">${svg('CookingPot',22)}</span><span class="grow"><b>Prep tonight</b><span class="meta">${day(shift(sel,1))[0].name} · tomorrow</span></span>${svg('ChevronRight')}</button>`:''}<button data-a="fast" class="quick"><span class="icon">${svg('Timer',22)}</span><span class="grow"><b>No time to cook?</b><span class="meta">Swap in a 2-minute fruit bowl</span></span>${svg('ChevronRight')}</button></section></div><div class="col">${nutrition(ms)}${checkin(sel)}<div class="panel shortcuts">${plain("micro","Leaf","Weekly nutrition")}${plain('prep','CookingPot','Prep for the week')}${plain('shop','ShoppingBasket','Weekly shopping list')}${plain('prefs','SlidersHorizontal','Meal times & preferences')}</div></div></div>`
+ return `<div class="heading"><div><div class="line"><h1>${dateLabel}</h1>${sel!==today?textbtn('Back to today','home'):''}</div><p class="dim">${fmt(sel,{weekday:'long',day:'numeric',month:'long'})}</p></div>${calendar()}</div><div class="columns dashboard"><div class="col">${hero(ms[idx])}<section class="others"><div class="row sectiontitle listtitle"><h2>${idx<0?'Meals':'Other meals'}</h2><span class="counter">${ms.filter(m=>m.done).length} of 4 logged</span></div><div class="meals">${ms.filter(m=>m.i!==idx).map(rowMeal).join('')}</div>${day(shift(sel,1))[0].id==='b2'&&day(shift(sel,1))[0].map.oats==='oats'&&!day(shift(sel,1))[0].done?`<button data-a="overnight" class="quick"><span class="icon">${svg('CookingPot',22)}</span><span class="grow"><b>Prep tonight</b><span class="meta">${day(shift(sel,1))[0].name} · tomorrow</span></span>${svg('ChevronRight')}</button>`:''}<button data-a="fast" class="quick"><span class="icon">${svg('Timer',22)}</span><span class="grow"><b>No time to cook?</b><span class="meta">Swap in a 2-minute fruit bowl</span></span>${svg('ChevronRight')}</button></section></div><div class="col">${nutrition(ms)}${checkin(sel)}<div class="panel shortcuts">${plain("micro","Leaf","Weekly nutrition")}${plain('prep','CookingPot','Prep for the week')}${plain('shop','ShoppingBasket','Weekly shopping list')}${plain('prefs','SlidersHorizontal','Meal times & preferences')}</div></div></div>`
 }
 
 const tags=['All','Breakfast','Lunch','Dinner','Snack','No cook','Saved'];
@@ -338,8 +227,8 @@ const diff=(a,b,u)=>a&&b?`${a>b?'+':''}${(a-b).toFixed(2)} ${u}`:'—';
 function chart(w){let points=Array.from({length:28},(_,i)=>[i,state.entries[shift(w,i-21)]?.weight]).filter(x=>x[1]);if(points.length<2)return '<p class="small">Your four-week weight trend will appear after two check-ins.</p>';let min=Math.min(...points.map(x=>x[1])),max=Math.max(...points.map(x=>x[1])),coords=points.map(([i,v])=>[12+i*(376/27),90-70*((v-min)/(max-min||1))]);
  return `<svg viewBox="0 0 400 128" role="img" aria-label="Four weeks of logged weight, ${min} to ${max} kilograms">${[20,55,90].map(y=>`<path d="M10 ${y}H390" stroke="#dde6dc"/>`).join('')}<polyline points="${coords.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#458257" stroke-width="2.6"/>${coords.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.5" fill="#1a5137"/>`).join('')}<g font-size="14" fill="#536757"><text x="9" y="118">${fmt(shift(w,-21))}</text><text x="390" y="118" text-anchor="end">${fmt(shift(w,6))}</text></g></svg>`}
 function progressPage(){
- let w=progressWeek,st=stats(w),prev=stats(shift(w,-7)),chosen=monday(sel)===w?sel:w;
- return `<div class="heading"><div><h1>Progress</h1><p class="dim">Compare complete weeks.</p></div>${weeks(w)}</div><div class="columns"><div class="col"><section class="panel"><div class="row"><h2>Weekly average</h2><span class="small">${st.count} of 7 weigh-ins</span></div><div class="weights"><div><span>Weight</span><b>${st.avg?st.avg.toFixed(2)+' kg':'—'}</b></div><div><span>vs last week</span><b>${diff(st.avg,prev.avg,'kg')}</b></div><div><span>Waist change</span><b>${diff(st.waist,prev.waist,'cm')}</b></div></div><div class="chart">${chart(w)}</div><p class="small">Average from 3 or more mornings. Waist uses the first reading each week.</p></section><section class="panel weekly"><h2>Check-in history</h2>${st.days.map(({k,weight,waist})=>`<button class="item" data-a="entry:${k}"><span class="grow">${dayName(k).slice(0,3)} ${fmt(k)}</span><b>${weight?weight+' kg':''}</b><span class="small">${waist?' · '+waist+' cm':''}</span>${svg(weight||waist?'ChevronRight':'Plus',18)}</button>`).join('')}</section></div><div class="col"><div class="panel">${plain("micro","Leaf","Weekly nutrition")}</div>${checkin(chosen)}<section class="panel"><h3>How was your strength?</h3><label class="field block space"><select id="strength" aria-label="Training strength this week">${['','Improving','Steady','Down','Rest week'].map(x=>`<option value="${x}" ${state.entries[w]?.strength===x?'selected':''}>${x||'Choose for this week'}</option>`).join('')}</select></label></section><section class="panel rules"><h2>Energy and recovery</h2><p>Look at several weeks of weight, waist, strength, sleep and energy together. Meal totals are estimates.</p><p>When workouts feel unusually hard, check how much you’ve eaten, when you last ate and how you slept. Avoid cutting portions further while exhausted.</p><p>If tiredness persists or limits daily life, ask your GP for an assessment.</p>
+ let w=progressWeek,st=stats(w),prev=stats(shift(w,-7)),chosen=monday(sel)===w?sel:w,plan=nutritionStats(w,true).plan;
+ return `<div class="heading"><div><h1>Progress</h1><p class="dim">Compare complete weeks.</p></div>${weeks(w)}</div><div class="columns"><div class="col"><section class="panel"><div class="row"><h2>Weekly average</h2><span class="small">${st.count} of 7 weigh-ins</span></div><div class="weights"><div><span>Weight</span><b>${st.avg?st.avg.toFixed(2)+' kg':'—'}</b></div><div><span>vs last week</span><b>${diff(st.avg,prev.avg,'kg')}</b></div><div><span>Waist change</span><b>${diff(st.waist,prev.waist,'cm')}</b></div></div><div class="chart">${chart(w)}</div><p class="small">Average from 3 or more mornings. Waist uses the first reading each week.</p></section><section class="panel weekly"><h2>Check-in history</h2>${st.days.map(({k,weight,waist})=>`<button class="item" data-a="entry:${k}"><span class="grow">${dayName(k).slice(0,3)} ${fmt(k)}</span><b>${weight?weight+' kg':''}</b><span class="small">${waist?' · '+waist+' cm':''}</span>${svg(weight||waist?'ChevronRight':'Plus',18)}</button>`).join('')}</section></div><div class="col"><section class="panel dietAverage"><h2>Weekly meal plan</h2><p class="small">Daily averages for ${weekName(w)}</p>${factbar(plan)}${plain("micro","Leaf","Vitamins & minerals")}</section>${checkin(chosen)}<section class="panel rules"><h2>Review your progress</h2><p>Compare a few weeks of average weight and waist measurements. If your waist is getting smaller and your energy is good, steady weight can still fit your goal.</p><p>If your energy drops or weight falls quickly, review portions and sleep before cutting calories further.</p><p>If tiredness persists or limits daily life, ask your GP for an assessment.</p>
 </section></div></div>`
 }
 function modal(t,body,actions='',head=''){
@@ -402,7 +291,7 @@ function method(m){
  return [...head,...s.split(/(?<=\.) /),...tail]
 }
 function ingredientRows(m,locked){
- const q=m.old?m.q:DATA.r[m.id];
+ const q=m.old?m.q:m.weights;
  return Object.entries(q).map(([role,g])=>{
   const k=m.old?role:m.map[role],skip=k==='none',title=skip?label(role)+' omitted':label(k),amount=skip?'':grams(k,portion(role,k,g));
   return `<div class="ingLine"><button class="item ingredient" data-a="mark" aria-pressed="false">${tick(false)}<span class="grow">${skip?title:ingredientName(k,title)}</span><strong>${amount}</strong></button>${locked?'':icon('ArrowLeftRight','alt:'+role,'Swap '+title,'miniSwap')}</div>`
@@ -474,7 +363,7 @@ function comparison(){
 function chosenBudget(f){let result={};for(let [k,v] of Object.entries(savings))if(f.get(k))result[k]=v;return result}
 function previewSavings(b){
  const w=shoppingWeek,tot=weekTotals(w,b),base=weekTotals(w,{}),avg=tot.days.map(d=>sum(d)).reduce((a,v)=>a+v[0]/7,0);
- return `<b>~${money(tot.costs)} / week</b> · ${signed(tot.costs-base.costs,' kr')} vs original choices<br>${num(avg)} kcal / day including planned training snacks`
+ return `<b>~${money(tot.costs)} / week</b> · ${signed(tot.costs-base.costs,' kr')} vs original choices<br>${num(avg)} kcal / day`
 }
 function editPrices(){
  const actual=weekTotals(shoppingWeek).qty,items=Object.keys(baseRates).sort((a,b)=>Number(b in actual)-Number(a in actual)||label(a).localeCompare(label(b)));
@@ -544,8 +433,8 @@ function nextMeals(info,i){
  const list=info.items.filter(m=>!m.done).map(m=>({m,v:microData(m.q,i).total})).filter(o=>o.v>0).sort((a,b)=>b.v-a.v);
  if(!list.length)return '';
  return `<div class="foodCaption">Still on the menu</div>${list.slice(0,2).map(({m,v})=>{
-  const isMeal=m.i!==undefined;
-  return `<button class="sourceLine" data-a="mealNut:${isMeal?m.i:4}"><span>${isMeal?slots[m.i]:'Workout snack'}<small>${isMeal?m.name:fuelName(m)}</small></span><b>+${measureMicro(v,i)} ${svg('ChevronRight',15)}</b></button>`
+  return `<button class="sourceLine" data-a="mealNut:${m.i}"><span>${slots[m.i]}<small>${m.name}</small></span><b>+${measureMicro(v,i)} ${svg('ChevronRight',15)}</b></button>`
+
  }).join('')}`
 }
 function sourceDetail(row,info,plan){
@@ -672,13 +561,13 @@ function dailyNutrition(){
  const when=nutWeek?weekName(monday(sel)):fmt(sel,{weekday:'long',day:'numeric',month:'long'});
  const nav=nutWeek?`<div class="nutWeekNav">${icon('ChevronLeft','dayweek:-7','Previous week')}<b>${when}</b>${icon('ChevronRight','dayweek:7','Next week')}</div>`:calendar();
  const total=`<section class="nutTotal"><div class="row"><div><div class="tag">${nutWeek?'Daily average':'Calories logged'}</div><div class="nutBig">${num(logged[0])}<span> / ${num(plan[0])} kcal</span></div><div class="nutRest">${roundedAmount(left[0])} kcal left${nutWeek?' per day':''}</div></div><div class="nutGauge"><svg viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="39" stroke="#ffffff30"/><circle cx="45" cy="45" r="39" stroke="var(--lime)" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100-frac(0)*100}"/></svg><b>${Math.floor(frac(0)*100)}%</b></div></div></section>
- <div class="nutActions"><button data-a="expandMacros" aria-expanded="${showMacroTable}" aria-controls="macroRows">Macros & fibre ${svg("ChevronDown",16)}</button><button data-a="jumpMeals">${nutWeek?"Days":"Meals"} ${svg("ChevronDown",16)}</button></div><section class="panel macroTable" id="macroRows"><div class="macroLine nutLegend"><span>${nutWeek?'Per day':'Grams'}</span><span>Logged</span><span>Left</span><span>Planned</span></div>${macros.slice(1).map((t,j)=>`<div class="macroLine"><span>${t}</span><b>${num(logged[j+1])} g</b><span>${roundedAmount(left[j+1])} g</span><b>${num(plan[j+1])} g</b><span class="nutRail"><i style="width:${frac(j+1)*100}%"></i></span></div>`).join('')}<p class="small nutNote">${nutWeek?'Daily averages over all seven days. Meals you haven’t logged are excluded from the total.':'Left is the food still on your plan. Totals include any workout snack.'}</p></section>`;
+ <div class="nutActions"><button data-a="expandMacros" aria-expanded="${showMacroTable}" aria-controls="macroRows">Macros & fibre ${svg("ChevronDown",16)}</button><button data-a="jumpMeals">${nutWeek?"Days":"Meals"} ${svg("ChevronDown",16)}</button></div><section class="panel macroTable" id="macroRows"><div class="macroLine nutLegend"><span>${nutWeek?'Per day':'Grams'}</span><span>Logged</span><span>Left</span><span>Planned</span></div>${macros.slice(1).map((t,j)=>`<div class="macroLine"><span>${t}</span><b>${num(logged[j+1])} g</b><span>${roundedAmount(left[j+1])} g</span><b>${num(plan[j+1])} g</b><span class="nutRail"><i style="width:${frac(j+1)*100}%"></i></span></div>`).join('')}<p class="small nutNote">${nutWeek?'Daily averages over all seven days. Meals you haven’t logged are excluded from the total.':'Left is the food on your plan that you haven’t logged yet.'}</p></section>`;
  const list=nutWeek?days.map(({key:k,items:ms})=>{
    let v=sum(ms),a=sum(ms.filter(m=>m.done));
-   return `<button class="nutDish" data-a="nutDate:${k}"><span class="grow"><b>${dayName(k)} · ${fmt(k)}${training(k).lift?' · '+sessionLabel(training(k)):''}</b><span class="meta">${num(a[0])} of ${num(v[0])} kcal logged · ${num(v[1])} g protein planned</span></span>${svg('ChevronRight',18)}</button>`
+   return `<button class="nutDish" data-a="nutDate:${k}"><span class="grow"><b>${dayName(k)} · ${fmt(k)}</b><span class="meta">${num(a[0])} of ${num(v[0])} kcal logged · ${num(v[1])} g protein planned</span></span>${svg('ChevronRight',18)}</button>`
  }).join(''):items.map(m=>{
-   const meal=m.i!==undefined,n=meal?m.name:fuelName(m);
-   return `<button class="nutDish" data-a="mealNut:${meal?m.i:'4'}">${im(meal?m.id:'fuel','thumb')}<span class="grow"><span class="tag">${meal?slots[m.i]:'Pre-workout'+(m.session?' · '+m.session:'')}${m.done?' · Logged':''}</span><b>${n}</b><span class="meta">${summary(m.v)}</span></span>${svg('ChevronRight',17)}</button>`
+   return `<button class="nutDish" data-a="mealNut:${m.i}">${im(m.id,'thumb')}<span class="grow"><span class="tag">${slots[m.i]||'Extra snack'}${m.done?' · Logged':''}</span><b>${m.name}</b><span class="meta">${summary(m.v)}</span></span>${svg('ChevronRight',17)}</button>`
+
  }).join('');
  return `<div class="heading nutHead"><div><div class="line"><h1>Nutrition</h1>${(nutWeek?monday(sel)!==monday(today):sel!==today)?textbtn(nutWeek?'This week':'Today','nutNow'):''}</div><p class="dim">${nutWeek?'Plan and food log':when}</p></div>${nav}</div>
  <div class="row nutSwitch"><div class="timeTabs">${['Day','Week'].map((t,i)=>`<button aria-pressed="${nutWeek===!!i}" data-a="nutSpan:${i}">${t}</button>`).join('')}</div><span class="meta">${eaten.length} of ${items.length} logged</span></div>
@@ -686,8 +575,9 @@ function dailyNutrition(){
  <section class="panel nutMeals"><h2>${nutWeek?'Daily breakdown':'Meal breakdown'}</h2>${list}</section></div>`
 }
 function mealNutrition(i){
- const m=planned(sel)[i],isFuel=i===4;
- modal(isFuel?'Pre-workout'+(m.session?' · '+sessionLabel(m):''):slots[i]+' · '+fmt(sel),`<div class="recipehead">${im(isFuel?'fuel':m.id)}<div><h2>${isFuel?fuelName(m):m.name}</h2><p class="small">${m.done?'Logged':'Planned'} · 1 serving</p></div></div>${factbar(m.v)}<h3>Nutrition by ingredient</h3><p class="small">Tap an ingredient for macros, vitamins and minerals.</p>${perIngredient(m)}<h3>Vitamins & minerals</h3>${mineralTable(m.q)}`,btn(isFuel?'Workout':'Recipe',isFuel?'lift':'meal:'+i,'','ghost')+btn(m.done?'Undo log':'Log food',isFuel?'logfuel':'log:'+i,m.done?'RotateCcw':'Check'))
+ const m=planned(sel)[i];if(!m)return;
+ const controls=i===4?btn('Undo log','unlogExtra','RotateCcw'):btn('Recipe','meal:'+i,'','ghost')+btn(m.done?'Undo log':'Log food','log:'+i,m.done?'RotateCcw':'Check');
+ modal((slots[i]||'Extra snack')+' · '+fmt(sel),`<div class="recipehead">${im(m.id)}<div><h2>${m.name}</h2><p class="small">${m.done?'Logged':'Planned'} · 1 serving</p></div></div>${factbar(m.v)}<h3>Nutrition by ingredient</h3><p class="small">Tap an ingredient for macros, vitamins and minerals.</p>${perIngredient(m)}<h3>Vitamins & minerals</h3>${mineralTable(m.q)}`,controls)
 }
 
 
@@ -702,13 +592,6 @@ function prep(){
  <p class="small"><a target="_blank" rel="noopener" href="${DATA.urls.berries}">Mattilsynet · Berries</a> · <a href="${DATA.urls.ricesafe}" target="_blank" rel="noopener">Rice and pasta</a> · <a target="_blank" rel="noopener" href="https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures">Cooking temperatures</a></p>`,view==='shop'?btn('Back to shopping','close'):btn('Shopping list','shop','ShoppingBasket'))
 }
 function extraForm(f,data){
- if(f.id==='trainingWeek')return setTrainingWeek(f,data);
- if(f.id==='workout'){
-  const lift=data.get('lift')==='yes',mode=data.get('mode')||'toast',t=training(sel);
-  if(lift&&data.get('repeat')){state.routines[sel]=sel;delete state.singleWeeks[monday(sel)]}
-  saveLift(sel,{lift,time:data.get('clock')||'',mode,session:lift?(splitSession(sel)||t.session):'',done:lift&&mode===t.mode&&t.done});
-  notify('Workout day updated');return true
- }
  if(f.id==='economy'){state.budget=chosenBudget(data);save();closeSheet();render();notify('Ingredient choices saved');return true}
  if(f.id==='rates'){
   let prices={};
@@ -723,13 +606,11 @@ function extraForm(f,data){
 }
 function loadExtras(a,v){
  a.lowSun=v.lowSun===true;
- if(validDate(v.start))a.start=v.start;
- restoreSchedule(a,v);
- for(let [k,t] of Object.entries(v.lifts||{}))if(validDate(k)&&typeof t.lift==='boolean'&&['toast','plain','fruit','meal'].includes(t.mode))a.lifts[k]={lift:t.lift,session:['A','B','C'].includes(t.session)?t.session:'',mode:t.mode,done:t.lift&&t.mode!=='meal'&&!!t.done,time:validTime(t.time)?t.time:''};
+ a.extraFood=readExtraFood(v);
  for(let [k,r]of Object.entries(savings))if(v.budget?.[k]===r)a.budget[k]=r;
  for(let k of Object.keys(baseRates))if(Number.isFinite(v.prices?.[k])&&v.prices[k]>=0&&v.prices[k]<100000)a.prices[k]=v.prices[k];
  for(let [k,items]of Object.entries(a.dates))for(let [i,m]of Object.entries(items)){
-  const x=v.dates[k][i];if(!x.swaps)continue;
+  const x=v.dates[k][i];if(x.portionVersion===2)m.portionVersion=2;if(!x.swaps)continue;
   m.swaps={};for(let role of Object.keys(DATA.r[m.id])){
     let alt=x.swaps[role];if([role,...options(m.id,role)].includes(alt))m.swaps[role]=alt
   }
@@ -738,7 +619,7 @@ function loadExtras(a,v){
 
 
 function prefs(){
- modal('Preferences',`${plain("trainingDays","CalendarDays","Edit training days")}<form id="settings"><h3>Meal times</h3><p class="small">Your phone’s local time determines the featured meal. These times do not send notifications.</p><div class="measure">${slots.map((t,i)=>`<label class="field">${t}<input required type="time" name="time${i}" value="${state.times[i]}"></label>`).join('')}</div><label class="field">Dairy for unlogged meals<select name="dairy"><option value="yog">Lactose-free Greek yoghurt</option><option value="skyr" ${state.dairy==='skyr'?'selected':''}>Q Skyr Naturell</option></select></label><p class="small">Skyr is lactose-reduced. Use it if you tolerate it. The switch keeps portion weights and updates your nutrition and groceries.</p><label class="field">Vitamin D reference<select name="sun"><option value="usual">Usual sun exposure · 10 µg/day</option><option value="low" ${state.lowSun?'selected':''}>Little or no sun · 20 µg/day</option></select></label><p class="small">Changes the food reference for all dates. Supplements are excluded from the bars.</p><div class="warn" role="alert"></div><button class="btn full" type="submit">Save preferences</button></form>
+ modal('Preferences',`<form id="settings"><h3>Meal times</h3><p class="small">Your phone’s local time determines the featured meal. These times do not send notifications.</p><div class="measure">${slots.map((t,i)=>`<label class="field">${t}<input required type="time" name="time${i}" value="${state.times[i]}"></label>`).join('')}</div><label class="field">Dairy for unlogged meals<select name="dairy"><option value="yog">Lactose-free Greek yoghurt</option><option value="skyr" ${state.dairy==='skyr'?'selected':''}>Q Skyr Naturell</option></select></label><p class="small">Skyr is lactose-reduced. Use it if you tolerate it. Portion weights stay the same. The standard week averages about 153 g of protein with Skyr or 146 g with Greek yoghurt. Swaps change these estimates.</p><label class="field">Vitamin D reference<select name="sun"><option value="usual">Usual sun exposure · 10 µg/day</option><option value="low" ${state.lowSun?'selected':''}>Little or no sun · 20 µg/day</option></select></label><p class="small">Changes the food reference for all dates. Supplements are excluded from the bars.</p><div class="warn" role="alert"></div><button class="btn full" type="submit">Save preferences</button></form>
  <div class="sectionsep"></div><h3>On your iPhone</h3><p>Open in Safari, tap Share and choose Add to Home Screen. Turn on Open as Web App, then tap Add. Open from that icon before you start logging.</p>
  <h3>Your data</h3><p class="small">Saved on this device in this browser only. A new browser or Home Screen installation may have separate storage. Clearing site data removes your entries.</p>${plain('backup','Download','Back up progress')}${plain('import','Upload','Restore a backup')}<input hidden type="file" accept="application/json,.json" id="restore">
  <details><summary>Nutrition and ingredients</summary><p class="small">Estimates per serving include sauces, breading and cooking oil. Dry spices and coffee are excluded. Use halal chicken and beef and check packaged ingredients. Values can vary by brand. Photos illustrate the dishes.</p>${Object.keys(baseRates).sort().map(k=>`<a class="item" href="${DATA.urls[k]}" rel="noopener" target="_blank">${label(k)}</a>`).join('')}</details>`)
@@ -771,8 +652,7 @@ document.addEventListener('input',e=>{if(e.target.id==='search'){search=e.target
 document.addEventListener('change',e=>{
  let f=e.target.form;
  if(f?.id==='economy')$('#savingsTotal').innerHTML=previewSavings(chosenBudget(new FormData(f)));
- if(f?.id==='workout'&&$('#eatAt')){const data=new FormData(f);$('#eatAt').innerHTML=cue(data.get('clock'),data.get('mode'));$('#fuelDetail').innerHTML=fuelDetail(data.get('mode'))}
- if(e.target.id==='strength'){state.entries[progressWeek]??={};state.entries[progressWeek].strength=e.target.value;save();notify('Weekly note saved')}if(e.target.id==='restore'&&e.target.files.length)restore(e.target.files[0])})
+ if(e.target.id==='restore'&&e.target.files.length)restore(e.target.files[0])})
 sheet.addEventListener('cancel',e=>{e.preventDefault();closeSheet()});sheet.addEventListener('click',e=>{if(e.target===sheet&&e.clientY<sheet.getBoundingClientRect().top)closeSheet()});
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b)return;
@@ -789,9 +669,7 @@ document.addEventListener('click',e=>{
  case 'nutNow':sel=today;render();break;
  case 'nutDate':sel=p;nutWeek=false;render();window.scrollTo(0,0);break;
  case 'mealNut':mealNutrition(i);break;
- case 'trainingDays':trainingEditor();break;
- case 'lift':liftSheet(p?p==='yes':training(sel).lift);break;
- case 'logfuel':{const t=training(sel);if(!t.lift||t.mode==='meal')break;saveLift(sel,{lift:t.lift,session:t.session,mode:t.mode,time:t.time,done:!t.done});notify(t.done?'Snack unchecked':'Pre-workout snack logged');break}
+ case 'unlogExtra':removeExtraFood();break;
  case 'micro':weeklyNutrition(view==='progress'?progressWeek:monday(sel));break;
  case 'deals':comparison();break;
  case 'prices':editPrices();break;
@@ -835,6 +713,6 @@ function refresh(){let n=now(),t=clock();if(sheet.open||document.activeElement?.
  if(n!==today){today=n;sel=n;shoppingWeek=progressWeek=monday(n);if(view==='home')window.scrollTo(0,0);render()}
  else if(view==='home'&&sel===today&&state.times.some(x=>lastTime<x&&t>=x))render();lastTime=t}
 setInterval(refresh,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});window.addEventListener('pageshow',refresh);
-window.addEventListener('storage',e=>{if(e.key===ns&&e.newValue&&!sheet.open){state=JSON.parse(e.newValue);render()}});
+window.addEventListener('storage',e=>{if(e.key===ns&&e.newValue&&!sheet.open){state=Object.assign(defaults(),JSON.parse(e.newValue));state.extraFood=readExtraFood(JSON.parse(e.newValue));render()}});
 render();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
