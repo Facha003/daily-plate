@@ -1,36 +1,36 @@
 # Daily Plate nutrition audit
 
-Checked 12 December 2026. The results below use the default seven days, four meals a day, with no ingredient swaps, portion edits or extra food.
+Checked 13 December 2026. The results below use the default seven days, four meals a day, with no ingredient swaps, portion edits or extra food.
 
 ## What the weekly plan provides
 
 | Estimated daily average | Q Skyr Naturell | Greek yoghurt |
 | --- | ---: | ---: |
-| Energy | 2,199 kcal | 2,214 kcal |
-| Protein | 152.8 g | 146.3 g |
-| Carbohydrate | 214.8 g | 214.3 g |
-| Fat | 74.1 g | 78.7 g |
-| Fibre | 34.4 g | 34.4 g |
-| Iodine | 179 µg | 186 µg |
-| Vitamin D | 10.3 µg | 10.6 µg |
-| Calcium | 1,225 mg | 1,304 mg |
-| Iron | 14.5 mg | 14.5 mg |
-| Folate | 412 µg | 412 µg |
-| Vitamin B12 | 10.4 µg | 9.6 µg |
-| Magnesium | 518 mg | 549 mg |
-| Selenium | 86.9 µg | 97.2 µg |
-| Vitamin C | 244 mg | 244 mg |
-| Potassium | 5,245 mg | 5,639 mg |
+| Energy | 2,207 kcal | 2,222 kcal |
+| Protein | 151.5 g | 145.3 g |
+| Carbohydrate | 225.3 g | 224.8 g |
+| Fat | 71.0 g | 75.5 g |
+| Fibre | 34.3 g | 34.3 g |
+| Iodine | 175 µg | 181 µg |
+| Vitamin D | 10.2 µg | 10.4 µg |
+| Calcium | 1,143 mg | 1,220 mg |
+| Iron | 14.6 mg | 14.6 mg |
+| Folate | 420 µg | 420 µg |
+| Vitamin B12 | 10.2 µg | 9.4 µg |
+| Magnesium | 506 mg | 536 mg |
+| Selenium | 88.1 µg | 98.1 µg |
+| Vitamin C | 226 mg | 226 mg |
+| Potassium | 5,185 mg | 5,569 mg |
 | Zinc | 15.3 mg | 16.8 mg |
-| Vitamin A | 1,723 µg RE | 1,770 µg RE |
-| Vitamin E | 20.3 mg | 20.5 mg |
-| Thiamin | 1.75 mg | 1.85 mg |
-| Riboflavin | 2.08 mg | 2.23 mg |
-| Niacin | 52.9 mg NE | 58.5 mg NE |
-| Vitamin B6 | 2.98 mg | 3.11 mg |
-| Phosphorus | 2,186 mg | 2,553 mg |
-| Copper | 1,694 µg | 1,745 µg |
-| Sodium before extra salt | 1,385 mg | 1,385 mg |
+| Vitamin A | 1,738 µg RE | 1,783 µg RE |
+| Vitamin E | 18.8 mg | 19.1 mg |
+| Thiamin | 1.79 mg | 1.89 mg |
+| Riboflavin | 2.01 mg | 2.16 mg |
+| Niacin | 53.0 mg NE | 58.5 mg NE |
+| Vitamin B6 | 3.06 mg | 3.19 mg |
+| Phosphorus | 2,147 mg | 2,506 mg |
+| Copper | 1,663 µg | 1,714 µg |
+| Sodium before extra salt | 1,455 mg | 1,455 mg |
 
 **How to read this table.** These are estimates from the available food values. The default Skyr week reaches 18 of the 19 tracked references on average with the usual sun setting. Selenium is the one below its reference of 90 µg. Skyr has no selenium value in this dataset. The difference between the two columns partly reflects how much information is available for each food. It cannot establish a deficiency or tell you which product is healthier. Both vitamin D estimates fall below the 20 µg reference for little or no sun exposure. The app excludes supplements.
 
@@ -38,18 +38,18 @@ The figures use Norwegian [recommended and adequate intakes](https://www.helsedi
 
 ## What changed
 
-- Corrected iodine per 100 g for pasta, honey, carrots, cucumber, broccoli, lemon juice, burger buns, chicken breast and bread. Corrected phosphorus for 1% milk and added sodium for cream used in earlier recipes. Energy and protein for the standard plan are unchanged.
+- Corrected iodine per 100 g for pasta, honey, carrots, cucumber, broccoli, lemon juice, burger buns, chicken breast and bread. Corrected phosphorus for 1% milk and added sodium for cream used in earlier recipes.
 - Vitamin A from carotenoids contributes to the intake goal. A separate upper-level check now compares available preformed vitamin A with 3,000 µg per day. A missing retinol value can make that comparison incomplete.
 - Vitamin B1 and niacin use 0.1 mg and 1.6 mg NE per megajoule of full planned energy. One kcal converts to 0.004184 MJ. Display rounding happens after calculating totals and comparing references.
 - Sodium has a separate daily maximum of 2,300 mg. It is excluded from the 19 goals. Salt in grams multiplied by 400 gives sodium in milligrams. There is no upper-level warning for naturally occurring food magnesium based on a supplement limit.
 
-## Optional recipe library
+## Meal timing and recipe library
 
-The twelve new recipes are alternatives. The plan above changes only when a recipe is assigned. Each adaptation links to the original inspiration below the steps. The illustrations show the starting dish and stay the same after a swap.
+Tuesday, Thursday and Saturday use three new snacks. Honey garlic chicken with rice is an optional main. The other twelve illustrated adaptations link to their original recipes. The [Olympiatoppen timing guide](https://olympiatoppen.no/fagomrader/idrettspsernaering/faktaark/fakta-om-mat-og-drikke-for-trening/) informs the suggested windows. The smaller banana and honey serving is part of the toast recipe. The app counts the complete portion once when checked. The illustrations show the starting dish and stay the same after a swap.
 
 The extra ingredients use values for [fresh mango](https://www.matvaretabellen.no/mango-ra/), [peeled orange](https://www.matvaretabellen.no/appelsin-ra/) and [peanut butter](https://www.matvaretabellen.no/peanottsmor/). Weigh fruit after discarding the skin and stone. Prices are editable estimates for the amount used. A whole pack can cost more. Chilli peanut noodles use wholewheat spaghetti. The alternative made with almonds also contains nuts.
 
-A swap preview recalculates the selected day and the Monday–Sunday average. It replaces exactly one serving in the calculation and leaves the actual plan alone until you confirm. Changing only Monday breakfast from raspberry almond crunch to Turkish chilli eggs in the default Skyr plan raises the estimated weekly daily average from 86.9 to 90.4 µg of selenium. Both estimates have missing data.
+A swap preview recalculates the selected day and the Monday–Sunday average. It replaces exactly one serving in the calculation and leaves the actual plan alone until you confirm. Changing only Monday breakfast from raspberry almond crunch to Turkish chilli eggs in the default Skyr plan raises the estimated weekly daily average from 88.1 to 91.5 µg of selenium. Both estimates have missing data.
 
 ## How portions are calculated
 
@@ -70,4 +70,4 @@ The [Norwegian Food Composition Table](https://www.matvaretabellen.no/api/nb/foo
 
 The source comparison covers 47 ingredients × 26 fields, including a separate retinol field. **1,181 numeric values matched and 41 were unavailable.** Missing values remain null. The comparison uses manually transcribed label values, so check packaging when products change.
 
-An independent decimal calculation multiplied the default ingredients by their source values for each of 33 recipes with both dairy choices. The resulting 66 × 25 totals in [tests/reference.json](tests/reference.json) serve as regression checks. Separate tests exercise substitutions, the 2,400 plate combinations, edited servings and weekly totals. See [testing instructions](README.md#tests) to run the checks.
+An independent decimal calculation multiplied the default ingredients by their source values for each of 37 recipes with both dairy choices. The resulting 74 × 25 totals in [tests/reference.json](tests/reference.json) serve as regression checks. Separate tests exercise substitutions, the 2,400 plate combinations, edited servings and weekly totals. See [testing instructions](README.md#tests) to run the checks.

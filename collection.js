@@ -1,6 +1,59 @@
 'use strict'
-// New recipes stay optional. Bind the cooking steps to ingredient roles so swaps stay consistent.
+// Bind the cooking steps to ingredient roles so swaps stay consistent.
 const collection = {
+  s6: {
+    lesson:
+      'A soft fruit and a crisp cereal work well together. Slice the banana into the cold dairy first and add the cereal at the last moment so it keeps its crunch.',
+    swaps: { corn: ['oats'], yog: ['skyr'], milk: ['milk1'] },
+    steps: (a) => [
+      'Slice the banana. Mash a few slices into the {yog} to sweeten it.',
+      a.corn === 'oats'
+        ? 'Soften the oats in a little of the measured {milk}, then fold them into the bowl.'
+        : 'Scatter the cornflakes over the bowl just before serving.',
+      'Top with the rest of the banana and a pinch of cinnamon. Drink the remaining {milk} alongside.',
+    ],
+  },
+  s7: {
+    lesson:
+      'Toast gives the soft fruit a crunchy base. For a smaller bite before exercise, divide the ingredients between now and later and keep the dairy chilled.',
+    swaps: { honey: ['none'], yog: ['skyr'], milk: ['milk1'] },
+    steps: (a) => [
+      'Toast the {bread} until crisp around the edges.',
+      'Slice the banana over the toast' +
+        (a.honey === 'none' ? ' and dust with cinnamon.' : ' and drizzle with honey.'),
+      'Serve with cold {yog} and a glass of {milk}. If you already ate the banana, spread the dairy on the plain toast instead.',
+    ],
+  },
+  s8: {
+    lesson:
+      'Egg binds to the bread and helps the edges brown. A little cinnamon makes the toast fragrant, while tart fruit cuts through the richness.',
+    swaps: { kiwi: ['banana'], milk: ['milk1'] },
+    steps: (a) => [
+      'Whisk the egg with cinnamon and a small splash of the measured {milk}. Dip both sides of the {bread} in the mixture.',
+      'Brown both sides in a nonstick pan over medium heat. Cook any leftover egg mixture alongside. Cook the egg through to 71°C.',
+      'Slice the peeled {kiwi} over the toast and serve with the rest of the {milk}.',
+    ],
+  },
+  l11: {
+    lesson:
+      'Build a glaze with something sweet, salty and sharp. Brown the chicken first. Adding honey near the end lets it coat the chicken without burning.',
+    swaps: {
+      white: ['rice'],
+      breast: ['thigh'],
+      carrot: ['cabbage'],
+      pepper: ['onion'],
+      oil: ['olive'],
+      lemon: ['none'],
+    },
+    steps: (a) => [
+      'Cook the {white} according to the pack. Cut the {carrot} and {pepper} into thin strips.',
+      'Stir together the soy sauce, honey, grated garlic' +
+        (a.lemon === 'none' ? '' : ', lemon juice') +
+        ' and a spoonful of water in a clean cup.',
+      'Cut the halal {breast} into bite-sized pieces. Heat the {oil} in a frying pan and brown the pieces in a single layer. Cook through to 74°C at the centre.',
+      'Stir-fry the vegetables with the chicken for 2 minutes. Lower the heat, add the sauce and toss until glossy. Spoon over the rice.',
+    ],
+  },
   d9: {
     lesson:
       'Reduce the fruit in a separate pan. A drizzle over the hot chicken gives you a sticky orange flavour while the crumbs stay crunchy.',
@@ -272,14 +325,38 @@ const collection = {
     ],
   },
 }
-const photoOrder = ['d9', 'd8', 'd10', 'l8', 'l10', 'l9', 'b4', 'b5', 'b6', 'd11', 's4', 's5']
+const timingPhotos = ['s6', 's7', 's8', 'l11']
+const photoOrder = [
+  'd9',
+  'd8',
+  'd10',
+  'l8',
+  'l10',
+  'l9',
+  'b4',
+  'b5',
+  'b6',
+  'd11',
+  's4',
+  's5',
+  ...timingPhotos,
+]
 function collectionPhoto(id, cls) {
+  const tile = timingPhotos.indexOf(id)
+  if (tile >= 0)
+    return `<svg class="dishPhoto ${cls}" aria-hidden="true" viewBox="${(tile % 2) * 627 + 5} ${Math.floor(tile / 2) * 627 + 5} 617 617" preserveAspectRatio="xMidYMid slice"><image href="./images/preworkout.webp" width="1254" height="1254"/></svg>`
   const index = photoOrder.indexOf(id)
   return `<svg class="dishPhoto ${cls}" aria-hidden="true" viewBox="${(index % 3) * 362 + 4} ${Math.floor(index / 3) * 362 + 4} 354 354" preserveAspectRatio="xMidYMid slice"><image href="./images/collection.webp" width="1086" height="1448"/></svg>`
 }
 function specialName(id, a) {
   const base = title(id)
   switch (id) {
+    case 's6':
+      return a.corn === 'oats' ? 'Banana oat bowl' : base
+    case 's7':
+      return a.honey === 'none' ? 'Banana toast' : base
+    case 's8':
+      return a.kiwi === 'banana' ? 'Cinnamon egg toast & banana' : base
     case 'd9':
       return a.orange === 'mango' ? 'Crispy mango chicken' : base
     case 'd8':

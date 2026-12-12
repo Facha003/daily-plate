@@ -1,6 +1,10 @@
 'use strict'
 // Approximate total time. Overnight oats need additional chilling.
 const prepMinutes = {
+  s6: 3,
+  s7: 5,
+  s8: 12,
+  l11: 25,
   b1: 10,
   b2: 5,
   b3: 20,
@@ -36,6 +40,10 @@ const prepMinutes = {
   quick: 2,
 }
 const featuredNutrient = {
+  s6: 2,
+  s7: 9,
+  s8: 8,
+  l11: 8,
   b1: 6,
   b2: 6,
   b3: 7,
@@ -70,7 +78,18 @@ const featuredNutrient = {
   s4: 2,
   s5: 6,
 }
-const tags = ['All', 'New', 'Saved', 'Mains', 'Breakfast', 'Lunch', 'Dinner', 'Snack', 'No cook']
+const tags = [
+  'All',
+  'Pre-workout',
+  'New',
+  'Saved',
+  'Mains',
+  'Breakfast',
+  'Lunch',
+  'Dinner',
+  'Snack',
+  'No cook',
+]
 const defaultFilters = () => ({ cost: 0, protein: 0, time: 0, kcal: 0 })
 let filters = defaultFilters(),
   sortMode = 'featured'
@@ -86,7 +105,8 @@ function prepTime(m) {
   return Math.max(prepMinutes[m.id] || 20, m.q.rice ? 35 : 0)
 }
 const timeLabel = (m) => (Number.isFinite(prepTime(m)) ? prepTime(m) + ' min' : 'Overnight')
-const noCooking = (m) => ['quick', 'b2', 's2', 's3', 's4'].includes(m.id) || (m.id === 's5' && !m.q.choc)
+const noCooking = (m) =>
+  ['quick', 'b2', 's2', 's3', 's4', 's6'].includes(m.id) || (m.id === 's5' && !m.q.choc)
 const libraryKey = (text) =>
   searchKey(text)
     .replace(/[^a-z0-9]+/g, ' ')
@@ -112,6 +132,7 @@ const keywords = {
 }
 const byNutrient = (mode) => (mode.startsWith('micro-') ? Number(mode.slice(6)) : null)
 function inCategory(m, group) {
+  if (group === 'Pre-workout') return !!timingGuide[m.id]
   if (group === 'All') return true
   if (group === 'New') return !!collection[m.id]
   if (group === 'Saved') return m.id === 'plate' || state.likes.includes(m.id)
@@ -149,6 +170,7 @@ function recipeList({
         m.name,
         types(m.id),
         keywords[m.id],
+        timingGuide[m.id] ? 'pre workout preworkout før trening gym' : '',
         q.salmon && q.pasta ? 'laksepasta' : '',
         q.salmon && q.wrap ? 'laksetaco' : '',
         q.orange && (q.thigh || q.breast) ? 'appelsinkylling' : '',
@@ -159,6 +181,7 @@ function recipeList({
     return terms.every((t) => words.includes(t))
   })
   function rank(m) {
+    if (group === 'Pre-workout' && sort === 'featured') return Object.keys(timingGuide).indexOf(m.id)
     if (focus !== null) {
       const n = microData(m.q, focus)
       if (n.empty) return Infinity
@@ -241,6 +264,8 @@ const catalogRows = () =>
     target: selecting === null ? null : day(sel)[selecting],
   })
 function cardBadge(m, focus) {
+  if (category === 'Pre-workout' && focus === null)
+    return `<span class="foodBadge">${m.id === 's7' ? 'Split · 30–60 min' : timingGuide[m.id].time + ' before'}</span>`
   let i = focus ?? featuredNutrient[m.id] ?? (m.q.salmon ? 1 : m.q.beef ? 10 : 7),
     d = microData(m.q, i)
   if (focus === null && (d.empty || d.total <= 0)) {

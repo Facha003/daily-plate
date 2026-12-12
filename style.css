@@ -3411,3 +3411,77 @@ button.sourceLine b {
     font-size: 0.9rem;
   }
 }
+
+/* Meal timing */
+.dashboard .timingCard {
+  margin: 0;
+  background: #eaf4db;
+  padding: 10px 14px;
+  text-align: left;
+  color: var(--green);
+  border: 1px solid #d9e8c7;
+}
+.timingCard .icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.timingCard .meta {
+  color: #3d5d43;
+  line-height: 1.35;
+}
+.timingList > p {
+  line-height: 1.45;
+}
+.timingList .prePick {
+  text-align: left;
+  line-height: 1.28;
+  gap: 10px;
+}
+.prePick .small {
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.preCaption {
+  display: block;
+  font-size: 0.79rem;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.prePick.included {
+  background: var(--pale);
+  border-color: #bad4af;
+}
+.included .preCaption {
+  color: var(--green);
+  font-weight: 700;
+}
+.timingNote {
+  background: #edf5e5;
+  color: var(--green);
+  border-radius: 15px;
+  padding: 12px 14px;
+  margin: 0 0 10px;
+  line-height: 1.4;
+  font-size: 0.9rem;
+}
+.timingNote strong,
+.preActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.timingNote p,
+.modalbody .timingNote p + p {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+}
+.preActions {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: -5px 0 6px;
+}
+.preActions .textbtn {
+  font-size: 0.83rem;
+  min-height: 40px;
+}

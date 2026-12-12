@@ -208,7 +208,7 @@ function homePage() {
           : sel === shift(today, -1)
             ? 'Yesterday'
             : dayName(sel)
-  return `<div class="heading"><div><div class="line"><h1>${dateLabel}</h1>${sel !== today ? textbtn('Back to today', 'home') : ''}</div><p class="dim">${fmt(sel, { weekday: 'long', day: 'numeric', month: 'long' })}</p></div>${calendar()}</div><div class="columns dashboard"><div class="col">${hero(ms[idx])}<section class="others"><div class="row sectiontitle listtitle"><h2>${idx < 0 ? 'Meals' : 'Other meals'}</h2><span class="counter">${ms.filter((m) => m.done).length} of 4 logged</span></div><div class="meals">${ms
+  return `<div class="heading"><div><div class="line"><h1>${dateLabel}</h1>${sel !== today ? textbtn('Back to today', 'home') : ''}</div><p class="dim">${fmt(sel, { weekday: 'long', day: 'numeric', month: 'long' })}</p></div>${calendar()}</div><div class="columns dashboard"><div class="col">${hero(ms[idx])}${timingCard(ms)}<section class="others"><div class="row sectiontitle listtitle"><h2>${idx < 0 ? 'Meals' : 'Other meals'}</h2><span class="counter">${ms.filter((m) => m.done).length} of 4 logged</span></div><div class="meals">${ms
     .filter((m) => m.i !== idx)
     .map(rowMeal)
     .join(
@@ -276,6 +276,7 @@ function modal(t, body, actions = '', head = '') {
   sheet.scrollTop = 0
 }
 function closeSheet() {
+  if (view === 'home') selecting = null
   draft = null
   pending = null
   sheet.close()
@@ -578,6 +579,12 @@ document.addEventListener('click', (e) => {
       break
     case 'overnight':
       recipe('b2', null, true)
+      break
+    case 'preMenu':
+      timingMenu()
+      break
+    case 'prePick':
+      openTimedMeal(p)
       break
     case 'fast':
       recipe('quick')

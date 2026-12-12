@@ -50,9 +50,12 @@ async function run() {
     assert.equal(await page.locator('[data-a="entry:2026-12-14"]').count(), 1)
     assert.equal(await page.getByText(/Quick check-in/i).count(), 0)
     await click('recipes')
-    assert.equal(await page.locator('.food').count(), 33)
+    assert.equal(await page.locator('.food').count(), 37)
+
+    await click('category:Pre-workout')
+    assert.equal(await page.locator('.food').count(), 6)
     await click('category:New')
-    assert.equal(await page.locator('.food .dishPhoto').count(), 12)
+    assert.equal(await page.locator('.food .dishPhoto').count(), 16)
     await page.fill('#search', 'laks mango')
     assert.equal(await page.locator('.food').count(), 1)
     await click('recipe:d10')
@@ -86,6 +89,45 @@ async function run() {
     assert.equal(await page.evaluate(() => day(sel)[0].id), 'b4')
     await click('meal:0')
     await click('choose:0:b1')
+
+    await click('preMenu')
+    assert.equal(await page.locator('.prePick').count(), 6)
+    await click('prePick:s7')
+    assert.match(await page.locator('.timingNote').innerText(), /80 g banana and 8 g honey/)
+    await click('alt:honey')
+    await click('pick:honey:none')
+    assert.doesNotMatch(await page.locator('.timingNote').innerText(), /honey/)
+    await click('choose:2:s7')
+    await click('log:2')
+    await page.reload()
+    assert.equal(await page.evaluate(() => planned(sel).length), 4)
+    assert.deepEqual(
+      await page.evaluate(() => nutritionStats(sel).logged),
+      await page.evaluate(() => buildMeal('s7', 'skyr', { honey: 'none' }).v),
+    )
+    await click('preMenu')
+    await click('prePick:s6')
+    await click('assign:s6')
+    await click('choose:2:s6')
+    assert.match(await page.locator('.modalhead').innerText(), /Replace logged meal/)
+    await click('close')
+    await click('log:2')
+    await click('meal:2')
+    await click('choose:2:s1')
+    await click('date:2026-12-15')
+    await click('preMenu')
+    await click('prePick:s6')
+    assert.ok(await (await control('log:2')).isVisible())
+    await click('preMenu')
+    await click('prePick:l11')
+    await click('alt:breast')
+    await click('pick:breast:thigh')
+    await click('assign:l11')
+    await click('choose:3:l11')
+    assert.equal(await page.evaluate(() => day(sel)[3].q.thigh), 165)
+    await click('undo')
+    assert.equal(await page.evaluate(() => day(sel)[3].id), 'd2')
+    await click('home')
     const original = await model()
     await click('meal:1')
     await click('resize')
@@ -185,7 +227,19 @@ async function run() {
         'catalogue width ' + width,
       )
       await click('home')
+
       assert.ok(await page.locator('.headDiary').isVisible())
+      await click('preMenu')
+      assert.ok(
+        await page.evaluate(() => sheet.scrollWidth <= sheet.clientWidth + 1),
+        'meal picker width ' + width,
+      )
+      await click('prePick:s7')
+      assert.ok(
+        await page.evaluate(() => sheet.scrollWidth <= sheet.clientWidth + 1),
+        'timing note width ' + width,
+      )
+      await click('close')
       await click('meal:1')
       await click('resize')
       assert.ok(

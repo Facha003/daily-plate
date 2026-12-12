@@ -301,6 +301,36 @@ const DATA={
    "berry": 65,
    "choc": 10,
    "nut": 10
+  },
+  "s6": {
+   "corn": 25,
+   "banana": 100,
+   "yog": 100,
+   "milk": 250
+  },
+  "s7": {
+   "bread": 50,
+   "banana": 80,
+   "honey": 8,
+   "yog": 110,
+   "milk": 150
+  },
+  "s8": {
+   "bread": 45,
+   "egg": 55,
+   "milk": 350,
+   "kiwi": 80
+  },
+  "l11": {
+   "white": 85,
+   "breast": 165,
+   "carrot": 80,
+   "pepper": 80,
+   "soy": 10,
+   "garlic": 5,
+   "oil": 5,
+   "honey": 12,
+   "lemon": 10
   }
  },
  "db": {
@@ -644,7 +674,7 @@ const DATA={
   [
    "b2",
    "l2",
-   "s2",
+   "s6",
    "d2"
   ],
   [
@@ -656,7 +686,7 @@ const DATA={
   [
    "b2",
    "l4",
-   "s2",
+   "s7",
    "d4"
   ],
   [
@@ -668,7 +698,7 @@ const DATA={
   [
    "b3",
    "l6",
-   "s3",
+   "s8",
    "d6"
   ],
   [
@@ -679,10 +709,10 @@ const DATA={
   ]
  ],
  "qty": {
-  "yog": 1800,
+  "yog": 1755,
   "oats": 505,
   "berry": 400,
-  "nut": 100,
+  "nut": 45,
   "thigh": 1500,
   "rice": 300,
   "cucumber": 440,
@@ -691,15 +721,15 @@ const DATA={
   "garlic": 45,
   "lemon": 70,
   "oil": 77,
-  "milk": 2900,
-  "egg": 660,
-  "kiwi": 560,
+  "milk": 2600,
+  "egg": 715,
+  "kiwi": 400,
   "salmon": 450,
   "potato": 1375,
   "carrot": 850,
-  "honey": 20,
+  "honey": 28,
   "soy": 40,
-  "banana": 400,
+  "banana": 580,
   "choc": 20,
   "wrap": 160,
   "salsa": 90,
@@ -708,8 +738,9 @@ const DATA={
   "ketchup": 35,
   "onion": 90,
   "spinach": 300,
-  "corn": 40,
-  "pasta": 175
+  "corn": 65,
+  "pasta": 175,
+  "bread": 95
  },
  "urls": {
   "thigh": "https://www.matvaretabellen.no/kylling-overlar-lar-uten-larklubbe-uten-skinn-ra/",
@@ -882,6 +913,18 @@ const DATA={
   ],
   "s5": [
    "Chocolate banana split"
+  ],
+  "s6": [
+   "Banana crunch bowl"
+  ],
+  "s7": [
+   "Honey banana toast"
+  ],
+  "s8": [
+   "Cinnamon egg toast & kiwi"
+  ],
+  "l11": [
+   "Honey garlic chicken & rice"
   ]
  },
  "names": {
