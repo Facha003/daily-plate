@@ -192,13 +192,13 @@ function toggle(i){
  const m=day(sel)[i];
  changeMeal(sel,i,{id:m.id,done:!m.done,dairy:m.done?null:m.dairy,swaps:m.done?(m.old?{}:m.custom):m.map},m.done?'Meal unchecked':slots[i]+' logged')
 }
-const pageInfo={home:['Today','CalendarDays'],recipes:['Recipes','BookOpen'],shop:['Shopping','ShoppingBasket'],progress:['Progress','ChartNoAxesCombined']};
+const pageInfo={home:['Today','CalendarDays'],recipes:['Recipes','BookOpen'],nutrition:['Nutrition','Leaf'],shop:['Shopping','ShoppingBasket'],progress:['Progress','ChartNoAxesCombined']};
 function render(){
  $('nav').innerHTML=Object.entries(pageInfo).map(([k,[t,n]])=>`<button data-a="${k}" ${k===view?'class="on" aria-current="page"':''}><span class="navicon">${svg(n)}</span>${t}</button>`).join('');$('.settings').innerHTML=svg('Settings');
- page.innerHTML=(!persistent?'<p class="warn">Local storage is blocked. Changes may be lost on close.</p>':'')+({home:homePage,recipes:recipesPage,shop:shopPage,progress:progressPage})[view]();
+ page.innerHTML=(!persistent?'<p class="warn">Local storage is blocked. Changes may be lost on close.</p>':'')+({home:homePage,recipes:recipesPage,nutrition:dailyNutrition,shop:shopPage,progress:progressPage})[view]();
  document.title=pageInfo[view][0]+' · Daily Plate'
 }
-function goto(v){closeSheet();view=v;if(v==='home')sel=today;if(v==='progress')progressWeek=monday(sel);if(v==='recipes'){category='All';search='';selecting=null}if(v==='shop'){shoppingWeek=monday(sel);hideBought=false}render();window.scrollTo(0,0)}
+function goto(v){closeSheet();if(v==='nutrition'){nutWeek=false;if(view==='shop'&&monday(sel)!==shoppingWeek)sel=shoppingWeek;if(view==='progress'&&monday(sel)!==progressWeek)sel=progressWeek}view=v;if(v==='home')sel=today;if(v==='progress')progressWeek=monday(sel);if(v==='recipes'){category='All';search='';selecting=null}if(v==='shop'){shoppingWeek=monday(sel);hideBought=false}render();window.scrollTo(0,0)}
 function calendar(){return `<div class="calendar">${icon('ChevronLeft','dayweek:-7','Previous week','flat')}<div class="days">${Array.from({length:7},(_,i)=>{let k=shift(monday(sel),i);return `<button class="${k===sel?'on ':''}${k===today?'now ':''}${day(k).every(m=>m.done)?'dot':''}" data-a="date:${k}" aria-label="${dayName(k)} ${fmt(k)}" aria-pressed="${k===sel}"><span>${dayName(k).slice(0,3)}</span><b>${date(k).getDate()}</b></button>`}).join('')}</div>${icon('ChevronRight','dayweek:7','Next week','flat')}</div>`}
 function hero(m){
  if(!m)return `<section class="complete row"><div><h2>All four meals logged</h2><p>You can still adjust any meal below.</p></div>${svg('CircleCheck',46)}</section>`;
@@ -209,7 +209,7 @@ function rowMeal(m){let {id,i,v,done}=m;return `<div class="meal ${done?'done':'
 
 function nutrition(ms){
  const target=sum([...ms,training(sel)]),done=ms.filter(m=>m.done),ate=sum(training(sel).done?[...done,training(sel)]:done),ratio=j=>Math.min(1,ate[j]/target[j]);
- return `<section class="panel nutrition"><div class="row"><h2>Daily nutrition</h2><span>${done.length} of 4 logged</span></div><div class="summary"><div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="none" stroke="#ffffff30" stroke-width="9"/><circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100*(1-ratio(0))}"/></svg>${svg('Flame',33)}</div><div class="energy"><strong>${num(ate[0])}</strong><span class="sub"> / ${num(target[0])} kcal</span><p>Logged</p></div></div><div class="macros">${['Protein','Carbs','Fat'].map((t,i)=>`<div class="macro"><b>${t}</b><div class="track"><i style="width:${ratio(i+1)*100}%"></i></div><span>${num(ate[i+1])} / ${num(target[i+1])} g</span></div>`).join('')}</div></section>`
+ return `<section class="panel nutrition"><div class="row"><h2>Daily nutrition</h2><span>${done.length} of 4 logged</span></div><div class="summary"><div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="none" stroke="#ffffff30" stroke-width="9"/><circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100*(1-ratio(0))}"/></svg>${svg('Flame',33)}</div><div class="energy"><strong>${num(ate[0])}</strong><span class="sub"> / ${num(target[0])} kcal</span><p>Logged</p></div></div><div class="macros">${['Protein','Carbs','Fat'].map((t,i)=>`<div class="macro"><b>${t}</b><div class="track"><i style="width:${ratio(i+1)*100}%"></i></div><span>${num(ate[i+1])} / ${num(target[i+1])} g</span></div>`).join('')}</div><button class="nutJump" data-a="nutrition">View nutrition ${svg('ChevronRight',16)}</button></section>`
 }
 function checkin(k){let entry=state.entries[k]||{};return `<section class="panel dailycheck"><div class="row"><h2>${entry.weight?'Check-in saved':'Quick check-in'}</h2>${svg('Scale',22)}</div><p class="statushint">${fmt(k,{weekday:'short',day:'numeric',month:'short'})} · Before breakfast, after the bathroom</p><form class="checkForm" data-date="${k}"><div class="measure">${[['weight','Weight','kg'],['waist','Waist','cm']].map(([n,t,u])=>`<label>${t}<span class="control"><input name="${n}" inputmode="decimal" autocomplete="off" placeholder="—" value="${esc(entry[n]||'')}" maxlength="6" aria-label="${t} in ${u}">${u}</span></label>`).join('')}</div><div class="warn" role="alert"></div><button class="btn full ${entry.weight?'ghost':''}" type="submit">${entry.weight?'Update':'Save'} check-in</button><p class="meta">Weight most mornings. Waist once a week at the same spot.</p></form></section>`}
 function plain(a,n,t){return `<button class="plainrow" data-a="${a}">${svg(n)}${t}${svg('ChevronRight',17)}</button>`}
@@ -324,7 +324,7 @@ function showMeal(){
  let acts=inDay?`${icon('ArrowLeftRight','swap:'+i,'Swap meal')}${btn(original.done?'Undo log':'Log '+slots[i].toLowerCase(),'log:'+i,original.done?'RotateCcw':'Check')}`:selecting===null?btn('Use on my plan','assign:'+id,'Plus'):btn('Use for '+slots[selecting].toLowerCase(),'choose:'+selecting+':'+id,'Check');
  if(preview)acts=btn('Close recipe','close');
  const info=locked?(preview?'For tomorrow’s breakfast.':original.old?'Saved with the original ingredients.':'Undo the log to change ingredients.'):inDay?'Tap the arrows to swap an ingredient for this meal.':'Try swaps, then add the recipe to your plan.';
- modal(preview?'Prep for '+fmt(shift(sel,1)):inDay?slots[i]+' · '+fmt(sel):types(id),`<div class="recipehead">${im(id)}<div><h2>${m.name}</h2><p class="small">1 serving · ${m.old?'Original recipe':'~'+money(m.price)}${inDay?' · '+state.times[i]:''}</p></div></div>${factbar(m.v)}<div class="row ingHead"><h3>Ingredients</h3>${!locked&&Object.keys(draft.custom).length?textbtn('Reset swaps','clearSwaps','RotateCcw'):''}</div><p class="small">${info}</p>${m.q.thigh||m.q.beef||m.q.breast||m.q.steak||m.q.salmon||m.q.potato||m.q.rice||m.q.pasta?'<p class="small">Raw meat, fish and potatoes. Dry grains and pasta.</p>':''}${ingredientRows(m,locked)}<h3>Method</h3>${method(m).map((st,j)=>`<button class="step" data-a="mark" aria-pressed="false"><span class="tick">${j+1}</span><span class="grow">${st}</span></button>`).join('')}${inDay&&id!==original.base?textbtn('Restore '+title(original.base),'choose:'+i+':'+original.base,'RotateCcw'):''}`,acts,fav(id))
+ modal(preview?'Prep for '+fmt(shift(sel,1)):inDay?slots[i]+' · '+fmt(sel):types(id),`<div class="recipehead">${im(id)}<div><h2>${m.name}</h2><p class="small">1 serving · ${m.old?'Original recipe':'~'+money(m.price)}${inDay?' · '+state.times[i]:''}</p></div></div>${factbar(m.v)}${expandRecipeNutrition(m)}<div class="row ingHead"><h3>Ingredients</h3>${!locked&&Object.keys(draft.custom).length?textbtn('Reset swaps','clearSwaps','RotateCcw'):''}</div><p class="small">${info}</p>${m.q.thigh||m.q.beef||m.q.breast||m.q.steak||m.q.salmon||m.q.potato||m.q.rice||m.q.pasta?'<p class="small">Raw meat, fish and potatoes. Dry grains and pasta.</p>':''}${ingredientRows(m,locked)}<h3>Method</h3>${method(m).map((st,j)=>`<button class="step" data-a="mark" aria-pressed="false"><span class="tick">${j+1}</span><span class="grow">${st}</span></button>`).join('')}${inDay&&id!==original.base?textbtn('Restore '+title(original.base),'choose:'+i+':'+original.base,'RotateCcw'):''}`,acts,fav(id))
 }
 function swapView(k){
  const {id,custom,i}=draft,m=currentMeal(),g=DATA.r[id][k],active=m.map[k];
@@ -385,6 +385,78 @@ function editPrices(){
  <p class="warn" role="alert"></p><button type="submit" class="btn full savePrices">Save prices</button></form>`)
 }
 const microLabels=['Iodine','Vitamin D','Calcium','Iron','Folate','Vitamin B12','Magnesium','Selenium','Vitamin C','Potassium','Zinc'];
+
+let nutWeek=false;
+const macros=['Calories','Protein','Carbs','Fat','Fibre'];
+const roundedAmount=(n,s='')=>num(Math.max(0,n))+s;
+const nutUnit=i=>[0,1,4,5,7].includes(i)?'µg':'mg';
+function microData(q,i,div=1){
+ let entries=[],missing=[],total=0;
+ for(const [k,g] of Object.entries(q)){
+  const n=DATA.micros[k]?.[i];
+  if(n==null){missing.push(k);continue}
+  const amount=g*n/(100*div);total+=amount;
+  if(amount>0)entries.push([k,amount])
+ }
+ return {total,missing,entries:entries.sort((a,b)=>b[1]-a[1]),empty:missing.length>0&&Object.keys(q).length===missing.length}
+}
+function showValue(n,i){
+ if(n===0)return '0';
+ if(n<.05)return '<0.1';
+ return n<20?Number(n.toFixed(1)).toLocaleString('en-GB'):num(n)
+}
+function mineralTable(q,logged=null,div=1){
+ const missing=new Set();
+ let rows=microLabels.map((name,i)=>{
+  const p=microData(q,i,div),e=logged?microData(logged,i,div):null,unit=nutUnit(i);
+  p.missing.forEach(k=>missing.add(k));
+  const amount=x=>x.empty?'—':showValue(x.total,i)+' '+unit+(x.missing.length?'*':'');
+  const sources=p.entries.slice(0,4).map(([k,v])=>`<span class="row"><span>${label(k)}</span><b>${showValue(v,i)} ${unit}</b></span>`).join('');
+  return `<details class="nutMineral"><summary><span class="nutDataLine${logged?'':' single'}"><span>${svg('ChevronDown',15)}${name}</span>${e?`<b>${amount(e)}</b>`:''}<b>${amount(p)}</b></span></summary><div class="nutSources">${sources?`<span class="meta">${logged?'Top sources in the plan':'Top sources in this serving'}</span>${sources}`:'No recorded sources in these ingredients.'}${p.missing.length?`<span class="meta">No values for ${p.missing.map(label).join(', ')}.</span>`:''}</div></details>`
+ }).join('');
+ return `<div class="nutTable"><div class="nutDataLine nutLegend${logged?'':' single'}"><span>Nutrient</span>${logged?'<span>Logged</span><span>Planned</span>':'<span>Per serving</span>'}</div>${rows}</div>${missing.size?`<p class="small nutNote">* Partial totals. Some values are missing for ${[...missing].map(label).join(', ')}. A dash means no data.</p>`:''}`
+}
+function perIngredient(m){
+ return `<div class="nutIngredients">${Object.entries(m.q).map(([k,g])=>{
+  let v=calculate({[k]:g});
+  return `<details class="nutFood"><summary><span class="row"><span class="grow">${label(k)}<span class="meta">${grams(k,g)}</span></span><b>${num(v[0])} kcal</b>${svg('ChevronDown',16)}</span></summary><div class="nutContrib">${macros.slice(1).map((t,j)=>`<span>${t}<b>${showValue(v[j+1])} g</b></span>`).join('')}</div></details>`
+ }).join('')}</div>`
+}
+function expandRecipeNutrition(m){
+ return `<details class="recipeNut"><summary>${svg('Leaf',18)} Nutrition by ingredient ${svg('ChevronDown',18)}</summary>${perIngredient(m)}<h3>Vitamins & minerals</h3>${mineralTable(m.q)}<p class="small nutNote">Estimates for one serving. Product labels and preparation can change these values.</p></details>`
+}
+function nutritionStats(k,week=false){
+ const div=week?7:1,start=week?monday(k):k,days=Array.from({length:div},(_,j)=>({key:shift(start,j),items:planned(shift(start,j)).filter(m=>Object.keys(m.q).length)}));
+ const items=days.flatMap(d=>d.items),eaten=items.filter(m=>m.done);
+ const scale=list=>sum(list).map(n=>n/div);
+ const qty=list=>list.reduce((q,m)=>addQty(q,m.q),{});
+ return {div,days,items,eaten,plan:scale(items),logged:scale(eaten),left:scale(items.filter(m=>!m.done)),p:qty(items),l:qty(eaten)}
+}
+function dailyNutrition(){
+ const info=nutritionStats(sel,nutWeek),{items,eaten,plan,logged,left,days}=info;
+ const frac=i=>plan[i]?Math.min(1,logged[i]/plan[i]):0;
+ const when=nutWeek?weekName(monday(sel)):fmt(sel,{weekday:'long',day:'numeric',month:'long'});
+ const nav=nutWeek?`<div class="nutWeekNav">${icon('ChevronLeft','dayweek:-7','Previous week')}<b>${when}</b>${icon('ChevronRight','dayweek:7','Next week')}</div>`:calendar();
+ const total=`<section class="nutTotal"><div class="row"><div><div class="tag">${nutWeek?'Daily average':'Calories logged'}</div><div class="nutBig">${num(logged[0])}<span> / ${num(plan[0])} kcal</span></div><div class="nutRest">${roundedAmount(left[0])} kcal left${nutWeek?' per day':''}</div></div><div class="nutGauge"><svg viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="39" stroke="#ffffff30"/><circle cx="45" cy="45" r="39" stroke="var(--lime)" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100-frac(0)*100}"/></svg><b>${Math.floor(frac(0)*100)}%</b></div></div></section>
+ <section class="panel macroTable"><div class="macroLine nutLegend"><span>${nutWeek?'Per day':'Grams'}</span><span>Logged</span><span>Left</span><span>Planned</span></div>${macros.slice(1).map((t,j)=>`<div class="macroLine"><span>${t}</span><b>${num(logged[j+1])} g</b><span>${roundedAmount(left[j+1])} g</span><b>${num(plan[j+1])} g</b><span class="nutRail"><i style="width:${frac(j+1)*100}%"></i></span></div>`).join('')}<p class="small nutNote">${nutWeek?'Daily averages over all seven days. Unlogged meals count as zero eaten.':'Left is the food still on your plan. Totals include any workout snack.'}</p></section>`;
+ const list=nutWeek?days.map(({key:k,items:ms})=>{
+   let v=sum(ms),a=sum(ms.filter(m=>m.done));
+   return `<button class="nutDish" data-a="nutDate:${k}"><span class="grow"><b>${dayName(k)} · ${fmt(k)}</b><span class="meta">${num(a[0])} of ${num(v[0])} kcal logged · ${num(v[1])} g protein planned</span></span>${svg('ChevronRight',18)}</button>`
+ }).join(''):items.map(m=>{
+   const meal=m.i!==undefined,n=meal?m.name:fuelName(m);
+   return `<button class="nutDish" data-a="mealNut:${meal?m.i:'4'}">${im(meal?m.id:'fuel','thumb')}<span class="grow"><span class="tag">${meal?slots[m.i]:'Pre-workout'}${m.done?' · Logged':''}</span><b>${n}</b><span class="meta">${summary(m.v)}</span></span>${svg('ChevronRight',17)}</button>`
+ }).join('');
+ return `<div class="heading nutHead"><div><div class="line"><h1>Nutrition</h1>${(nutWeek?monday(sel)!==monday(today):sel!==today)?textbtn(nutWeek?'This week':'Today','nutNow'):''}</div><p class="dim">${nutWeek?'Plan and food log':when}</p></div>${nav}</div>
+ <div class="row nutSwitch"><div class="timeTabs">${['Day','Week'].map((t,i)=>`<button aria-pressed="${nutWeek===!!i}" data-a="nutSpan:${i}">${t}</button>`).join('')}</div><span class="meta">${eaten.length} of ${items.length} logged</span></div>
+ <div class="nutLayout"><div class="nutMain">${total}</div><section class="panel nutMinerals"><h2>Vitamins & minerals</h2><p class="small">${nutWeek?'Daily averages. ':''}Tap a nutrient to see which foods supply it.</p>${mineralTable(info.p,info.l,info.div)}<details class="nutAbout"><summary>How estimates work</summary><p class="small">Based on the portions you choose and mark as eaten. Ingredient values come from Matvaretabellen and product labels, with estimates for similar foods. Cooking losses, supplements and added salt are excluded. Grams and calories are rounded separately. The plan describes meals, not individual medical needs.</p>${textbtn('Ingredient sources in Preferences','prefs','Info')}</details></section>
+ <section class="panel nutMeals"><h2>${nutWeek?'Daily breakdown':'Meal breakdown'}</h2>${list}</section></div>`
+}
+function mealNutrition(i){
+ const m=planned(sel)[i],isFuel=i===4;
+ modal(isFuel?'Pre-workout':slots[i]+' · '+fmt(sel),`<div class="recipehead">${im(isFuel?'fuel':m.id)}<div><h2>${isFuel?fuelName(m):m.name}</h2><p class="small">${m.done?'Logged':'Planned'} · 1 serving</p></div></div>${factbar(m.v)}<h3>Nutrition by ingredient</h3><p class="small">Tap an ingredient for protein, carbs, fat and fibre.</p>${perIngredient(m)}<h3>Vitamins & minerals</h3>${mineralTable(m.q)}`,btn(isFuel?'Workout':'Recipe',isFuel?'lift':'meal:'+i,'','ghost')+btn(m.done?'Undo log':'Log food',isFuel?'logfuel':'log:'+i,m.done?'RotateCcw':'Check'))
+}
+
+
 function weeklyNutrition(w){
  const {qty,days}=weekTotals(w),avg=days.map(d=>sum(d)).reduce((a,v)=>a.map((n,i)=>n+v[i]/7),[0,0,0,0,0]);
  const partial=new Set();
@@ -486,6 +558,10 @@ document.addEventListener('click',e=>{
  if(!['mark','bought'].includes(a))$('#toast').classList.remove('show');
  if(pageInfo[a]){goto(a);return}
  switch(a){
+ case 'nutSpan':nutWeek=!!i;render();break;
+ case 'nutNow':sel=today;render();break;
+ case 'nutDate':sel=p;nutWeek=false;render();window.scrollTo(0,0);break;
+ case 'mealNut':mealNutrition(i);break;
  case 'lift':liftSheet(p?p==='yes':training(sel).lift);break;
  case 'logfuel':{const t=training(sel);saveLift(sel,{lift:t.lift,mode:t.mode,time:t.time,done:!t.done});notify(t.done?'Snack unchecked':'Pre-workout snack logged');break}
  case 'micro':weeklyNutrition(view==='progress'?progressWeek:monday(sel));break;
