@@ -2048,7 +2048,7 @@ const DATA={
  "refs": {
   "yog": "https://www.matvaretabellen.no/yoghurt-naturell-2-fett-gresk-tyrkisk/",
   "milk": "https://www.matvaretabellen.no/lettmelk-0-5-fett-vitamin-d-laktosefri/",
-  "lift": "https://www.olympiatoppen.no/fagomrader/idrettspsernaering/faktaark/fakta-om-mat-og-drikke-for-trening/",
+  "lift": "https://olympiatoppen.no/fagomrader/idrettspsernaering/faktaark/fakta-om-mat-og-drikke-for-trening/",
   "nordic": "https://www.helsedirektoratet.no/rapporter/referanseverdier-for-energi-og-naeringsstoffer/anbefalinger-om-energi-og-naeringsstoffer-ved-planlegging-av-kosthold/vitaminer-og-mineraler",
   "wrap": "https://www.matvaretabellen.no/tortilla-wraps-burrito-hvetemel/",
   "milk1": "https://www.matvaretabellen.no/lettmelk-1-0-fett-laktosefri/",

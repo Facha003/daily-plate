@@ -1,6 +1,6 @@
 'use strict';
 const $=selector=>document.querySelector(selector), page=$('#page'),sheet=$('#sheet');
-const ns='dailyplate.v1', defaults=()=>({dates:{},basket:{},lifts:{},prices:{},budget:{},likes:[],entries:{},times:['08:00','12:30','16:00','19:00'],dairy:'yog',lowSun:false});
+const ns='dailyplate.v1', defaults=()=>({dates:{},basket:{},lifts:{},routines:{},singleWeeks:{},prices:{},budget:{},likes:[],entries:{},times:['08:00','12:30','16:00','19:00'],dairy:'yog',lowSun:false});
 let state=defaults(),persistent=true;
 try {Object.assign(state,JSON.parse(localStorage.getItem(ns)||'{}'));localStorage.setItem(ns,JSON.stringify(state))}catch{persistent=false}
 const save=()=>{try{localStorage.setItem(ns,JSON.stringify(state)); persistent=true}catch{persistent=false;notify("Storage is blocked. Changes only last while this tab is open.")}};
@@ -138,12 +138,109 @@ function day(k,budget){return DATA.week[dow(k)].map((base,i)=>{
  let old=!!(item.done&&!item.swaps);
  return {...buildMeal(id,item.dairy||state.dairy,item.swaps,!!item.done,old,budget),base,i,done:!!item.done,custom:item.swaps||{}}
 })}
-function training(k){
- const entry=state.lifts?.[k]||{},origin=state.start||'2026-12-14';
- const lift=entry.lift??(k>=origin&&Math.round((date(k)-date(origin))/86400000)%2===0);
- const mode=entry.mode||'toast',q=!lift||mode==='meal'?{}:mode==='fruit'?{banana:100}:mode==='plain'?{banana:100,bread:50}:DATA.fuel;
- return {lift,mode,time:entry.time||'',done:!!entry.done,q,v:calculate(q),price:cost(q)}
+// Repeat three weekly sessions. A saved date can override its week without changing the template.
+const firstMonday='2026-12-14',defaultSplit=[0,2,4],splitSets={A:14,B:18,C:16};
+const isSplit=x=>Array.isArray(x)&&x.length===3&&new Set(x).size===3&&x.every(d=>Number.isInteger(d)&&d>=0&&d<7);
+const shortDay=k=>fmt(k,{weekday:'short'});
+function splitRule(k){
+ const w=monday(k),once=state.singleWeeks?.[w];
+ if(isSplit(once))return once;
+ const latest=Object.keys(state.routines||{}).filter(d=>d<=k).sort().pop();
+ if(latest)return state.routines[latest];
+ // Respect a start date explicitly set in earlier versions.
+ if(validDate(state.start))return state.start;
+ return k>=firstMonday?defaultSplit:null
 }
+function splitSession(k){
+ const rule=splitRule(k);
+ if(isSplit(rule))return 'ABC'[rule.indexOf(dow(k))]||'';
+ if(!validDate(rule)||k<rule)return '';
+ const elapsed=Math.round((date(k)-date(rule))/86400000);
+ return elapsed%2?'':'ABC'[(elapsed/2)%3]
+}
+function training(k){
+ const entry=state.lifts?.[k]||{},slot=splitSession(k);
+ const lift=entry.done|| (entry.lift??!!slot);
+ const session=lift?(entry.session||slot):'';
+ const mode=entry.mode||'toast',q=!lift||mode==='meal'?{}:mode==='fruit'?{banana:100}:mode==='plain'?{banana:100,bread:50}:DATA.fuel;
+ return {lift,session,mode,time:entry.time||'',done:!!entry.done,q,v:calculate(q),price:cost(q)}
+}
+const sessionLabel=t=>t.session?'Full body '+t.session:'Training';
+function nextSession(k){
+ for(let j=1;j<=14;j++){
+  const d=shift(k,j),t=training(d);
+  if(t.lift)return 'Next · '+shortDay(d)+(t.session?' '+t.session:'')
+ }
+ return 'Training instead?'
+}
+function scheduleWeek(){
+ const k=view==='shop'?shoppingWeek:view==='progress'?progressWeek:sel;
+ return monday(k<firstMonday&&!splitRule(k)?firstMonday:k)
+}
+function weekTemplate(w){
+ const rule=splitRule(w);
+ if(isSplit(rule))return rule;
+ const days=Array.from({length:7},(_,i)=>splitSession(shift(w,i)));
+ const picks=['A','B','C'].map(letter=>days.indexOf(letter));
+ return isSplit(picks)?picks:defaultSplit
+}
+function protectEditedWeeks(w,singleWeeks){
+ // Keep other weeks with explicit time or food choices on the template those choices came from.
+ for(const k of Object.keys(state.lifts)){
+  const future=monday(k);
+  if(future<=w||singleWeeks[future]||state.routines?.[future])continue;
+  const previous=splitRule(future);
+  if(isSplit(previous))singleWeeks[future]=[...previous]
+ }
+}
+function trainingEditor(){
+ const w=scheduleWeek(),week=weekTemplate(w),alt=validDate(splitRule(w));
+ modal('Training days',`<form id="trainingWeek">
+  <div class="splitIntro"><span class="tag">${weekName(w)}</span><h2>Full body · 3 days</h2><p class="small">48 sets per week · 3 min rest between sets</p></div>
+  ${alt?'<p class="small">Saving a weekly plan replaces the every-other-day pattern for the weeks you choose.</p>':''}
+  ${week.map((d,i)=>{
+    const letter='ABC'[i];
+    return `<label class="splitSelect"><span class="sessionBadge">${letter}</span><span><b>Day ${letter}</b><small>${splitSets[letter]} sets</small></span><select name="slot${i}" aria-label="Day ${letter} weekday">${Array.from({length:7},(_,j)=>`<option value="${j}" ${j===d?'selected':''}>${dayName(shift(w,j))}</option>`).join('')}</select></label>`
+  }).join('')}
+  <label class="field">Apply to<select name="scope"><option value="once">This week only</option><option value="repeat">Every week from ${fmt(w)}</option></select></label>
+  <p class="small">Snacks and groceries follow training days. Saved food logs stay on their dates. Other weeks you edited separately keep their own schedule.</p>
+  <div class="warn" role="alert"></div>
+  <button type="submit" class="btn full">Save training days</button></form>`)
+}
+function setTrainingWeek(f,data){
+ const w=scheduleWeek(),days=[0,1,2].map(i=>Number(data.get('slot'+i))),repeat=data.get('scope')==='repeat';
+ const fail=message=>{f.querySelector('.warn').textContent=message;return true};
+ if(!isSplit(days))return fail('Choose a different weekday for A, B and C.');
+ const old=weekTemplate(w),keys=Array.from({length:7},(_,j)=>shift(w,j));
+ const before={routines:state.routines,singleWeeks:state.singleWeeks,lifts:state.lifts};
+ const routines={...state.routines},singleWeeks={...state.singleWeeks},lifts={...state.lifts};
+ // Move a saved time and snack with a rescheduled session, but never move a logged snack.
+ const moving=[];
+ for(let i=0;i<3;i++){
+  if(old[i]===days[i])continue;
+  const src=keys[old[i]],dest=keys[days[i]],entry=state.lifts[src];
+  if(entry?.done||state.lifts[dest]?.done)return fail('Keep logged snacks on their dates. To change that session, edit its food log first.');
+  if(!old.includes(days[i])&&state.lifts[dest]?.lift)return fail('There’s a separate workout on '+dayName(dest)+'. Pick another day or set that date to Rest first.');
+  if(entry?.lift)moving.push([dest,{...entry,session:'ABC'[i]}]);
+  delete lifts[src];delete lifts[dest]
+ }
+ for(const [k,t] of moving)lifts[k]=t;
+ if(repeat){protectEditedWeeks(w,singleWeeks);routines[w]=days;delete singleWeeks[w]}else singleWeeks[w]=days;
+ // Any alternate rule anchored mid-week must not split a newly chosen recurring week.
+ if(repeat)for(const k of keys.slice(1))delete routines[k];
+ Object.assign(state,{routines,singleWeeks,lifts});save();closeSheet();render();
+ notify(repeat?'Weekly training days saved':'Training days saved for '+weekName(w),()=>{Object.assign(state,before);save();render()});
+ return true
+}
+function restoreSchedule(a,v){
+ for(const [k,rule] of Object.entries(v.routines||{})){
+  if(!validDate(k))continue;
+  if((dow(k)===0&&isSplit(rule))||rule===k)a.routines[k]=rule
+ }
+ for(const [k,days] of Object.entries(v.singleWeeks||{}))if(validDate(k)&&dow(k)===0&&isSplit(days))a.singleWeeks[k]=days
+}
+
+
 function planned(k,budget){return [...day(k,budget),training(k)]}
 function weekTotals(w,budget){
  let qty={},costs=0,days=[];
@@ -154,26 +251,27 @@ function saveLift(k,updates){
  state.lifts??={};state.lifts[k]={...state.lifts[k],...updates};save();closeSheet();render()
 }
 function fuelTime(t){if(!t)return 'Set time';const h=Number(t.slice(0,2));return pad((h+23)%24)+t.slice(2)+(h===0?' · day before':'')}
+const mealCueTime=t=>pad((Number(t.slice(0,2))+22)%24)+t.slice(2)+(Number(t.slice(0,2))<2?' · day before':'');
 const fuelName=t=>({toast:'Banana & honey toast',plain:'Banana & toast',fruit:'Banana',meal:'Use a planned meal'})[t.mode];
 function trainingRow(k){
  const t=training(k);
- if(!t.lift)return `<button class="liftCard rest" data-a="lift">${svg('Moon',19)}<span class="grow">Rest day</span><span class="muted">Training instead?</span>${svg('ChevronRight',17)}</button>`;
- return `<div class="liftCard"><button class="grow line" data-a="lift">${t.mode==='meal'?svg('Dumbbell',25):im('fuel','fuelPic')}<span class="grow"><span class="tag">${t.time?'Lift '+t.time:'Training day'} · ${t.time?(t.mode==='meal'?'Meal first':'Eat '+fuelTime(t.time)):'Set time'}</span><b>${fuelName(t)}</b><span class="meta">${t.mode==='meal'?'Eat 2–3 hours before lifting':num(t.v[2])+' g carbs · '+num(t.v[0])+' kcal · '+money(t.price)}</span></span>${svg('ChevronRight',17)}</button>${t.mode!=='meal'?`<button aria-pressed="${t.done}" aria-label="${t.done?'Uncheck':'Log'} pre-workout food" class="check" data-a="logfuel">${tick(t.done)}</button>`:''}</div>`
+ if(!t.lift)return `<button class="liftCard rest" data-a="lift">${svg('Moon',19)}<span class="grow">Rest day</span><span class="muted">${nextSession(k)}</span>${svg('ChevronRight',17)}</button>`;
+ return `<div class="liftCard"><button class="grow line" data-a="lift">${t.mode==='meal'?svg('Dumbbell',25):im('fuel','fuelPic')}<span class="grow"><span class="tag">${sessionLabel(t)}${t.time?' '+t.time:''} · ${t.time?(t.mode==='meal'?'Meal '+mealCueTime(t.time):'Eat '+fuelTime(t.time)):'Set time'}</span><b>${fuelName(t)}</b><span class="meta">${t.mode==='meal'?'Eat 2–3 hours before lifting':num(t.v[2])+' g carbs · '+num(t.v[0])+' kcal · '+money(t.price)}</span></span>${svg('ChevronRight',17)}</button>${t.mode!=='meal'?`<button aria-pressed="${t.done}" aria-label="${t.done?'Uncheck':'Log'} pre-workout food" class="check" data-a="logfuel">${tick(t.done)}</button>`:''}</div>`
 }
 function liftSheet(lift=training(sel).lift){
- const t=training(sel),mode=t.mode;
- modal('Workout · '+fmt(sel),`<form id="workout">
+ const t=training(sel),mode=t.mode,session=t.session||splitSession(sel);
+ modal('Workout · '+fmt(sel),`<div class="sessionTop"><div><h2>${lift?(session?'Full body '+session:'Training day'):'Rest day'}</h2><span class="small">${lift&&session?splitSets[session]+' sets · 3 min rest':dayName(sel)}</span></div>${textbtn('Edit training days','trainingDays','CalendarDays')}</div><form id="workout">
  <div class="line">${btn('Lift','lift:yes','Dumbbell',lift?'':'ghost')}${btn('Rest','lift:no','Moon',lift?'ghost':'')}</div>
  <input type="hidden" name="lift" value="${lift?'yes':'no'}">
  ${lift?`<label class="field">When will you lift? <input type="time" name="clock" value="${t.time}"></label>
  <p class="hint" id="eatAt">${cue(t.time,mode)}</p>
  <label class="field">Pre-workout food<select name="mode">${['toast','plain','fruit','meal'].map(v=>`<option value="${v}" ${v===mode?'selected':''}>${fuelName({mode:v})}</option>`).join('')}</select></label>
- <div id="fuelDetail">${fuelDetail(mode)}</div><label class="repeat"><input type="checkbox" name="repeat"> Start every other day from ${fmt(sel)}</label><p class="small">Times apply to this day. Picking a new start keeps dates you already edited or logged.</p>`:`<p class="hint space">No extra snack on a rest day. Keep the four meals. This only changes ${fmt(sel)}.</p>`}
+ <div id="fuelDetail">${fuelDetail(mode)}</div><p class="small space">${session?"Your time and food apply to this date only.":"This adds a single session. Use Edit training days to move a workout."}</p><details class="alternateRule"><summary>Other schedules</summary><label class="repeat"><input type="checkbox" name="repeat"> Start every other day from ${fmt(sel)}</label><p class="small">This replaces the weekly pattern from this date. Later schedule changes and food logs are kept.</p></details>`:`<p class="hint space">Keep the four meals. No extra workout snack on ${fmt(sel)}. Use Edit training days to move a session.</p>`}
  <button class="btn full space" type="submit">Save day</button>
  </form><h3>For an hour of lifting</h3><p>Choose a regular meal with carbs and protein 2–3 hours beforehand, or a smaller snack about an hour before. If you have just eaten, choose the planned meal. Drink water and have your next meal after lifting.</p><p class="small">${t.done?'Changing the food or switching to rest clears the snack log. ':''}<a href="${DATA.refs.lift}" target="_blank" rel="noopener">Olympiatoppen · Before training</a></p>`)
 }
 function cue(t,mode){
- if(mode==='meal')return 'Choose a rice, pasta or potato dish from today’s plan 2–3 hours before training.';
+ if(mode==='meal')return t?'Aim for a planned meal around <b>'+mealCueTime(t)+'</b>, about two hours before lifting.':'Choose a meal with carbs and protein 2–3 hours before lifting.';
  return t?'Eat around <b>'+fuelTime(t)+'</b> for your '+t+' session.':'Have this about an hour before you lift. You can leave the time open.'
 }
 function fuelDetail(mode){
@@ -577,10 +675,10 @@ function dailyNutrition(){
  <div class="nutActions"><button data-a="expandMacros" aria-expanded="${showMacroTable}" aria-controls="macroRows">Macros & fibre ${svg("ChevronDown",16)}</button><button data-a="jumpMeals">${nutWeek?"Days":"Meals"} ${svg("ChevronDown",16)}</button></div><section class="panel macroTable" id="macroRows"><div class="macroLine nutLegend"><span>${nutWeek?'Per day':'Grams'}</span><span>Logged</span><span>Left</span><span>Planned</span></div>${macros.slice(1).map((t,j)=>`<div class="macroLine"><span>${t}</span><b>${num(logged[j+1])} g</b><span>${roundedAmount(left[j+1])} g</span><b>${num(plan[j+1])} g</b><span class="nutRail"><i style="width:${frac(j+1)*100}%"></i></span></div>`).join('')}<p class="small nutNote">${nutWeek?'Daily averages over all seven days. Meals you haven’t logged are excluded from the total.':'Left is the food still on your plan. Totals include any workout snack.'}</p></section>`;
  const list=nutWeek?days.map(({key:k,items:ms})=>{
    let v=sum(ms),a=sum(ms.filter(m=>m.done));
-   return `<button class="nutDish" data-a="nutDate:${k}"><span class="grow"><b>${dayName(k)} · ${fmt(k)}</b><span class="meta">${num(a[0])} of ${num(v[0])} kcal logged · ${num(v[1])} g protein planned</span></span>${svg('ChevronRight',18)}</button>`
+   return `<button class="nutDish" data-a="nutDate:${k}"><span class="grow"><b>${dayName(k)} · ${fmt(k)}${training(k).lift?' · '+sessionLabel(training(k)):''}</b><span class="meta">${num(a[0])} of ${num(v[0])} kcal logged · ${num(v[1])} g protein planned</span></span>${svg('ChevronRight',18)}</button>`
  }).join(''):items.map(m=>{
    const meal=m.i!==undefined,n=meal?m.name:fuelName(m);
-   return `<button class="nutDish" data-a="mealNut:${meal?m.i:'4'}">${im(meal?m.id:'fuel','thumb')}<span class="grow"><span class="tag">${meal?slots[m.i]:'Pre-workout'}${m.done?' · Logged':''}</span><b>${n}</b><span class="meta">${summary(m.v)}</span></span>${svg('ChevronRight',17)}</button>`
+   return `<button class="nutDish" data-a="mealNut:${meal?m.i:'4'}">${im(meal?m.id:'fuel','thumb')}<span class="grow"><span class="tag">${meal?slots[m.i]:'Pre-workout'+(m.session?' · '+m.session:'')}${m.done?' · Logged':''}</span><b>${n}</b><span class="meta">${summary(m.v)}</span></span>${svg('ChevronRight',17)}</button>`
  }).join('');
  return `<div class="heading nutHead"><div><div class="line"><h1>Nutrition</h1>${(nutWeek?monday(sel)!==monday(today):sel!==today)?textbtn(nutWeek?'This week':'Today','nutNow'):''}</div><p class="dim">${nutWeek?'Plan and food log':when}</p></div>${nav}</div>
  <div class="row nutSwitch"><div class="timeTabs">${['Day','Week'].map((t,i)=>`<button aria-pressed="${nutWeek===!!i}" data-a="nutSpan:${i}">${t}</button>`).join('')}</div><span class="meta">${eaten.length} of ${items.length} logged</span></div>
@@ -589,7 +687,7 @@ function dailyNutrition(){
 }
 function mealNutrition(i){
  const m=planned(sel)[i],isFuel=i===4;
- modal(isFuel?'Pre-workout':slots[i]+' · '+fmt(sel),`<div class="recipehead">${im(isFuel?'fuel':m.id)}<div><h2>${isFuel?fuelName(m):m.name}</h2><p class="small">${m.done?'Logged':'Planned'} · 1 serving</p></div></div>${factbar(m.v)}<h3>Nutrition by ingredient</h3><p class="small">Tap an ingredient for macros, vitamins and minerals.</p>${perIngredient(m)}<h3>Vitamins & minerals</h3>${mineralTable(m.q)}`,btn(isFuel?'Workout':'Recipe',isFuel?'lift':'meal:'+i,'','ghost')+btn(m.done?'Undo log':'Log food',isFuel?'logfuel':'log:'+i,m.done?'RotateCcw':'Check'))
+ modal(isFuel?'Pre-workout'+(m.session?' · '+sessionLabel(m):''):slots[i]+' · '+fmt(sel),`<div class="recipehead">${im(isFuel?'fuel':m.id)}<div><h2>${isFuel?fuelName(m):m.name}</h2><p class="small">${m.done?'Logged':'Planned'} · 1 serving</p></div></div>${factbar(m.v)}<h3>Nutrition by ingredient</h3><p class="small">Tap an ingredient for macros, vitamins and minerals.</p>${perIngredient(m)}<h3>Vitamins & minerals</h3>${mineralTable(m.q)}`,btn(isFuel?'Workout':'Recipe',isFuel?'lift':'meal:'+i,'','ghost')+btn(m.done?'Undo log':'Log food',isFuel?'logfuel':'log:'+i,m.done?'RotateCcw':'Check'))
 }
 
 
@@ -604,10 +702,11 @@ function prep(){
  <p class="small"><a target="_blank" rel="noopener" href="${DATA.urls.berries}">Mattilsynet · Berries</a> · <a href="${DATA.urls.ricesafe}" target="_blank" rel="noopener">Rice and pasta</a> · <a target="_blank" rel="noopener" href="https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures">Cooking temperatures</a></p>`,view==='shop'?btn('Back to shopping','close'):btn('Shopping list','shop','ShoppingBasket'))
 }
 function extraForm(f,data){
+ if(f.id==='trainingWeek')return setTrainingWeek(f,data);
  if(f.id==='workout'){
   const lift=data.get('lift')==='yes',mode=data.get('mode')||'toast',t=training(sel);
-  if(lift&&data.get('repeat'))state.start=sel;
-  saveLift(sel,{lift,time:data.get('clock')||'',mode,done:lift&&mode===t.mode&&t.done});
+  if(lift&&data.get('repeat')){state.routines[sel]=sel;delete state.singleWeeks[monday(sel)]}
+  saveLift(sel,{lift,time:data.get('clock')||'',mode,session:lift?(splitSession(sel)||t.session):'',done:lift&&mode===t.mode&&t.done});
   notify('Workout day updated');return true
  }
  if(f.id==='economy'){state.budget=chosenBudget(data);save();closeSheet();render();notify('Ingredient choices saved');return true}
@@ -625,7 +724,8 @@ function extraForm(f,data){
 function loadExtras(a,v){
  a.lowSun=v.lowSun===true;
  if(validDate(v.start))a.start=v.start;
- for(let [k,t] of Object.entries(v.lifts||{}))if(validDate(k)&&typeof t.lift==='boolean'&&['toast','plain','fruit','meal'].includes(t.mode))a.lifts[k]={lift:t.lift,mode:t.mode,done:!!t.done,time:validTime(t.time)?t.time:''};
+ restoreSchedule(a,v);
+ for(let [k,t] of Object.entries(v.lifts||{}))if(validDate(k)&&typeof t.lift==='boolean'&&['toast','plain','fruit','meal'].includes(t.mode))a.lifts[k]={lift:t.lift,session:['A','B','C'].includes(t.session)?t.session:'',mode:t.mode,done:t.lift&&t.mode!=='meal'&&!!t.done,time:validTime(t.time)?t.time:''};
  for(let [k,r]of Object.entries(savings))if(v.budget?.[k]===r)a.budget[k]=r;
  for(let k of Object.keys(baseRates))if(Number.isFinite(v.prices?.[k])&&v.prices[k]>=0&&v.prices[k]<100000)a.prices[k]=v.prices[k];
  for(let [k,items]of Object.entries(a.dates))for(let [i,m]of Object.entries(items)){
@@ -638,7 +738,7 @@ function loadExtras(a,v){
 
 
 function prefs(){
- modal('Preferences',`<form id="settings"><h3>Meal times</h3><p class="small">Your phone’s local time determines the featured meal. These times do not send notifications.</p><div class="measure">${slots.map((t,i)=>`<label class="field">${t}<input required type="time" name="time${i}" value="${state.times[i]}"></label>`).join('')}</div><label class="field">Dairy for unlogged meals<select name="dairy"><option value="yog">Lactose-free Greek yoghurt</option><option value="skyr" ${state.dairy==='skyr'?'selected':''}>Q Skyr Naturell</option></select></label><p class="small">Skyr is lactose-reduced. Use it if you tolerate it. The switch keeps portion weights and updates your nutrition and groceries.</p><label class="field">Vitamin D reference<select name="sun"><option value="usual">Usual sun exposure · 10 µg/day</option><option value="low" ${state.lowSun?'selected':''}>Little or no sun · 20 µg/day</option></select></label><p class="small">Changes the food reference for all dates. Supplements are excluded from the bars.</p><div class="warn" role="alert"></div><button class="btn full" type="submit">Save preferences</button></form>
+ modal('Preferences',`${plain("trainingDays","CalendarDays","Edit training days")}<form id="settings"><h3>Meal times</h3><p class="small">Your phone’s local time determines the featured meal. These times do not send notifications.</p><div class="measure">${slots.map((t,i)=>`<label class="field">${t}<input required type="time" name="time${i}" value="${state.times[i]}"></label>`).join('')}</div><label class="field">Dairy for unlogged meals<select name="dairy"><option value="yog">Lactose-free Greek yoghurt</option><option value="skyr" ${state.dairy==='skyr'?'selected':''}>Q Skyr Naturell</option></select></label><p class="small">Skyr is lactose-reduced. Use it if you tolerate it. The switch keeps portion weights and updates your nutrition and groceries.</p><label class="field">Vitamin D reference<select name="sun"><option value="usual">Usual sun exposure · 10 µg/day</option><option value="low" ${state.lowSun?'selected':''}>Little or no sun · 20 µg/day</option></select></label><p class="small">Changes the food reference for all dates. Supplements are excluded from the bars.</p><div class="warn" role="alert"></div><button class="btn full" type="submit">Save preferences</button></form>
  <div class="sectionsep"></div><h3>On your iPhone</h3><p>Open in Safari, tap Share and choose Add to Home Screen. Turn on Open as Web App, then tap Add. Open from that icon before you start logging.</p>
  <h3>Your data</h3><p class="small">Saved on this device in this browser only. A new browser or Home Screen installation may have separate storage. Clearing site data removes your entries.</p>${plain('backup','Download','Back up progress')}${plain('import','Upload','Restore a backup')}<input hidden type="file" accept="application/json,.json" id="restore">
  <details><summary>Nutrition and ingredients</summary><p class="small">Estimates per serving include sauces, breading and cooking oil. Dry spices and coffee are excluded. Use halal chicken and beef and check packaged ingredients. Values can vary by brand. Photos illustrate the dishes.</p>${Object.keys(baseRates).sort().map(k=>`<a class="item" href="${DATA.urls[k]}" rel="noopener" target="_blank">${label(k)}</a>`).join('')}</details>`)
@@ -689,8 +789,9 @@ document.addEventListener('click',e=>{
  case 'nutNow':sel=today;render();break;
  case 'nutDate':sel=p;nutWeek=false;render();window.scrollTo(0,0);break;
  case 'mealNut':mealNutrition(i);break;
+ case 'trainingDays':trainingEditor();break;
  case 'lift':liftSheet(p?p==='yes':training(sel).lift);break;
- case 'logfuel':{const t=training(sel);saveLift(sel,{lift:t.lift,mode:t.mode,time:t.time,done:!t.done});notify(t.done?'Snack unchecked':'Pre-workout snack logged');break}
+ case 'logfuel':{const t=training(sel);if(!t.lift||t.mode==='meal')break;saveLift(sel,{lift:t.lift,session:t.session,mode:t.mode,time:t.time,done:!t.done});notify(t.done?'Snack unchecked':'Pre-workout snack logged');break}
  case 'micro':weeklyNutrition(view==='progress'?progressWeek:monday(sel));break;
  case 'deals':comparison();break;
  case 'prices':editPrices();break;
