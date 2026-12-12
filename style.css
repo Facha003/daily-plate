@@ -171,7 +171,7 @@ button.sourceLine b{color:var(--green)}
 .dietAverage .small{margin:6px 0 12px}.dietAverage .plainrow{margin-top:9px}.dietAverage .facts{margin:14px 0 0}
 
 /* Plate guide and meal builder */
-.buildBanner,.plateKey,.dailycheck,.historyMeal{display:flex;align-items:center;width:100%;gap:14px;text-align:left}
+.buildBanner,.plateKey,.dailycheck{display:flex;align-items:center;width:100%;gap:14px;text-align:left}
 .buildBanner,.plateKey{padding:12px 18px;background:#e6f3d3;border-radius:20px;color:var(--green)}
 .buildBanner{max-width:100%;margin-bottom:17px}
 .buildBanner .plateArt{width:72px;height:72px}
@@ -195,60 +195,35 @@ button.sourceLine b{color:var(--green)}
 .myFood .plateArt{aspect-ratio:1.4;height:auto;padding:4%;background:#e5f3cd}
 .myFood .copy b{display:block;margin-block:7px;line-height:1.24}
 .recipehead .plateArt{width:98px}
-.why,.feedback{margin:0 0 9px;border:1px solid #d7e5cb;background:white;border-radius:15px;overflow:hidden}
-.why>summary,.feedback>summary{display:flex;align-items:center;gap:9px;padding:14px 15px;font-size:.97rem;list-style:none;-webkit-tap-highlight-color:transparent}
-.why>summary::-webkit-details-marker,.feedback>summary::-webkit-details-marker{display:none}
-.why[open]>summary svg:last-child,.feedback[open]>summary svg:last-child{transform:rotate(180deg)}
-.why[open]>summary,.feedback[open]>summary{background:#edf5e2}
-.why>summary:focus-visible,.feedback>summary:focus-visible{outline:3px solid #80b952;outline-offset:-3px}
+.why{margin:0 0 9px;border:1px solid #d7e5cb;background:white;border-radius:15px;overflow:hidden}
+.why>summary{display:flex;align-items:center;gap:9px;padding:14px 15px;font-size:.97rem;list-style:none;-webkit-tap-highlight-color:transparent}
+.why>summary::-webkit-details-marker{display:none}
+.why[open]>summary svg:last-child{transform:rotate(180deg)}
+.why[open]>summary{background:#edf5e2}
+.why>summary:focus-visible{outline:3px solid #80b952;outline-offset:-3px}
 .lesson{padding:0 15px 14px}
 .learnRow{display:flex;align-items:flex-start;gap:11px;padding:14px 0}
 .learnRow+.learnRow,.timing{border-top:1px solid var(--edge)}
 .learnRow>svg{margin-top:2px;color:var(--green)}
 .learnRow b,.guideSwap b{font-size:.96rem;line-height:1.3}
-.learnRow p,.guideSwap p,.timing p,.pastFeel{font-size:.94rem;line-height:1.48;color:#394e40;margin-top:4px}
+.learnRow p,.guideSwap p,.timing p{font-size:.94rem;line-height:1.48;color:#394e40;margin-top:4px}
 .timing{font-size:.91rem;margin-top:3px;margin-bottom:4px}
 .timing p{margin:0 0 12px}
-.guideSwap,.pastFeel{border-radius:13px;background:#f8f2e2;padding:13px;margin:1px 0 14px}
-.pastFeel{background:var(--pale)}
+.guideSwap{border-radius:13px;background:#f8f2e2;padding:13px;margin:1px 0 14px}
 .guideSwap span{display:block;margin-top:6px;font-weight:650;font-size:.87rem;color:#624623}
 .hero .learnLink{margin-top:5px;min-height:37px;gap:6px;font-size:.89rem}
-.mealFeel{display:block;color:var(--green);font-size:.84rem;font-weight:650;margin-top:5px}
 .meal.done .open{opacity:1}
 .meal.done .when{color:#547261}
 .meal.done h3{color:#41564a}
-.feedback p{margin:13px 14px 8px}
-.feelGroup,.energyRate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.feelGroup{margin:7px 13px}
-.feelGroup:last-child{margin-bottom:13px}
-.feelGroup button,.energyRate label span{display:grid;place-items:center;background:#f1f5ed;border-radius:12px;min-height:44px;text-align:center;font-size:.91rem;color:var(--green);font-weight:620}
-.feelGroup button[aria-pressed=true],.energyRate input:checked+span{background:var(--green);color:white}
 
-/* Optional check-in and weekly review */
+/* Measurements and weekly review */
+.checkForm .measure>label:only-child{grid-column:1/-1}
 .dailycheck{padding:18px;border-radius:20px;min-width:0}
 .diaryIcon,.headDiary{width:44px;height:44px;background:var(--pale);display:grid;place-items:center;color:var(--green);border-radius:15px;flex:none}
 .headDiary{border:0;display:none}
 .dailycheck .small{font-size:.88rem}
-.night{align-items:end;margin-bottom:7px}
-.night .small{padding-bottom:4px}
-.energyRate{grid-template-columns:repeat(5,minmax(0,1fr));margin:4px 0}
-.energyRate label{position:relative;cursor:pointer}
-.energyRate label span{font-size:1rem;background:white;border:1px solid #d7e5cb}
-.energyRate input{opacity:0;position:absolute;inset:0;margin:0;height:100%;cursor:pointer}
-.energyRate input:focus-visible+span,textarea:focus-visible{outline:3px solid #80b952;outline-offset:1px}
-.checkForm textarea{width:100%;display:block;resize:vertical;font:inherit;font-weight:400;font-size:1rem;line-height:1.45;color:var(--ink);border:1px solid #d8e2da;border-radius:12px;margin-top:7px;padding:12px}
-.weekMean{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:17px 0 13px}
-.weekMean>div{background:#eff1f9;border-radius:16px;display:grid;gap:5px;padding:15px;color:#434f75}
-.weekMean>div+div{background:#fdf1d9;color:#754c17}
-.weekMean span{font-size:.87rem}
-.weekMean span:first-child{display:flex;align-items:center;gap:6px;font-weight:660}
-.weekMean strong{letter-spacing:-.04em;font-size:1.55rem;font-variant-numeric:tabular-nums}
 .historyDay+.historyDay{border-top:1px solid var(--edge)}
-.historyDay span.meta,.historyDay .dayNote{display:block;margin-top:4px}
-.dayNote{font-size:.94rem;line-height:1.48;white-space:pre-wrap;overflow-wrap:anywhere}
-.historyMeal{font-size:.9rem;border-radius:14px;background:#f2f6ec;font-weight:600;gap:10px;padding:9px 11px;margin:0 0 11px}
-.historyMeal .meta{font-weight:450;color:#35583d}
-.historyMeal .thumb{width:42px;height:42px;border-radius:10px}
+.historyDay span.meta{display:block;margin-top:4px}
 @media(max-width:820px){
  .headDiary{display:grid}
  .hero .desc{padding-bottom:10px}
@@ -258,7 +233,7 @@ button.sourceLine b{color:var(--green)}
  .buildBanner .grow>span{font-size:.87rem}
  .buildBanner b{font-size:1.04rem}
  .plateKey .plateArt,.recipehead .plateArt{width:77px;height:77px}
- .why,.feedback{margin-top:-4px;margin-bottom:10px}
+ .why{margin-top:-4px;margin-bottom:10px}
  .dailycheck{padding:15px 13px;gap:10px}
  .recipehead+.facts{margin:16px 0}
 }
@@ -268,7 +243,6 @@ button.sourceLine b{color:var(--green)}
  .plateFields select{padding-left:8px;padding-right:20px;background-position:right 5px center}
  .plateKey{padding:11px;gap:10px}
  .plateKey .plateArt{width:62px;height:62px}
- .feelGroup button,.wellbeing .small{font-size:.81rem}
  #plateResult{padding:11px}
  .facts b,#plateResult .facts b{font-size:.87rem}
  .facts span{font-size:.77rem}
@@ -279,7 +253,6 @@ button.sourceLine b{color:var(--green)}
 .recipeCost{display:block;margin-top:3px;color:var(--green);font-weight:620}
 .guideSwap .textbtn{padding-top:5px}
 .guideSwap .textbtn svg{flex:none}
-.mealFeel svg{margin-top:-1px}
 @media(max-width:365px){
  .recipehead .plateArt{width:65px}
  .plateFields select{font-size:16px}

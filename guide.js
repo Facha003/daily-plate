@@ -56,23 +56,23 @@ function technique(m){
 }
 function feelHint(m){
  if(m.id==='quick')return 'This is a full meal. If it feels heavy, try eating the fruit earlier and the rest later. Count the bowl once.';
- if(m.id.startsWith('s'))return 'This snack may take the edge off hunger between meals. If you feel full but sleepy, record those separately.';
+ if(m.id.startsWith('s'))return 'This snack may take the edge off hunger between meals.';
  if(['l1','l3','l7','plate'].includes(m.id)){
   const vegetables=Object.fromEntries(Object.entries(m.q).filter(([k])=>['cabbage','spinach','pepper','carrot','onion','cucumber','broccoli'].includes(k)));
   const weight=Object.values(vegetables).reduce((a,b)=>a+b,0);
   if(weight){
    const base=['rice','white','potato','wrap','pasta'].find(k=>m.q[k]);
    const protein=m.q.thigh||m.q.breast?'chicken':m.q.salmon?'salmon':'beef';
-   return 'Beyond the '+protein+' and '+foodText(base)+', '+weight+' g of vegetables add '+showValue(calculate(vegetables)[4])+' g of fibre and extra volume. You may stay full longer. Check your alertness separately.'
+   return 'Beyond the '+protein+' and '+foodText(base)+', '+weight+' g of vegetables add '+showValue(calculate(vegetables)[4])+' g of fibre and extra volume. You may stay full longer.'
   }
  }
  if(m.id==='d2')return 'Bread and a side make this a substantial meal. If it feels heavy, try saving part of the side for later and see how that feels.';
- if(m.id==='b2'&&m.q.oats)return 'Soaking plumps the oats up with liquid. It can feel like a big breakfast. Notice how hungry you are before lunch.';
+ if(m.id==='b2'&&m.q.oats)return 'Soaking plumps the oats up with liquid. It can feel like a big breakfast.';
  if(m.id==='l2'&&m.q.wrap)return 'Two wraps make it easy to split lunch. If you feel too full after both, save one for later and compare.';
  if(m.v[4]>=10)return 'There’s quite a bit of fibre here. You may feel full for longer. If you feel uncomfortably full, try splitting the portion.';
  if(m.v[3]>26)return 'This is a richer meal. It may sit heavily if you eat it just before moving around. Try allowing more time to digest.';
  if(m.v[4]<4)return 'This has relatively little fibre. If you get hungry soon, try a wholegrain base or add a vegetable next time.';
- return 'The protein and fibre may help you feel satisfied between meals. Notice how long that lasts and whether you feel alert or sleepy.'
+ return 'The protein and fibre may help you feel satisfied between meals.'
 }
 function compareBase(m,editable){
  if(m.old||!m.map||m.id==='b3')return '';
@@ -86,17 +86,6 @@ function compareBase(m,editable){
  return `<div class="guideSwap"><b>Change one ingredient</b><p>Replace ${foodText(active)} with ${g} g of ${foodText(other)}${['rice','white','pasta'].includes(other)?' (dry)':''}.</p>
  <span>${signed(next.v[0]-m.v[0],' kcal')} · ${fibre>0?'+':''}${fibre} g fibre · ${signed(next.price-m.price,' kr')}</span>${editable?textbtn('Compare swaps','alt:'+role,'ArrowLeftRight'):''}</div>`
 }
-function lastFeeling(m){
- if(!m.map)return '';
- for(const k of Object.keys(state.dates).filter(k=>k<sel).sort().reverse()){
-  for(const [i,r] of Object.entries(state.dates[k])){
-   if(r.id!==m.id||!r.done||!(r.hunger||r.alertness))continue;
-   const past=day(k)[i];
-   if(past&&JSON.stringify(past.q)===JSON.stringify(m.q))return `<p class="pastFeel">You marked this meal <b>${feelingText(r).toLowerCase()}</b> on ${fmt(k)}.</p>`
-  }
- }
- return ''
-}
 function explainMeal(m,opened=false,editable=false){
  if(m.id==='fuel')return '';
  const p=leading(m.q,1),c=leading(m.q,2),f=leading(m.q,4);
@@ -106,27 +95,9 @@ function explainMeal(m,opened=false,editable=false){
  const rows=[['UtensilsCrossed','Fuel and recovery',protein+' '+verbFor(p[0],'provide')+' protein for muscle repair. '+carbLine],['Leaf','One nutrient to notice',highlights(m)],['Clock3','How it might feel',feelHint(m)],['ChefHat','Use this idea again',technique(m)]];
  return `<details class="why" ${opened?'open':''}><summary>${svg('BookOpen',19)}<span class="grow">Why this meal works</span>${svg('ChevronDown',18)}</summary>
  <div class="lesson">${rows.map(([ic,t,s])=>`<div class="learnRow">${svg(ic,18)}<div><b>${t}</b><p>${s}</p></div></div>`).join('')}
- ${lastFeeling(m)}${compareBase(m,editable)}
+ ${compareBase(m,editable)}
  <details class="timing"><summary>Eating before activity</summary><p>Try a main meal 2–3 hours before. With only an hour, try a smaller portion such as fruit and have the rest later. See what sits well for you.</p></details>
  <p class="meta">Food supplies energy even if you don’t feel a boost. Sleep, timing and portion size can also affect how you feel. Sources are in Preferences.</p></div></details>`
-}
-const feelings={hunger:['Hungry','Satisfied','Too full'],alertness:['Sleepy','Okay','Alert']};
-function feelingText(r){return Object.keys(feelings).map(k=>feelings[k].includes(r?.[k])?r[k]:'').filter(Boolean).join(' · ')}
-function feelingControls(i){
- const r=state.dates[sel]?.[i];
- if(!r?.done||i>=4)return '';
- return `<details class="feedback"><summary>${svg('Clock3',18)}<span class="grow">${feelingText(r)||'How did you feel 2 hours later?'}</span>${svg('ChevronDown',16)}</summary>
- <p class="small">Optional. Think back to roughly two hours after eating. Tap again to clear.</p>
- ${Object.entries(feelings).map(([k,list])=>`<div class="feelGroup" role="group" aria-label="${k}">${list.map((t,j)=>`<button data-a="feel:${i}:${k}" data-index="${j}" aria-pressed="${r[k]===t}">${t}</button>`).join('')}</div>`).join('')}</details>`
-}
-function setFeeling(i,k,b){
- const row=state.dates[sel]?.[i],value=feelings[k]?.[b.dataset.index];
- if(!row?.done||!value)return;
- if(row[k]===value)delete row[k];else row[k]=value;
- const root=b.closest('.feedback');
- root.querySelector('summary span').textContent=feelingText(row)||'How did you feel 2 hours later?';
- for(const el of b.parentNode.children)el.setAttribute('aria-pressed',String(el.textContent===row[k]));
- save();render()
 }
 function readingLinks(){
  return `<details><summary>How food works · sources</summary>${[
