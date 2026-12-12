@@ -1,0 +1,9 @@
+{
+  "name": "daily-plate",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/daily.test.js",
+    "test:browser": "node scripts/browser.js",
+    "audit:foods": "node scripts/verify-foods.js"
+  }
+}

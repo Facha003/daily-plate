@@ -1,21 +1,52 @@
 # Daily Plate
 
-[Open Daily Plate](https://facha003.github.io/daily-plate/)
+[Open Daily Plate](https://facha003.github.io/daily-plate/) · [Nutrition audit](NUTRITION.md)
 
-A seven-day meal planner that opens on the current day. Check off meals, swap recipes, shop for the selected week, and log check-ins.
+Daily Plate opens on today's meals. Check off food, change a portion, swap ingredients or shop for a week. Your log stays on your device.
 
-## Learn from meals
+## On your phone
 
-- Open **Why this meal?** on Today or expand **Why this meal works** in a recipe. The guide uses the ingredients for that serving. Fullness and alertness vary between people.
-- Under **Recipes**, open **Build your own plate**. Choose a protein and try a suggested combination, or choose your own sides and finish. Preview the recipe and tap the heart to save that version. Adding a plate replaces a meal on the selected day and updates the shopping list.
-- Use the scale on Today for morning weight and a weekly waist measurement. Check off meals as you eat them. Progress shows weekly averages and lets you edit measurements by date.
+In Safari, tap **Share → Add to Home Screen**, enable **Open as Web App** and tap **Add**. Launch it from the icon while online so the offline files can finish loading. After an update, close and reopen the app while connected.
 
-## Using it on an iPhone
+- Tap the scale on **Today** for morning weight and weekly waist. Choose a day in **Progress** to edit a measurement.
+- Open a recipe and tap **Adjust portion**. Pick a percentage from 25% to 250% or enter specific grams or millilitres. Commas and decimal points both work. Review the change before applying it. For a logged meal, undo the log before editing and log it again afterwards.
+- Changing one ingredient resets its individual weight to the replacement's scaled serving. Other edits stay in place. **Reset** in the portion editor restores standard amounts for the current ingredients.
+- Open **Why this meal?** to learn how ingredients work together. Go to **Recipes → Build your own plate** to try a combination and tap the heart to save that version. Catalogue edits affect your day only once assigned to a meal.
+- In **Nutrition**, tap a bar to see the foods contributing to it. Numbers are estimates. Photos illustrate the dishes.
 
-In Safari, tap Share, choose Add to Home Screen, enable Open as Web App and tap Add. Launch it from the new icon before entering your first check-in. Allow the first load to finish while online.
+## Backup and recovery
 
-## Storage
+Use **Preferences → Back up progress** and keep the downloaded JSON somewhere private outside the app. A browser and a Home Screen installation may have separate data. Clearing site data can erase the log and its recovery copies. There is no cloud sync.
 
-Entries are saved in this browser or installation on this device. Use the backup and restore controls in Preferences to move your data. Keep any exported backups private.
+**Restore a backup** checks the file and previews the date and counts before confirmation. Version 2 uses a SHA-256 checksum to detect accidental changes. Files are unencrypted. Version 1 files receive format checks only. **Recover an earlier save** offers the previous local save when space allows and a snapshot taken before a restore. If another window saved changes, export any unsaved work before reopening.
 
-Nutrition values are estimates and will vary by product. See Preferences for ingredient references. Recipe images are illustrations.
+## Development
+
+Static HTML, CSS and JavaScript with no build step. Serve this folder from localhost for development. The service worker caches the application files listed in `sw.js`. Update the cache version when changing the app and include new runtime scripts in both `index.html` and `sw.js`.
+
+- `menu.js` holds the data. `model.js`, `meals.js` and `nutrition.js` handle units, recipe composition and totals.
+- `portions.js`, `recipes.js`, `guide.js` and `plate.js` handle recipe interactions. `nutrition-view.js` renders the nutrition screens.
+- `storage.js` validates and saves progress. `checkin.js` handles measurements. `app.js` connects screens and actions.
+
+## Tests
+
+Use Node.js 22 or newer. The core suite needs no packages or network access.
+
+```sh
+npm test
+```
+
+Optional mobile browser test with Playwright and Chromium. Set `CHROMIUM_PATH` to use an existing executable.
+
+```sh
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+npm run test:browser
+```
+
+To compare the food values with a local copy of the Norwegian table, run the following commands. Product overrides are recorded in `scripts/verify-foods.js`. Check changes to the external dataset before updating test expectations.
+
+```sh
+curl -fsSL https://www.matvaretabellen.no/api/nb/foods.json -o /tmp/daily-plate-foods.json
+npm run audit:foods -- /tmp/daily-plate-foods.json
+```

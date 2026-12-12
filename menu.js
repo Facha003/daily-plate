@@ -1338,7 +1338,7 @@ const DATA={
    450
   ],
   "pasta": [
-   1,
+   0.6,
    0,
    39,
    3.6,
@@ -1382,7 +1382,7 @@ const DATA={
    0
   ],
   "honey": [
-   0,
+   0.5,
    0,
    6,
    0.4,
@@ -1492,7 +1492,7 @@ const DATA={
    6
   ],
   "carrot": [
-   1,
+   0.7,
    0,
    30,
    0.2,
@@ -1514,7 +1514,7 @@ const DATA={
    18
   ],
   "cucumber": [
-   0,
+   0.3,
    0,
    19,
    0.2,
@@ -1558,7 +1558,7 @@ const DATA={
    1
   ],
   "broccoli": [
-   0,
+   0.2,
    0,
    51,
    0.8,
@@ -1624,7 +1624,7 @@ const DATA={
    4
   ],
   "lemon": [
-   0,
+   0.5,
    0,
    7,
    0.1,
@@ -1646,7 +1646,7 @@ const DATA={
    1
   ],
   "bun": [
-   0,
+   0.1,
    0,
    14,
    0.8,
@@ -1753,7 +1753,7 @@ const DATA={
    null,
    null,
    null,
-   null
+   32
   ],
   "yog": [
    16,
@@ -1800,7 +1800,7 @@ const DATA={
    5
   ],
   "breast": [
-   0,
+   0.5,
    0,
    4,
    0.4,
@@ -1844,7 +1844,7 @@ const DATA={
    32
   ],
   "bread": [
-   1,
+   0.9,
    0,
    25,
    1.7,
@@ -1949,7 +1949,7 @@ const DATA={
    0.06,
    1,
    0.03,
-   92,
+   100,
    0,
    32
   ]
@@ -2089,5 +2089,51 @@ const DATA={
   "d3": {
    "salmon": 125
   }
+ },
+ "retinol": {
+  "thigh": 21,
+  "oats": 0,
+  "berry": 0,
+  "nut": 0,
+  "egg": 175,
+  "banana": 0,
+  "kiwi": 0,
+  "salmon": 26,
+  "beef": 5,
+  "steak": 3,
+  "cod": 6,
+  "shrimp": 0,
+  "rice": 0,
+  "potato": 0,
+  "bean": 0,
+  "corn": 0,
+  "pasta": 0,
+  "oil": 0,
+  "honey": 0,
+  "salsa": 0,
+  "soy": 0,
+  "ketchup": 0,
+  "cabbage": 0,
+  "carrot": 0,
+  "cucumber": 0,
+  "pepper": 0,
+  "broccoli": 0,
+  "onion": 0,
+  "garlic": 0,
+  "lemon": 0,
+  "bun": 0,
+  "skyr": null,
+  "milk": null,
+  "wrap": 0,
+  "cream": null,
+  "yog": 18,
+  "choc": 0,
+  "breast": 7,
+  "spinach": 0,
+  "bread": 0,
+  "white": 0,
+  "blue": 0,
+  "olive": 0,
+  "milk1": null
  }
 };
