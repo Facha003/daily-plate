@@ -350,7 +350,7 @@ main {
   width: 42%;
   min-height: 100%;
 }
-.picture img {
+.picture :is(img, .dishPhoto) {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -669,7 +669,7 @@ select {
   position: relative;
   overflow: hidden;
 }
-.food img {
+.food :is(img, .dishPhoto) {
   width: 100%;
   aspect-ratio: 1.4;
 }
@@ -853,7 +853,7 @@ dialog::backdrop {
   align-items: center;
   gap: 16px;
 }
-.recipehead img {
+.recipehead :is(img, .dishPhoto) {
   width: 112px;
   height: 112px;
   border-radius: 21px;
@@ -1326,7 +1326,7 @@ summary {
     padding-top: 16px;
     padding-bottom: max(25px, env(safe-area-inset-bottom));
   }
-  .recipehead img {
+  .recipehead :is(img, .dishPhoto) {
     width: 91px;
     height: 91px;
   }
@@ -1465,7 +1465,7 @@ summary {
 .hero .meta {
   font-variant-numeric: tabular-nums;
 }
-.recipehead img {
+.recipehead :is(img, .dishPhoto) {
   object-fit: cover;
 }
 @media (max-width: 820px) {
@@ -2588,7 +2588,6 @@ button.sourceLine b {
 }
 
 /* Plate guide and meal builder */
-.buildBanner,
 .plateKey {
   display: flex;
   align-items: center;
@@ -2596,35 +2595,11 @@ button.sourceLine b {
   gap: 14px;
   text-align: left;
 }
-.buildBanner,
 .plateKey {
   padding: 12px 18px;
   background: #e6f3d3;
   border-radius: 20px;
   color: var(--green);
-}
-.buildBanner {
-  max-width: 100%;
-  margin-bottom: 17px;
-}
-.buildBanner .plateArt {
-  width: 72px;
-  height: 72px;
-}
-.buildBanner b {
-  display: block;
-  font-size: 1.12rem;
-  letter-spacing: -0.025em;
-  line-height: 1.2;
-}
-.buildBanner .grow > span {
-  display: block;
-  margin-top: 4px;
-  line-height: 1.35;
-}
-.buildBanner .grow > span {
-  font-size: 0.91rem;
-  color: #38583c;
 }
 .plateKey {
   padding: 12px 15px;
@@ -2839,22 +2814,6 @@ button.sourceLine b {
   .hero .learnLink {
     margin-top: 5px;
     font-size: 0.85rem;
-  }
-  .buildBanner {
-    padding: 10px 12px;
-    gap: 10px;
-    border-radius: 17px;
-    margin-bottom: 13px;
-  }
-  .buildBanner .plateArt {
-    width: 58px;
-    height: 58px;
-  }
-  .buildBanner .grow > span {
-    font-size: 0.87rem;
-  }
-  .buildBanner b {
-    font-size: 1.04rem;
   }
   .plateKey .plateArt,
   .recipehead .plateArt {
@@ -3077,5 +3036,378 @@ button.sourceLine b {
   }
   .portionChoices {
     gap: 3px;
+  }
+}
+/* Recipe library */
+.libHead .row {
+  gap: 12px;
+}
+.libBuild,
+.libFilter,
+.foodTime,
+.libSort label,
+.libSort,
+.libCaption,
+.libMacros,
+.libSearch,
+.libActive,
+.dayShift,
+.newDay summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.libSearch {
+  flex: 1;
+  max-width: 538px;
+  gap: 8px;
+}
+.libSearch .search {
+  min-width: 0;
+}
+.libSearch input {
+  width: 100%;
+  height: 46px;
+  padding-right: 5px;
+  font-size: 1rem;
+  border-radius: 16px;
+}
+.libBuild,
+.libFilter {
+  color: var(--green);
+  font-size: 0.92rem;
+  font-weight: 650;
+  min-height: 42px;
+  padding: 0 13px;
+  border-radius: 50px;
+  white-space: nowrap;
+}
+.libBuild {
+  background: #e6f3d3;
+}
+.libFilter {
+  height: 46px;
+  background: white;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+}
+.libFilter.selected {
+  background: var(--green);
+  color: #fff;
+}
+.libTabs {
+  max-width: 100%;
+}
+.libTabs .pill {
+  white-space: nowrap;
+  flex: none;
+}
+.libSort,
+.libActive,
+.libCaption,
+.dayShift,
+.newDay summary {
+  justify-content: space-between;
+}
+.libSort {
+  margin-top: 9px;
+  min-height: 40px;
+}
+.libSort .small {
+  font-weight: 550;
+}
+.libSort label {
+  font-weight: 600;
+  font-size: 0.91rem;
+  color: var(--green);
+  position: relative;
+  gap: 4px;
+  min-width: 0;
+}
+.libSort label > span {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+  white-space: nowrap;
+  flex: none;
+}
+.libSort select {
+  field-sizing: content;
+  width: auto;
+  max-width: 172px;
+  appearance: none;
+  -webkit-appearance: none;
+  font: inherit;
+  min-height: 41px;
+  background: transparent;
+  color: var(--green);
+  text-align: right;
+  text-align-last: right;
+  cursor: pointer;
+  border: 0;
+  padding: 4px 19px 4px 2px;
+}
+.libSort label svg {
+  position: absolute;
+  pointer-events: none;
+  right: 1px;
+}
+.libActive,
+.currentSwap,
+.newDay {
+  padding: 11px 14px;
+  background: var(--pale);
+  color: var(--green);
+  border-radius: 15px;
+  line-height: 1.35;
+  font-size: 0.9rem;
+}
+.libActive .textbtn {
+  margin: 0;
+  flex: none;
+  min-height: 34px;
+  padding: 0 3px;
+}
+.currentSwap {
+  margin-bottom: 12px;
+}
+.libSort + .catalog,
+.libActive + .catalog {
+  margin-top: 8px;
+}
+.catalog .main {
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+  justify-content: flex-start;
+  align-items: stretch;
+}
+.catalog article {
+  min-width: 0;
+}
+.food .copy {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+  padding: 13px;
+}
+.catalog .food h3 {
+  word-break: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+  margin: 0 0 auto;
+}
+.food .libCaption {
+  font-size: 0.82rem;
+  font-weight: 580;
+  color: var(--muted);
+  gap: 3px;
+}
+.libCaption span:first-child {
+  color: var(--green);
+  font-weight: 650;
+}
+.foodTime {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: #ffffffed;
+  color: #163928;
+  font-size: 0.78rem;
+  font-weight: 650;
+  padding: 6px 8px;
+  border-radius: 12px;
+  gap: 4px;
+}
+.food .heart {
+  top: 9px;
+  right: 9px;
+}
+.libMacros {
+  font-size: 0.88rem;
+  color: #3c5546;
+  flex-wrap: wrap;
+  row-gap: 1px;
+  line-height: 1.3;
+}
+.libMacros span {
+  white-space: nowrap;
+}
+.libMacros span + span:before {
+  content: '·';
+  margin-right: 6px;
+}
+.foodBadge {
+  font-size: 0.85rem;
+  color: #23563a;
+  display: block;
+  padding-top: 7px;
+  border-top: 1px solid #e5ece2;
+  line-height: 1.3;
+}
+.foodBadge strong {
+  font-weight: 650;
+  white-space: nowrap;
+}
+.libFoot {
+  grid-column: 1/-1;
+  line-height: 1.5;
+  margin: 0;
+}
+.libEmpty {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+}
+#libraryFilters .field {
+  margin-bottom: 14px;
+}
+.newDay {
+  margin: 0 0 10px;
+  background: #eaf4db;
+}
+.newDay summary {
+  list-style: none;
+  cursor: pointer;
+}
+.newDay .small,
+.dayProjection {
+  display: block;
+  margin-top: 3px;
+}
+.newDay p {
+  margin: 9px 0 3px;
+  font-size: 0.89rem;
+}
+.newDay p.small {
+  font-size: 0.82rem;
+}
+.dayShift {
+  padding: 5px 0;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+}
+.newDay[open] summary svg {
+  transform: rotate(180deg);
+}
+.inspiration {
+  margin-top: 16px;
+  line-height: 1.4;
+}
+.dishPhoto {
+  display: block;
+  overflow: hidden;
+  flex: none;
+}
+.food .main > img,
+.food .main > .dishPhoto {
+  flex: none;
+  min-width: 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.4;
+}
+@media (max-width: 820px) {
+  .libSearch {
+    margin-top: 14px;
+    max-width: none;
+  }
+  .libHead .search {
+    margin: 0;
+  }
+  .libHead .row {
+    gap: 6px;
+  }
+  .libHead {
+    padding-bottom: 12px;
+  }
+  .libSort {
+    margin-top: 4px;
+  }
+  .libSort + .catalog {
+    margin-top: 3px;
+  }
+  .food .copy {
+    padding: 11px;
+    gap: 6px;
+  }
+  .food .heart {
+    top: 7px;
+    right: 7px;
+    width: 34px;
+    height: 34px;
+  }
+  .foodTime {
+    top: 9px;
+    left: 8px;
+    padding: 5px 7px;
+    gap: 3px;
+    font-size: 0.73rem;
+  }
+  .libMacros,
+  .foodBadge {
+    font-size: 0.8rem;
+  }
+  .libMacros {
+    gap: 3px;
+  }
+  .libMacros span + span:before {
+    margin-right: 3px;
+  }
+  .food .libCaption {
+    font-size: 0.77rem;
+  }
+  .catalog .food h3 {
+    font-size: 1.075rem;
+  }
+}
+@media (max-width: 374px) {
+  .libSearch input {
+    padding-left: 35px;
+  }
+  .libFilter {
+    font-size: 0.85rem;
+    padding: 0 9px;
+  }
+  .libSearch .search svg {
+    left: 10px;
+  }
+  .libSort label > span,
+  .foodTime svg {
+    display: none;
+  }
+  .libMacros span + span:before {
+    content: none;
+  }
+  .food .copy {
+    padding: 9px;
+  }
+  .libMacros {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+  }
+  .food .libCaption,
+  .foodBadge {
+    font-size: 0.76rem;
+  }
+  .libBuild {
+    font-size: 0.85rem;
+    padding: 0 10px;
+  }
+}
+@media (min-width: 821px) and (max-width: 930px) {
+  .libHead .row {
+    flex: none;
+  }
+  .libHead {
+    gap: 12px;
+  }
+  .libHead .search input {
+    font-size: 0.9rem;
   }
 }

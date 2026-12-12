@@ -197,7 +197,7 @@ function sourceDetail(row, info, plan) {
           '.')
   if (i === 12) ref += ' · Alpha-tocopherol equivalents.'
   if (upper[i] && !high) ref += ` Adult upper level · ${measureMicro(upper[i], i)}/day over time.`
-  return `<div class="nutSources goalDetail"><p>${note}</p>${sources}${rankedFoods(value, plan ? info.p : info.l, i, info.div)}${more}${advice}<p class="small goalRef">${ref}</p></div>`
+  return `<div class="nutSources goalDetail"><p>${note}</p>${sources}${rankedFoods(value, plan ? info.p : info.l, i, info.div)}${more}${advice}${textbtn(i === sodiumIndex ? 'Find lower-sodium recipes' : 'Find recipes with ' + microLabels[i], 'findNutrient:' + i, 'BookOpen')}<p class="small goalRef">${ref}</p></div>`
 }
 function progressRow(row, info, plan) {
   const { i, goal, value, fraction, met, high, limit } = row,

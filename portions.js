@@ -100,8 +100,8 @@ function previewPortion() {
   edit.next = compactSize(pct, overrides)
   const next = sizedMeal(m.id, m.dairy, m.map, edit.next),
     v = next.v
-  const dayV =
-    draft.i === null ? null : sum(planned(sel).map((item) => (item.i === draft.i ? next : item)))
+  const slot = draft.i ?? selecting
+  const dayV = slot === null ? null : projectMeal(next, slot).plan
   output.innerHTML = `${factbar(v)}<div class="portionDelta">${signed(v[0] - m.v[0], ' kcal')} · ${signed(v[1] - m.v[1], ' g protein')} · ~${money(next.price)} total</div>${dayV ? `<p class="small">Day with this portion · ${summary(dayV)}</p>` : ''}`
   return true
 }

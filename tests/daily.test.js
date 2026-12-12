@@ -29,9 +29,9 @@ const plain = (x) => JSON.parse(JSON.stringify(x))
 test('all application scripts are included in the offline cache', () => {
   for (const file of scripts) assert.ok(read('sw.js').includes('./' + file), file)
 })
-test('all 21 recipes, two dairy options and 25 nutrient columns match the independent decimal calculation', () => {
+test('all 33 recipes, two dairy options and 25 nutrient columns match the independent decimal calculation', () => {
   const { run } = runtime()
-  assert.equal(Object.keys(reference).length, 42)
+  assert.equal(Object.keys(reference).length, 66)
   for (const [key, values] of Object.entries(reference)) {
     const [d, id] = key.split('/')
     const actual = run(
@@ -281,4 +281,79 @@ test('storage that ignores writes cannot report a successful import or save', ()
   assert.equal(run('state.lowSun=true;save()'), false)
   assert.equal(run('persistent'), false)
   assert.equal(files.get(ns), old)
+})
+
+test('all 12 extra dishes have sources, prices, shopping groups and steps', () => {
+  const { run } = runtime()
+  assert.equal(run('recipeList().length'), 33)
+  assert.equal(run('new Set(photoOrder).size'), 12)
+  assert.ok(
+    run(
+      'photoOrder.every(id=>!DATA.week.flat().includes(id)&&DATA.sources[id]&&collection[id]&&prepMinutes[id])',
+    ),
+  )
+  assert.ok(read('sw.js').includes('./images/collection.webp'))
+  for (const id of run('photoOrder')) {
+    const m = run("buildMeal('" + id + "')")
+    assert.ok(!['cod', 'shrimp', 'bean', 'broccoli', 'steak'].some((k) => m.q[k]))
+    if (['d', 'l'].includes(id[0])) assert.ok(m.v[0] >= 590 && m.v[0] < 700 && m.v[1] >= 40)
+    assert.ok(run("method(buildMeal('" + id + "')).length") >= 3)
+    for (const key of Object.keys(m.q)) {
+      assert.ok(run("groups.some(([,keys])=>keys.split(' ').includes('" + key + "'))"))
+      assert.ok(run("norsk['" + key + "']&&baseRates['" + key + "']>0"))
+    }
+  }
+})
+test('combined filters, Norwegian search, personal prices and saved portions', () => {
+  const { run } = runtime()
+  assert.equal(run("recipeList({text:'kylling appelsin'})[0].m.id"), 'd9')
+  assert.equal(run("recipeList({text:'mango LAKS'})[0].m.id"), 'd10')
+  assert.equal(run("recipeList({text:'peanottsmor'})[0].m.id"), 'l10')
+  assert.equal(run("recipeList({group:'New'}).length"), 12)
+  assert.equal(run("recipeList({group:'Saved'}).length"), 0)
+  const filtered = "recipeList({group:'New',limits:{protein:40,cost:40,time:20,kcal:700}})"
+  assert.deepEqual(plain(run(filtered + '.map(r=>r.m.id)')), ['d11'])
+  run(
+    "state.prices.salmon=400;state.likes=['b5'];state.plates=[{...buildMeal('plate').map,size:compactSize(75)}]",
+  )
+  assert.equal(run(filtered + '.length'), 0)
+  assert.equal(run("recipeList({group:'Saved'}).length"), 2)
+  assert.equal(run("recipeList({group:'Saved'})[0].m.q.rice"), 52.5)
+  assert.equal(run("recipeList({group:'Saved',text:'blåbær'})[0].m.id"), 'b5')
+})
+test('all nutrient sorts use actual amounts and sodium sorts low to high', () => {
+  const { run } = runtime()
+  for (let i = 0; i < 20; i++) {
+    const totals = run("recipeList({sort:'micro-" + i + "'}).map(({m})=>microData(m.q," + i + ').total)')
+    for (let j = 1; j < totals.length; j++)
+      assert.ok(i === 19 ? totals[j - 1] <= totals[j] : totals[j - 1] >= totals[j])
+  }
+  assert.equal(
+    run("recipeList({sort:'closest',target:buildMeal('b1'),group:'Breakfast'})[0].m.id"),
+    'b4',
+  )
+})
+test('weekly preview agrees with the actual swap without editing the schedule', () => {
+  const { run } = runtime()
+  const start = run('JSON.stringify(state)')
+  const projection = run("projectWeek(buildMeal('b4'),0,'2026-12-14')")
+  assert.equal(run('JSON.stringify(state)'), start)
+  assert.equal(run("goalCount(projectWeek(buildMeal('b4'),0,'2026-12-14'),true)"), 19)
+  assert.equal(Math.round(projection.plan[0]), 2203)
+  assert.equal(Math.round(projection.plan[1]), 153)
+  run("state.dates['2026-12-14']={0:{id:'b4',done:false,swaps:{}}}")
+  const actual = run("nutritionStats('2026-12-14',true)")
+  assert.deepEqual(plain(projection.plan), plain(actual.plan))
+  assert.deepEqual(plain(projection.p), plain(actual.p))
+})
+test('new recipe swaps and portions survive a backup and update groceries', async () => {
+  const { run } = runtime()
+  run(
+    "state.dates['2026-12-14']={3:{id:'d9',done:true,portionVersion:2,dairy:'skyr',swaps:buildMeal('d9','skyr',{thigh:'breast'}).map,size:compactSize(100,{orange:150})}}",
+  )
+  const result = await run('encodeBackup(state).then(decodeBackup)')
+  assert.deepEqual(plain(result.data), plain(run('state')))
+  assert.equal(run("weekTotals('2026-12-14').qty.orange"), 150)
+  assert.equal(run("nutritionStats('2026-12-14').l.breast"), 175)
+  assert.equal(run("weekTotals('2026-12-14').qty.salmon"), 300)
 })

@@ -65,6 +65,9 @@ function grams(k, g) {
 }
 const label = (k) => names[k][0].toUpperCase() + names[k].slice(1)
 const norsk = {
+  mango: 'Mango, uten skall og stein',
+  orange: 'Appelsin, uten skall',
+  peanut: 'Peanøttsmør',
   thigh: 'Lårfilet av kylling, uten skinn',
   beef: 'Karbonadedeig av storfe',
   steak: 'Ytrefilet av storfe',
@@ -138,6 +141,9 @@ Object.assign(norsk, {
   milk1: 'Laktosefri lettmelk 1 %',
 })
 const short = {
+  mango: 'mango',
+  orange: 'orange',
+  peanut: 'peanut butter',
   thigh: 'chicken thigh',
   breast: 'chicken breast',
   beef: 'lean minced beef',
@@ -172,10 +178,10 @@ const groups = [
   ['Meat, seafood & eggs', 'thigh breast beef steak salmon cod shrimp egg'],
   ['Dairy', 'yog skyr milk milk1 cream'],
   ['Grains & bread', 'rice white oats pasta wrap bun bread corn'],
-  ['Nuts & chocolate', 'nut choc'],
+  ['Nuts & chocolate', 'nut choc peanut'],
   [
     'Fruit & vegetables',
-    'berry blue banana kiwi potato spinach broccoli cucumber carrot pepper cabbage onion garlic bean',
+    'mango orange berry blue banana kiwi potato spinach broccoli cucumber carrot pepper cabbage onion garlic bean',
   ],
   ['Sauces & oil', 'lemon oil soy salsa ketchup honey'],
   ['Seasonings & extras', 'extras'],

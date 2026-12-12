@@ -1,0 +1,352 @@
+'use strict'
+// New recipes stay optional. Bind the cooking steps to ingredient roles so swaps stay consistent.
+const collection = {
+  d9: {
+    lesson:
+      'Reduce the fruit in a separate pan. A drizzle over the hot chicken gives you a sticky orange flavour while the crumbs stay crunchy.',
+    swaps: {
+      thigh: ['breast'],
+      rice: ['white'],
+      corn: ['oats'],
+      yog: ['skyr'],
+      orange: ['mango'],
+      pepper: ['carrot'],
+      soy: ['none'],
+      garlic: ['none'],
+      onion: ['none'],
+      oil: ['olive'],
+    },
+    steps: (a) => [
+      'Cook the {rice} according to the pack. Heat the air fryer to 190°C. Crush the {corn} into coarse crumbs with smoked paprika and black pepper.',
+      'Cut the {thigh} into even bites. Toss with the {yog}, press into the crumbs and mist with {oil}. Discard leftover coating that touched raw chicken.',
+      'Air-fry in a single layer. Turn after 6 minutes, check at 10 minutes and cook to 74°C in the thickest bite.',
+      'Finely chop and mash the peeled {orange} with its juice. Simmer with ' +
+        (a.soy === 'none' ? 'a splash of water' : 'the {soy}') +
+        (a.garlic === 'none' ? '' : ' and grated garlic') +
+        ' until it coats a spoon. Add chilli flakes to taste.',
+      'Pile the chicken over the rice with thin strips of {pepper}. Drizzle the glaze on just before eating' +
+        (a.onion === 'none' ? '.' : ' and scatter sliced spring onion on top.'),
+    ],
+  },
+  d8: {
+    lesson:
+      'Let the meat brown before adding the sauce. Keep the crunchy vegetables separate until you stir the bowl together, so each bite has a mix of textures.',
+    swaps: {
+      beef: ['thigh', 'breast'],
+      rice: ['white'],
+      egg: ['none'],
+      spinach: ['cabbage'],
+      carrot: ['pepper'],
+      cucumber: ['cabbage'],
+      oil: ['olive'],
+      soy: ['lemon'],
+      honey: ['none'],
+      garlic: ['none'],
+    },
+    steps: (a) => [
+      'Cook the {rice} following the pack. Mix {soy} with ' +
+        (a.honey === 'none' ? '' : '{honey}, ') +
+        (a.garlic === 'none' ? '' : 'grated garlic, ') +
+        'chilli flakes and a spoonful of water.',
+      'Cut {carrot} and {cucumber} into matchsticks. ' +
+        (a.spinach === 'spinach'
+          ? 'Cook the frozen spinach as directed and press out the liquid.'
+          : 'Shred and soften the cabbage in a hot pan.'),
+      'Heat {oil} in a wide pan. ' +
+        (a.beef === 'beef'
+          ? 'Brown the mince in a thin layer, breaking it up as it cooks. Cook to 71°C.'
+          : 'Dice the {beef} and sear to 74°C in the centre.') +
+        ' Add the sauce and toss until glossy.',
+      a.egg === 'none' ? '' : 'Fry the egg in the same pan until the white and yolk are firm.',
+      'Arrange the toppings in piles over the rice. Mix at the table so the browned bits season every bite.',
+    ],
+  },
+  d10: {
+    lesson:
+      'A sweet, sharp fruit salsa balances the rich filling. Keep the crunchy slaw separate until you are ready to serve.',
+    swaps: {
+      salmon: ['thigh', 'breast'],
+      wrap: ['bread'],
+      mango: ['orange'],
+      cabbage: ['carrot'],
+      yog: ['skyr'],
+      onion: ['none'],
+      lemon: ['none'],
+    },
+    steps: (a) => [
+      'Dice the peeled {mango} and toss with ' +
+        (a.onion === 'none' ? '' : 'sliced spring onion and ') +
+        (a.lemon === 'none' ? 'a pinch of chilli flakes.' : 'half the lemon juice.'),
+      'Shred {cabbage} finely and toss with {yog}' +
+        (a.lemon === 'none' ? '.' : ' and the remaining lemon juice.'),
+      'Pat the {salmon} dry, cut into even chunks and rub with smoked paprika and a pinch of cayenne. Air-fry in one layer at 190°C. ' +
+        (a.salmon === 'salmon'
+          ? 'Check after 6 minutes and cook to 63°C in the centre.'
+          : 'Check after 10 minutes and cook to 74°C in the centre.'),
+      (a.wrap === 'bread' ? 'Toast the bread.' : 'Warm the tortillas in a dry pan.') +
+        ' Layer on the slaw, hot filling and fruit salsa.',
+    ],
+  },
+  l8: {
+    lesson:
+      'Squeeze the cucumber before stirring it into the sauce. The sauce will cling to the hot chicken and the bread will stay firmer.',
+    swaps: {
+      thigh: ['breast'],
+      wrap: ['bread'],
+      yog: ['skyr'],
+      garlic: ['none'],
+      lemon: ['none'],
+      cabbage: ['carrot'],
+      pepper: ['carrot'],
+      oil: ['olive'],
+    },
+    steps: (a) => [
+      'Grate the cucumber and squeeze it dry. Mix with the {yog}' +
+        (a.garlic === 'none' ? '' : ' and half the crushed garlic') +
+        (a.lemon === 'none' ? '.' : '. Add half the lemon juice.') +
+        ' Keep this sauce separate from raw chicken.',
+      'Slice the {thigh} thinly. Toss with {oil}, smoked paprika, black pepper' +
+        (a.garlic === 'none' ? '' : ', the remaining garlic') +
+        (a.lemon === 'none' ? '' : ' and remaining lemon juice') +
+        '.',
+      'Sear in a hot pan in small batches. Turn when the edges brown and cook to 74°C in the thickest piece.',
+      'Shred the {cabbage} and slice the {pepper}. ' +
+        (a.wrap === 'bread' ? 'Toast the bread and pile on' : 'Warm the tortillas, then roll up') +
+        ' the chicken with the vegetables and cool cucumber sauce.',
+    ],
+  },
+  l10: {
+    lesson:
+      'Loosen a thick nut sauce with a spoonful of hot water at a time. Stop when the sauce will coat the back of your spoon.',
+    swaps: {
+      thigh: ['breast'],
+      pasta: ['rice', 'white'],
+      peanut: ['nut'],
+      soy: ['none'],
+      lemon: ['none'],
+      garlic: ['none'],
+      carrot: ['cabbage'],
+      pepper: ['carrot'],
+      onion: ['none'],
+      oil: ['olive'],
+    },
+    steps: (a) => [
+      a.pasta === 'pasta'
+        ? 'Use wholewheat spaghetti. Boil until just tender. Save a mug of cooking water, then drain.'
+        : 'Cook the {pasta} following the pack. Set aside a mug of hot water.',
+      (a.peanut === 'nut'
+        ? 'Grind the almonds to a paste in a small blender. Stir it'
+        : 'Stir the peanut butter') +
+        ' with ' +
+        (a.soy === 'none' ? '' : '{soy}, ') +
+        (a.lemon === 'none' ? '' : '{lemon}, ') +
+        'chilli flakes and enough hot water to make a smooth sauce.',
+      'Slice {carrot} and {pepper} into fine strips. In a hot pan, brown thin pieces of {thigh} in {oil} until the centre reaches 74°C.',
+      'Stir-fry the vegetables' +
+        (a.garlic === 'none' ? '' : ' with minced garlic') +
+        ' for 2 minutes. Take the pan off the heat. Fold in the {pasta} and nut sauce, loosening with hot water as needed.' +
+        (a.onion === 'none' ? '' : ' Finish with sliced spring onion.'),
+    ],
+  },
+  l9: {
+    lesson:
+      'A thin layer of meat browns quickly against a hot pan. Dress the vegetables separately so the base stays crisp.',
+    swaps: {
+      beef: ['breast'],
+      wrap: ['bun', 'bread'],
+      yog: ['skyr'],
+      ketchup: ['salsa', 'none'],
+      cabbage: ['carrot'],
+      cucumber: ['pepper'],
+      carrot: ['cabbage'],
+      lemon: ['none'],
+      oil: ['olive'],
+    },
+    steps: (a) => [
+      'Stir the {yog}' +
+        (a.ketchup === 'none' ? '' : ' and {ketchup}') +
+        ' with smoked paprika and black pepper. Finely shred the {cabbage} and {carrot}. Slice the {cucumber}' +
+        (a.lemon === 'none' ? '.' : ' and toss the vegetables with {lemon}.'),
+      a.beef === 'breast'
+        ? 'Butterfly the chicken breast, season with paprika and pan-fry in {oil} to 74°C. Slice thinly.'
+        : a.wrap === 'wrap'
+          ? 'Spread the mince right to the edges of the tortillas in a very thin layer. Season with pepper. Cook any excess mince separately.'
+          : 'Form the mince into thin patties. Season with black pepper.',
+      a.beef === 'breast'
+        ? 'Toast the {wrap} in a dry pan.'
+        : a.wrap === 'wrap'
+          ? 'Heat a film of {oil} in a skillet. Cook meat-side down, pressing with a spatula. Flip to crisp the tortilla and check the beef reaches 71°C. Use a clean spatula for serving.'
+          : 'Fry the patties in {oil} until browned on both sides and 71°C in the centre. Toast the {wrap}.',
+      'Add the vegetables and a generous zigzag of sauce. Serve hot.',
+    ],
+  },
+  b4: {
+    lesson:
+      'Warm the spices gently in oil and stop the cooking before they darken. This spreads the chilli flavour through the whole bowl.',
+    swaps: { yog: ['skyr'], bread: ['wrap'], cucumber: ['pepper'], garlic: ['none'], oil: ['olive'] },
+    steps: (a) => [
+      'Stir the {yog} with ' +
+        (a.garlic === 'none' ? '' : 'finely grated garlic and ') +
+        'a splash of water until silky. Spread over a shallow bowl.',
+      'Bring a small pan of water to a gentle simmer. Slip in the eggs one at a time. Poach until both whites and yolks are firm, then lift out with a slotted spoon.',
+      'Toast the {bread} and slice the {cucumber}. Warm the {oil} gently with smoked paprika and chilli flakes for 20 seconds. Take off the heat before the spices scorch.',
+      'Nestle the warm eggs in the cool sauce. Drizzle over the red oil and serve with the {cucumber} and toasted {bread}.',
+    ],
+  },
+  b5: {
+    lesson:
+      'Mashed fruit adds sweetness and moisture. Leaving a few oats whole gives you a golden top and a soft centre.',
+    swaps: { blue: ['berry'], milk: ['milk1'], banana: ['mango'], yog: ['skyr'], nut: ['choc', 'none'] },
+    steps: (a) => [
+      'Heat the oven to 180°C. Mash the ripe {banana}. Beat in the egg and {milk}, then stir in oats and cinnamon.',
+      'Fold through most of the {blue}. Pour into a shallow ovenproof dish. Scatter over the remaining fruit' +
+        (a.nut === 'nut' ? ' and chopped almonds.' : '.'),
+      'Bake for 20–25 minutes until the centre is set and reaches 71°C. Larger portions may take longer.',
+      'Rest for 5 minutes. Spoon the cold {yog} on top' +
+        (a.nut === 'choc' ? ' and finish with chopped dark chocolate.' : '.'),
+    ],
+  },
+  b6: {
+    lesson:
+      'Slightly stale bread soaks up the egg mixture without falling apart. Crushing warm berries makes a quick sauce with very little sweetener.',
+    swaps: { milk: ['milk1'], yog: ['skyr'], berry: ['blue'], honey: ['none'], oil: ['olive'] },
+    steps: (a) => [
+      'Heat the {berry} with a spoonful of water. Boil for at least 1 minute, then crush with a fork' +
+        (a.honey === 'none' ? '.' : ' and stir in the honey.'),
+      'Whisk the egg, {milk} and a pinch of cinnamon in a shallow dish. Let thick slices of wholegrain bread soak up the mixture on both sides.',
+      'Heat the {oil} over medium heat. Fry until golden on both sides, cooking any extra egg mixture alongside. Cook the centre to 71°C.',
+      'Cut into triangles. Add a thick spoonful of {yog} and pour the warm berry sauce over the top.',
+    ],
+  },
+  d11: {
+    lesson: 'Stir in the dairy off the heat. A little warm water makes a glossy sauce without cream.',
+    swaps: {
+      salmon: ['thigh', 'breast'],
+      pasta: ['rice', 'white'],
+      spinach: ['cabbage'],
+      yog: ['skyr'],
+      lemon: ['none'],
+      garlic: ['none'],
+      oil: ['olive'],
+    },
+    steps: (a) => [
+      a.pasta === 'pasta'
+        ? 'Boil the wholewheat pasta until just tender. Save a mug of cooking water before draining.'
+        : 'Cook {pasta} according to the pack. Set aside a mug of hot water.',
+      'Cut the {salmon} into even chunks. Sear in {oil} until the centre reaches ' +
+        (a.salmon === 'salmon' ? '63°C.' : '74°C.') +
+        ' Transfer to a clean plate.',
+      (a.spinach === 'spinach'
+        ? 'Cook the frozen spinach in the pan according to the pack. Let excess water evaporate.'
+        : 'Finely slice the cabbage and fry it in the same pan until tender.') +
+        (a.garlic === 'none' ? '' : ' Add minced garlic for the last minute.'),
+      'Whisk {yog} with ' +
+        (a.lemon === 'none' ? '' : '{lemon}, ') +
+        'black pepper and a splash of warm water from the mug. Take the pan off the heat. Fold the sauce and {pasta} through the greens and add the {salmon} on top.',
+    ],
+  },
+  s4: {
+    lesson:
+      'Blend the fruit and dairy first. Add the milk in stages to control the thickness. Ripe fruit adds sweetness without syrup.',
+    swaps: { mango: ['berry', 'blue'], banana: ['kiwi'], yog: ['skyr'], milk: ['milk1'] },
+    steps: () => [
+      'Weigh the edible fruit, discarding peels and stones. Cut into chunks.',
+      'Blend the {mango}, {banana} and {yog} until smooth. Pour in the cold {milk} a little at a time.',
+      'Taste and add a pinch of cinnamon if you like. Serve cold. For a thicker drink, freeze the chopped fruit ahead.',
+    ],
+  },
+  s5: {
+    lesson:
+      'A thin drizzle of topping spreads further. Keep the base cold and add the finishing touches just before serving.',
+    swaps: { yog: ['skyr'], berry: ['blue'], choc: ['honey'], nut: ['oats', 'none'] },
+    steps: (a) => [
+      'Split the banana lengthwise and spoon the cold {yog} between the halves. Add the {berry}.',
+      a.choc === 'choc'
+        ? 'Melt the dairy-free chocolate in a dry bowl in short microwave bursts, stirring every 10 seconds. Drizzle it over the cold topping.'
+        : 'Drizzle the honey over the fruit.',
+      (a.nut === 'none'
+        ? ''
+        : a.nut === 'nut'
+          ? 'Scatter chopped almonds over the top. '
+          : 'Sprinkle the oats on top. ') + 'Serve immediately.',
+    ],
+  },
+}
+const photoOrder = ['d9', 'd8', 'd10', 'l8', 'l10', 'l9', 'b4', 'b5', 'b6', 'd11', 's4', 's5']
+function collectionPhoto(id, cls) {
+  const index = photoOrder.indexOf(id)
+  return `<svg class="dishPhoto ${cls}" aria-hidden="true" viewBox="${(index % 3) * 362 + 4} ${Math.floor(index / 3) * 362 + 4} 354 354" preserveAspectRatio="xMidYMid slice"><image href="./images/collection.webp" width="1086" height="1448"/></svg>`
+}
+function specialName(id, a) {
+  const base = title(id)
+  switch (id) {
+    case 'd9':
+      return a.orange === 'mango' ? 'Crispy mango chicken' : base
+    case 'd8':
+      return a.beef === 'beef' ? base : 'Chicken bibimbap'
+    case 'd10':
+      return (
+        (a.mango === 'orange' ? 'Orange' : 'Mango') +
+        (a.salmon === 'salmon' ? ' salmon' : ' chicken') +
+        (a.wrap === 'wrap' ? ' tacos' : ' toasts')
+      )
+    case 'l8':
+      return (
+        (a.garlic === 'none' ? 'Chicken' : 'Garlic chicken') +
+        (a.wrap === 'wrap' ? ' gyros' : ' sandwich')
+      )
+    case 'l10':
+      return (
+        'Chilli ' +
+        (a.peanut === 'nut' ? 'almond' : 'peanut') +
+        (a.pasta === 'pasta' ? ' noodles' : ' rice bowl')
+      )
+    case 'l9':
+      return (
+        a.beef === 'breast'
+          ? { wrap: 'Chicken tacos', bun: 'Chicken burger', bread: 'Chicken sandwich' }
+          : { wrap: base, bun: 'Smash burger', bread: 'Smash burger sandwich' }
+      )[a.wrap]
+    case 'b5':
+      return a.blue === 'berry' ? 'Raspberry baked oats' : base
+    case 'b6':
+      return a.berry === 'blue' ? 'Blueberry French toast' : base
+    case 'd11':
+      return (
+        (a.lemon === 'none' ? 'Creamy' : 'Lemon') +
+        (a.salmon === 'salmon' ? ' salmon' : ' chicken') +
+        (a.pasta === 'pasta' ? ' pasta' : ' rice')
+      )
+    case 's4':
+      return a.mango === 'mango' ? base : 'Berry smoothie'
+    case 's5':
+      return a.choc === 'honey' ? 'Honey banana split' : base
+    default:
+      return base
+  }
+}
+function specialSteps(m) {
+  const a = m.map,
+    steps = collection[m.id].steps(a)
+  if (m.q.egg && m.q.egg % 55) {
+    const scramble =
+      'Beat the egg, weigh the portion without shell and scramble it in a nonstick pan until fully set.'
+    if (m.id === 'b4') steps[1] = scramble
+    else if (m.id === 'd8') steps[3] = scramble
+    else steps.unshift('Beat the egg and weigh the portion without shell.')
+  }
+  if ((m.q.berry || m.q.blue) && m.id !== 'b6')
+    steps.unshift('If using imported frozen berries, boil for at least 1 minute and cool before use.')
+  return steps.filter(Boolean).map((s) => s.replace(/\{(\w+)\}/g, (_, k) => word(a[k])))
+}
+function inspiration(id) {
+  const url = DATA.sources[id]
+  if (!url) return ''
+  const publisher = {
+    'www.matprat.no': 'MatPrat',
+    'www.godfisk.no': 'Godfisk',
+    'www.tine.no': 'TINE',
+    'www.bbcgoodfood.com': 'Good Food',
+  }[new URL(url).hostname]
+  return `<p class="small inspiration">Adapted from <a href="${url}" target="_blank" rel="noopener noreferrer">${publisher} ↗</a>. Nutrition uses the portions above.</p>`
+}

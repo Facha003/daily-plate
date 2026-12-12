@@ -26,7 +26,9 @@ const tick = (done) => `<span class="tick ${done ? 'marked' : ''}">${svg('Check'
 const im = (id, cls = '', lazy = false) =>
   id === 'plate'
     ? plateArt(cls)
-    : `<img class="${cls}" src="./images/${id === 's3' ? 's2' : id}.webp" alt="" ${lazy ? 'loading="lazy"' : ''}>`
+    : collection[id]
+      ? collectionPhoto(id, cls)
+      : `<img class="${cls}" src="./images/${id === 's3' ? 's2' : id}.webp" alt="" ${lazy ? 'loading="lazy"' : ''}>`
 function removeExtraFood() {
   const k = sel,
     previous = state.extraFood[k]
@@ -128,6 +130,17 @@ function render() {
       shop: shopPage,
       progress: progressPage,
     }[view]()
+  if (view === 'recipes') {
+    const tabs = $('.libTabs'),
+      active = tabs.querySelector('button.on')
+    if (active)
+      tabs.scrollLeft = Math.max(
+        0,
+        active.getBoundingClientRect().left -
+          tabs.getBoundingClientRect().left -
+          (tabs.clientWidth - active.offsetWidth) / 2,
+      )
+  }
   document.title = pageInfo[view][0] + ' · Daily Plate'
 }
 function goto(v) {
@@ -143,9 +156,8 @@ function goto(v) {
   if (v === 'home') sel = today
   if (v === 'progress') progressWeek = monday(sel)
   if (v === 'recipes') {
-    category = 'All'
-    search = ''
     selecting = null
+    resetCatalog()
   }
   if (v === 'shop') {
     shoppingWeek = monday(sel)
@@ -204,34 +216,6 @@ function homePage() {
     )}</div>${day(shift(sel, 1))[0].id === 'b2' && day(shift(sel, 1))[0].map.oats === 'oats' && !day(shift(sel, 1))[0].done ? `<button data-a="overnight" class="quick"><span class="icon">${svg('CookingPot', 22)}</span><span class="grow"><b>Prep tonight</b><span class="meta">${day(shift(sel, 1))[0].name} · tomorrow</span></span>${svg('ChevronRight')}</button>` : ''}<button data-a="fast" class="quick"><span class="icon">${svg('Timer', 22)}</span><span class="grow"><b>${buildMeal('quick').name} · 2 min</b><span class="meta">No-cook swap · ${summary(metrics('quick'))}</span></span>${svg('ChevronRight')}</button></section></div><div class="col">${nutrition(ms)}<div class="panel shortcuts">${plain('micro', 'Leaf', 'Weekly nutrition')}${plain('prep', 'CookingPot', 'Prep for the week')}${plain('shop', 'ShoppingBasket', 'Weekly shopping list')}${plain('prefs', 'SlidersHorizontal', 'Meal times & preferences')}</div></div></div>`
 }
 
-const tags = ['All', 'Breakfast', 'Lunch', 'Dinner', 'Snack', 'No cook', 'Saved']
-function filtered() {
-  let list = ids.filter(
-    (id) =>
-      id !== 'plate' &&
-      (category === 'All' ||
-        (category === 'Saved' ? state.likes.includes(id) : types(id) === category)) &&
-      (!search ||
-        searchKey(
-          [buildMeal(id).name, ...Object.keys(amounts(id)).flatMap((k) => [label(k), norsk[k]])].join(
-            ' ',
-          ),
-        ).includes(searchKey(search))),
-  )
-  return (
-    savedPlateCards() +
-      list
-        .map(
-          (id) =>
-            `<article class="food"><button data-a="recipe:${id}" class="main">${im(id, '', true)}<div class="copy"><span class="tag">${types(id)}</span><h3>${buildMeal(id).name}</h3><span class="meta">${summary(metrics(id))}<span class="recipeCost">~${money(cost(amounts(id)))}</span></span></div></button>${fav(id)}</article>`,
-        )
-        .join('') ||
-    `<div class="empty">${category === 'Saved' && !search ? 'Tap the heart on a recipe to save it.' : 'No matches. Try a different ingredient.'}</div>`
-  )
-}
-function recipesPage() {
-  return `<div class="heading"><div><h1>${selecting === null ? 'Recipes' : 'Swap ' + slots[selecting].toLowerCase()}</h1>${selecting !== null ? textbtn('Cancel swap', 'cancel') : ''}</div><div class="search">${svg('Search')}<input id="search" type="search" placeholder="Search in English or Norwegian" aria-label="Search meals or ingredients" value="${esc(search)}"></div></div>${plateBanner()}<div class="tabs">${tags.map((t) => `<button class="pill ${category === t ? 'on' : ''}" data-a="category:${t}">${t === 'Saved' ? svg('Heart', 16) : ''}${t}</button>`).join('')}</div><div class="catalog">${filtered()}</div>`
-}
 function groceries(w) {
   const list = weekTotals(w).qty
   return groups.map(([g, v]) => [
@@ -423,6 +407,12 @@ function prefs() {
 document.addEventListener('submit', (e) => {
   const f = e.target
   e.preventDefault()
+  if (f.id === 'libraryFilters') {
+    filters = readFilters()
+    closeSheet()
+    render()
+    return
+  }
   if (f.id === 'portionForm') return applyPortion()
   const data = new FormData(f)
   if (extraForm(f, data)) return
@@ -447,12 +437,18 @@ document.addEventListener('input', (e) => {
   if (e.target.closest('#portionForm')) portionInput(e.target)
   if (e.target.id === 'search') {
     search = e.target.value
-    $('.catalog').innerHTML = filtered()
+    updateCards()
   }
 })
 document.addEventListener('change', (e) => {
   if (e.target.matches('.plateFields select')) changePlate(e.target)
   let f = e.target.form
+  if (f?.id === 'libraryFilters') countFiltered()
+  if (e.target.id === 'libOrder') {
+    sortMode = e.target.value
+    render()
+    $('#libOrder').focus({ preventScroll: true })
+  }
   if (f?.id === 'economy') $('#savingsTotal').innerHTML = previewSavings(chosenBudget(new FormData(f)))
   if (e.target.id === 'restore' && e.target.files.length) restore(e.target.files[0])
 })
@@ -606,12 +602,29 @@ document.addEventListener('click', (e) => {
     case 'swap':
       goto('recipes')
       selecting = i
-      category = 'All'
+      sortMode = 'closest'
+      category = ['Breakfast', 'Mains', 'Snack', 'Mains'][i]
       render()
       break
     case 'cancel':
       selecting = null
       view = 'home'
+      render()
+      break
+    case 'filters':
+      filterDialog()
+      break
+    case 'filterReset':
+      for (const f of sheet.querySelectorAll('#libraryFilters select')) f.value = '0'
+      countFiltered()
+      break
+    case 'libClear':
+      resetCatalog()
+      render()
+      break
+    case 'findNutrient':
+      goto('recipes')
+      sortMode = 'micro-' + i
       render()
       break
     case 'category':

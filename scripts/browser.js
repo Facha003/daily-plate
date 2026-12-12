@@ -37,7 +37,7 @@ async function run() {
     const page = await context.newPage(),
       errors = []
     page.on('pageerror', (e) => errors.push(e.message))
-    page.setDefaultTimeout(4000)
+    page.setDefaultTimeout(16000)
     const control = async (name) =>
       ((await page.locator('dialog[open]').count()) ? page.locator('#sheet') : page)
         .locator('[data-a="' + name + '"]:visible')
@@ -49,6 +49,43 @@ async function run() {
     await page.goto('http://127.0.0.1:' + server.address().port + '/')
     assert.equal(await page.locator('[data-a="entry:2026-12-14"]').count(), 1)
     assert.equal(await page.getByText(/Quick check-in/i).count(), 0)
+    await click('recipes')
+    assert.equal(await page.locator('.food').count(), 33)
+    await click('category:New')
+    assert.equal(await page.locator('.food .dishPhoto').count(), 12)
+    await page.fill('#search', 'laks mango')
+    assert.equal(await page.locator('.food').count(), 1)
+    await click('recipe:d10')
+    assert.match(await page.locator('.inspiration').innerText(), /Godfisk/)
+    await click('close')
+    await page.fill('#search', '')
+    await click('filters')
+    for (const [k, v] of Object.entries({ cost: '40', time: '20', protein: '40' }))
+      await page.selectOption('#libraryFilters [name=' + k + ']', v)
+    await page.locator('#useFilters').click()
+    assert.equal(await page.locator('.food').count(), 1)
+    await click('recipe:d11')
+    await click('alt:salmon')
+    await click('pick:salmon:thigh')
+    assert.match(await page.locator('.recipehead').innerText(), /Lemon chicken pasta/)
+    await click('close')
+    await click('libClear')
+    await page.selectOption('#libOrder', 'micro-7')
+    assert.equal(await page.locator('.food .main').first().getAttribute('data-a'), 'recipe:l7')
+    await click('nutrition')
+    await page.locator('.goalRow').filter({ hasText: 'Selenium' }).locator('summary').first().click()
+    await click('findNutrient:7')
+    assert.equal(await page.inputValue('#libOrder'), 'micro-7')
+    await click('home')
+    await click('meal:0')
+    await click('swap:0')
+    await click('recipe:b4')
+    await page.locator('.newDay summary').click()
+    assert.match(await page.locator('.newDay').innerText(), /Weekly average · 18 → 19/)
+    await click('choose:0:b4')
+    assert.equal(await page.evaluate(() => day(sel)[0].id), 'b4')
+    await click('meal:0')
+    await click('choose:0:b1')
     const original = await model()
     await click('meal:1')
     await click('resize')
@@ -119,13 +156,11 @@ async function run() {
     await click('prefs')
     const corrupt = JSON.parse(JSON.stringify(snapshot))
     corrupt.data.plates = []
-    await page
-      .locator('#restore')
-      .setInputFiles({
-        name: 'damaged.json',
-        mimeType: 'application/json',
-        buffer: Buffer.from(JSON.stringify(corrupt)),
-      })
+    await page.locator('#restore').setInputFiles({
+      name: 'damaged.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(corrupt)),
+    })
     await page.getByText('Unable to restore', { exact: true }).waitFor()
     assert.equal((await model()).done, false)
     await click('prefs')
@@ -144,6 +179,11 @@ async function run() {
     await click('close')
     for (const width of [320, 375, 430, 820, 821, 900, 1024, 1280]) {
       await page.setViewportSize({ width, height: 850 })
+      await click('recipes')
+      assert.ok(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+        'catalogue width ' + width,
+      )
       await click('home')
       assert.ok(await page.locator('.headDiary').isVisible())
       await click('meal:1')

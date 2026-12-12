@@ -1,4 +1,4 @@
-const current = 'dailyplate-static-11'
+const current = 'dailyplate-static-12'
 const urls = [
   './',
   './index.html',
@@ -15,6 +15,9 @@ const urls = [
   './storage.js',
   './model.js',
   './recipes.js',
+  './collection.js',
+  './catalog.js',
+  './images/collection.webp',
   './app.js',
   './app.webmanifest',
   './icon.svg',

@@ -186,6 +186,121 @@ const DATA={
    "oats": 80,
    "banana": 100,
    "nut": 15
+  },
+  "d9": {
+   "thigh": 175,
+   "rice": 60,
+   "corn": 20,
+   "yog": 30,
+   "orange": 110,
+   "pepper": 90,
+   "soy": 10,
+   "garlic": 5,
+   "onion": 15,
+   "oil": 4
+  },
+  "d8": {
+   "beef": 150,
+   "rice": 75,
+   "egg": 55,
+   "spinach": 100,
+   "carrot": 80,
+   "cucumber": 80,
+   "oil": 6,
+   "soy": 12,
+   "honey": 7,
+   "garlic": 5
+  },
+  "d10": {
+   "salmon": 145,
+   "wrap": 80,
+   "mango": 90,
+   "cabbage": 90,
+   "yog": 70,
+   "onion": 15,
+   "lemon": 15
+  },
+  "l8": {
+   "thigh": 175,
+   "wrap": 80,
+   "yog": 80,
+   "garlic": 5,
+   "lemon": 10,
+   "cucumber": 80,
+   "cabbage": 100,
+   "pepper": 55,
+   "oil": 5
+  },
+  "l10": {
+   "thigh": 150,
+   "pasta": 70,
+   "peanut": 20,
+   "soy": 10,
+   "lemon": 15,
+   "garlic": 5,
+   "carrot": 90,
+   "pepper": 90,
+   "onion": 15,
+   "oil": 4
+  },
+  "l9": {
+   "beef": 175,
+   "wrap": 80,
+   "yog": 60,
+   "ketchup": 20,
+   "cabbage": 100,
+   "cucumber": 90,
+   "carrot": 80,
+   "lemon": 10,
+   "oil": 5
+  },
+  "b4": {
+   "egg": 110,
+   "yog": 150,
+   "bread": 85,
+   "cucumber": 90,
+   "garlic": 3,
+   "oil": 6
+  },
+  "b5": {
+   "oats": 55,
+   "egg": 55,
+   "milk": 100,
+   "banana": 60,
+   "blue": 90,
+   "yog": 145,
+   "nut": 8
+  },
+  "b6": {
+   "bread": 100,
+   "egg": 55,
+   "milk": 70,
+   "yog": 145,
+   "berry": 85,
+   "honey": 8,
+   "oil": 5
+  },
+  "d11": {
+   "salmon": 130,
+   "pasta": 80,
+   "spinach": 130,
+   "yog": 65,
+   "lemon": 15,
+   "garlic": 5,
+   "oil": 4
+  },
+  "s4": {
+   "mango": 120,
+   "banana": 70,
+   "yog": 150,
+   "milk": 250
+  },
+  "s5": {
+   "banana": 100,
+   "yog": 180,
+   "berry": 65,
+   "choc": 10,
+   "nut": 10
   }
  },
  "db": {
@@ -496,6 +611,27 @@ const DATA={
    3.1,
    1,
    0
+  ],
+  "orange": [
+   41,
+   0.9,
+   8.2,
+   0.1,
+   2
+  ],
+  "mango": [
+   50,
+   0.2,
+   10.6,
+   0.3,
+   2
+  ],
+  "peanut": [
+   621,
+   22.8,
+   13.1,
+   51.8,
+   5
   ]
  },
  "week": [
@@ -621,7 +757,10 @@ const DATA={
   "white": "https://www.matvaretabellen.no/ris-polert-jasminris-torr/",
   "blue": "https://www.matvaretabellen.no/blabaer-fryst/",
   "olive": "https://www.matvaretabellen.no/olivenolje/",
-  "milk1": "https://www.tine.no/merkevarer/tine-laktosefri/produkter/tine-laktosefri-lettmelk-1fett-1%2C75L"
+  "milk1": "https://www.tine.no/merkevarer/tine-laktosefri/produkter/tine-laktosefri-lettmelk-1fett-1%2C75L",
+  "orange": "https://www.matvaretabellen.no/appelsin-ra/",
+  "mango": "https://www.matvaretabellen.no/mango-ra/",
+  "peanut": "https://www.matvaretabellen.no/peanottsmor/"
  },
  "meals": {
   "b1": [
@@ -707,6 +846,42 @@ const DATA={
   "quick": [
    "Banana almond bowl",
    "Slice the {banana}. Stir the {oats} into the {yog} with a splash of water. Top with fruit, crushed {nut} and cinnamon."
+  ],
+  "d9": [
+   "Crispy orange chicken"
+  ],
+  "d8": [
+   "Beef bibimbap"
+  ],
+  "d10": [
+   "Mango salmon tacos"
+  ],
+  "l8": [
+   "Garlic chicken gyros"
+  ],
+  "l10": [
+   "Chilli peanut noodles"
+  ],
+  "l9": [
+   "Smash burger tacos"
+  ],
+  "b4": [
+   "Turkish chilli eggs"
+  ],
+  "b5": [
+   "Blueberry baked oats"
+  ],
+  "b6": [
+   "Raspberry French toast"
+  ],
+  "d11": [
+   "Lemon salmon pasta"
+  ],
+  "s4": [
+   "Mango lassi smoothie"
+  ],
+  "s5": [
+   "Chocolate banana split"
   ]
  },
  "names": {
@@ -752,7 +927,10 @@ const DATA={
   "white": "jasmine rice, dry",
   "blue": "blueberries",
   "olive": "olive oil",
-  "milk1": "lactose-free milk, 1%"
+  "milk1": "lactose-free milk, 1%",
+  "orange": "orange, peeled",
+  "mango": "mango, peeled",
+  "peanut": "peanut butter"
  },
  "legacy": {
   "b1": {
@@ -982,7 +1160,10 @@ const DATA={
   "soy": 115,
   "salsa": 58,
   "ketchup": 42,
-  "honey": 138
+  "honey": 138,
+  "orange": 48,
+  "mango": 80,
+  "peanut": 157
  },
  "micros": {
   "thigh": [
@@ -1952,6 +2133,72 @@ const DATA={
    100,
    0,
    32
+  ],
+  "orange": [
+   0.1,
+   0,
+   30,
+   0.1,
+   46,
+   0,
+   10,
+   0,
+   54,
+   158,
+   0.1,
+   8,
+   0.3,
+   0.1,
+   0.03,
+   0.6,
+   0.08,
+   21,
+   40,
+   1
+  ],
+  "mango": [
+   7,
+   0,
+   10,
+   0.1,
+   30,
+   0,
+   10,
+   0,
+   22,
+   149,
+   0.1,
+   47,
+   1,
+   0.02,
+   0.03,
+   0.5,
+   0.05,
+   11,
+   70,
+   0
+  ],
+  "peanut": [
+   2,
+   0,
+   37,
+   2.1,
+   53,
+   0,
+   180,
+   3,
+   0,
+   700,
+   3,
+   0,
+   5,
+   0.17,
+   0.09,
+   16.3,
+   0.58,
+   330,
+   700,
+   350
   ]
  },
  "origMethods": {
@@ -2051,7 +2298,9 @@ const DATA={
  "rates": {
   "salmon": "https://meny.no/varer/fisk-skalldyr/fisk/laks",
   "milk": "https://meny.no/varer/meieri-egg/melk/lettmelk/lettmelk-0-5-7038010052682",
-  "yog": "https://meny.no/varer/meieri-egg/yoghurter/matyoghurt/yoghurt-gresk-type-7038010069451"
+  "yog": "https://meny.no/varer/meieri-egg/yoghurter/matyoghurt/yoghurt-gresk-type-7038010069451",
+  "peanut": "https://meny.no/varer/palegg-frokost/sotpalegg/peanottsmor",
+  "mango": "https://meny.no/varer/frukt-gront/frukt/mango/mango-7039281546702"
  },
  "previousWeights": {
   "b1": {
@@ -2134,6 +2383,23 @@ const DATA={
   "white": 0,
   "blue": 0,
   "olive": 0,
-  "milk1": null
+  "milk1": null,
+  "orange": 0,
+  "mango": 0,
+  "peanut": 0
+ },
+ "sources": {
+  "d9": "https://www.bbcgoodfood.com/recipes/orange-chicken-sauce",
+  "d8": "https://www.matprat.no/oppskrifter/kos/bibimbap/",
+  "d10": "https://www.godfisk.no/oppskrifter/laks/laksetaco/",
+  "l8": "https://www.matprat.no/oppskrifter/kos/kebab-med-kylling/",
+  "l10": "https://www.bbcgoodfood.com/recipes/chilli-chicken-peanut-noodles",
+  "l9": "https://www.matprat.no/oppskrifter/kos/smash-burger-taco-pa-primus/",
+  "b4": "https://www.matprat.no/oppskrifter/sunn/kokt-egg-med-yoghurt-og-chilismor/",
+  "b5": "https://www.matprat.no/oppskrifter/sunn/baked-oats-med-blabar/",
+  "b6": "https://www.matprat.no/oppskrifter/kos/arme-riddere-av-grovt-brod/",
+  "d11": "https://www.godfisk.no/oppskrifter/laks/creamy-tagliatelle-med-laks/",
+  "s4": "https://www.tine.no/oppskrifter/drikke/kalde-drikker/proteinsmoothie-med-gresk-yoghurt-og-mango",
+  "s5": "https://www.bbcgoodfood.com/recipes/breakfast-banana-split"
  }
 };

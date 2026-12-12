@@ -2,6 +2,7 @@
 // Recipe preview, ingredient substitutions and meal assignment.
 let draft = null
 function method(m) {
+  if (collection[m.id]) return specialSteps(m)
   if (m.id === 'plate') return plateMethod(m)
   if (m.old)
     return DATA.origMethods[m.id][1]
@@ -180,7 +181,7 @@ function ingredientRows(m, locked) {
         skip = k === 'none',
         title = skip ? label(role) + ' omitted' : label(k),
         amount = skip ? '' : grams(k, m.old ? g : m.parts[role])
-      return `<div class="ingLine"><button class="item ingredient" data-a="mark" aria-pressed="false">${tick(false)}<span class="grow">${skip ? title : ingredientName(k, title)}</span><strong>${amount}</strong></button>${locked ? '' : icon('ArrowLeftRight', 'alt:' + role, 'Swap ' + title, 'miniSwap')}</div>`
+      return `<div class="ingLine"><button class="item ingredient" data-a="mark" aria-pressed="false">${tick(false)}<span class="grow">${skip ? title : ingredientName(k, title)}</span><strong>${amount}</strong></button>${locked || !options(m.id, role).length ? '' : icon('ArrowLeftRight', 'alt:' + role, 'Swap ' + title, 'miniSwap')}</div>`
     })
     .join('')
 }
@@ -217,7 +218,7 @@ function showMeal() {
       : 'Try swaps, then add the recipe to your plan.'
   modal(
     preview ? 'Prep for ' + fmt(shift(sel, 1)) : inDay ? slots[i] + ' · ' + fmt(sel) : types(id),
-    `<div class="recipehead">${im(id)}<div><h2>${m.name}</h2><p class="small">${sizeName(m.size)} · ${m.old ? 'Original recipe' : '~' + money(m.price)}${inDay ? ' · ' + state.times[i] : ''}</p></div></div>${factbar(m.v)}${locked ? '' : sizeButton(m)}${explainMeal(m, draft.learning, !locked)}${expandRecipeNutrition(m)}<div class="row ingHead"><h3>Ingredients</h3>${!locked && Object.keys(draft.custom).length && id !== 'plate' ? textbtn('Reset swaps', 'clearSwaps', 'RotateCcw') : ''}</div><p class="small">${info}</p>${m.q.thigh || m.q.beef || m.q.breast || m.q.steak || m.q.salmon || m.q.potato || m.q.rice || m.q.pasta ? '<p class="small">Raw meat, fish and potatoes. Dry grains and pasta.</p>' : ''}${ingredientRows(m, locked)}<h3>Method</h3>${method(
+    `<div class="recipehead">${im(id)}<div><h2>${m.name}</h2><p class="small">${sizeName(m.size)} · ${m.old ? 'Original recipe' : '~' + money(m.price)}${inDay ? ' · ' + state.times[i] : ''}${m.old ? '' : ' · ' + timeLabel(m)}</p></div></div>${factbar(m.v)}${inDay || preview || selecting === null ? '' : swapPreview(m, selecting)}${locked ? '' : sizeButton(m)}${explainMeal(m, draft.learning, !locked)}${expandRecipeNutrition(m)}<div class="row ingHead"><h3>Ingredients</h3>${!locked && Object.keys(draft.custom).length && id !== 'plate' ? textbtn('Reset swaps', 'clearSwaps', 'RotateCcw') : ''}</div><p class="small">${info}</p>${m.q.thigh || m.q.beef || m.q.breast || m.q.steak || m.q.salmon || m.q.potato || m.q.rice || m.q.pasta ? '<p class="small">Raw meat, fish and potatoes. Dry grains and pasta.</p>' : ''}${m.id === 'l10' ? '<p class="small">' + (m.q.peanut ? 'Contains peanuts. Choose wholewheat spaghetti if using pasta.' : 'Contains almonds.') + '</p>' : ''}${ingredientRows(m, locked)}<h3>Method</h3>${method(
       m,
     )
       .map(
@@ -226,7 +227,7 @@ function showMeal() {
       )
       .join(
         '',
-      )}${inDay && id !== original.base ? textbtn('Restore ' + title(original.base), 'choose:' + i + ':' + original.base, 'RotateCcw') : ''}`,
+      )}${inspiration(id)}${inDay && id !== original.base ? textbtn('Restore ' + title(original.base), 'choose:' + i + ':' + original.base, 'RotateCcw') : ''}`,
     acts,
     id === 'plate' ? plateHeart(m) : fav(id),
   )
@@ -290,7 +291,7 @@ function assign(id) {
     )
       .map(
         (m) =>
-          `<button class="cardbutton" data-a="choose:${m.i}:${id}">${im(m.id, 'thumb')}<span class="grow"><b>${slots[m.i]}${m.done ? ' · Logged' : ''}</b><span class="small">${m.name}</span><span class="meta">${signed(currentMeal().v[0] - m.v[0], ' kcal')} · ${signed(currentMeal().v[1] - m.v[1], ' g protein')}</span></span>${svg('ArrowLeftRight', 17)}</button>`,
+          `<button class="cardbutton" data-a="choose:${m.i}:${id}">${im(m.id, 'thumb')}<span class="grow"><b>${slots[m.i]}${m.done ? ' · Logged' : ''}</b><span class="small">${m.name}</span><span class="meta">${signed(currentMeal().v[0] - m.v[0], ' kcal')} · ${signed(currentMeal().v[1] - m.v[1], ' g protein')}</span><span class='small dayProjection'>Day · ${assignedDay(currentMeal(), m.i)}</span></span>${svg('ArrowLeftRight', 17)}</button>`,
       )
       .join('')}</div>`,
   )

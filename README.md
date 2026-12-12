@@ -11,8 +11,14 @@ In Safari, tap **Share → Add to Home Screen**, enable **Open as Web App** and 
 - Tap the scale on **Today** for morning weight and weekly waist. Choose a day in **Progress** to edit a measurement.
 - Open a recipe and tap **Adjust portion**. Pick a percentage from 25% to 250% or enter specific grams or millilitres. Commas and decimal points both work. Review the change before applying it. For a logged meal, undo the log before editing and log it again afterwards.
 - Changing one ingredient resets its individual weight to the replacement's scaled serving. Other edits stay in place. **Reset** in the portion editor restores standard amounts for the current ingredients.
-- Open **Why this meal?** to learn how ingredients work together. Go to **Recipes → Build your own plate** to try a combination and tap the heart to save that version. Catalogue edits affect your day only once assigned to a meal.
+- Open **Why this meal?** to learn how ingredients work together. Go to **Recipes → Build a plate** to try a combination and tap the heart to save that version. Catalogue edits affect your day only once assigned to a meal.
 - In **Nutrition**, tap a bar to see the foods contributing to it. Numbers are estimates. Photos illustrate the dishes.
+
+## Finding a recipe
+
+Open **Recipes → New** for the twelve additions. Search for multiple ingredients in English or Norwegian. Combine **Filters** for cost, time, protein and calories. **Sort by** ranks meals by cost, preparation time, protein, fibre or one of the 19 tracked nutrients. Sodium sorts from lowest to highest. Tap a nutrient in **Nutrition** to jump straight to that ranking.
+
+Open the meal you want to replace, tap the swap arrows and choose a recipe. Expand **Day with this swap** to see the effect on the day and on weekly averages. You can try different ingredient amounts before committing.
 
 ## Backup and recovery
 

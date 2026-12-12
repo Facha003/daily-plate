@@ -33,6 +33,7 @@ const choices = {
   egg: ['yog'],
 }
 function options(id, k) {
+  if (collection[id]) return collection[id].swaps[k] || []
   if (id === 'plate') return Object.keys(plateRoles[k][1]).filter((to) => to !== k)
   if (k === 'beef' && id === 'd6') return ['steak', 'thigh', 'breast']
   if (k === 'egg' && id === 'l7') return ['none']
@@ -110,7 +111,8 @@ function composeMeal(
       addQty(q, { [food]: parts[role] })
     }
   let name = old ? DATA.origMethods[id][0] : title(id)
-  if (!old) {
+  if (!old && collection[id]) name = specialName(id, map)
+  else if (!old) {
     if (map.salmon && map.salmon !== 'salmon') name = name.replace(/salmon/i, 'chicken')
     if (map.beef === 'steak') name = 'Garlic steak and fries'
     if (map.beef === 'thigh' || map.beef === 'breast')

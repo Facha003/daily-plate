@@ -99,9 +99,6 @@ function plateArt(cls = '') {
  <g transform="rotate(-40 79 40)"><rect x="68" y="31" width="22" height="16" rx="6" fill="#d96a3b"/><path d="M75 31v16m7-16v16" stroke="#ffdbb7" stroke-width="2.5"/></g>
  <g stroke="#c58b2a" stroke-width="4" stroke-linecap="round"><path d="m71 72 4 3m4-7 3 2m-9 13 4-3m5-4 4 2m2-8 3-2"/></g></svg>`
 }
-function plateBanner() {
-  return `<button class="buildBanner" data-a="build">${plateArt()}<span class="grow"><b>Build your own plate</b><span>Mix ingredients and see what changes.</span></span>${svg('ChevronRight', 19)}</button>`
-}
 function platePair(a) {
   const why = {
     salsa: 'Salsa adds acidity and a little heat. Spoon it on last to keep the vegetables crisp.',
@@ -146,22 +143,6 @@ function togglePlate(where, b) {
   save()
   render()
   if (sheet.open) b.outerHTML = plateHeart(m)
-}
-function savedPlateCards() {
-  if (!['Saved', 'All'].includes(category)) return ''
-  return state.plates
-    .map((a, i) => {
-      const m = sizedMeal('plate', state.dairy, a, a.size)
-      if (
-        search &&
-        !searchKey(
-          [m.name, ...Object.keys(m.q).flatMap((k) => [label(k), norsk[k]])].join(' '),
-        ).includes(searchKey(search))
-      )
-        return ''
-      return `<article class="food myFood"><button data-a="savedPlate:${i}" class="main">${plateArt()}<span class="copy"><span class="tag">My plate</span><b>${m.name}</b><span class="meta">${plateLabel[a.cabbage]} · ${plateLabel[a.pepper]}<br>${summary(m.v)}<span class="recipeCost">~${money(m.price)}</span></span></span></button></article>`
-    })
-    .join('')
 }
 function showBuilder(base, size) {
   const m = sizedMeal('plate', state.dairy, base || {}, size)

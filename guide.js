@@ -75,6 +75,7 @@ function highlights(m) {
   return 'Try mixing vegetables of different colours through the week to vary the vitamins you get.'
 }
 function technique(m) {
+  if (collection[m.id]) return collection[m.id].lesson
   const q = m.q
   if (m.old)
     return 'Keep the main ingredients you enjoyed. Next time change just one flavour or texture and see which version you prefer.'

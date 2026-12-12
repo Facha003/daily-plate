@@ -43,6 +43,14 @@ The figures use Norwegian [recommended and adequate intakes](https://www.helsedi
 - Vitamin B1 and niacin use 0.1 mg and 1.6 mg NE per megajoule of full planned energy. One kcal converts to 0.004184 MJ. Display rounding happens after calculating totals and comparing references.
 - Sodium has a separate daily maximum of 2,300 mg. It is excluded from the 19 goals. Salt in grams multiplied by 400 gives sodium in milligrams. There is no upper-level warning for naturally occurring food magnesium based on a supplement limit.
 
+## Optional recipe library
+
+The twelve new recipes are alternatives. The plan above changes only when a recipe is assigned. Each adaptation links to the original inspiration below the steps. The illustrations show the starting dish and stay the same after a swap.
+
+The extra ingredients use values for [fresh mango](https://www.matvaretabellen.no/mango-ra/), [peeled orange](https://www.matvaretabellen.no/appelsin-ra/) and [peanut butter](https://www.matvaretabellen.no/peanottsmor/). Weigh fruit after discarding the skin and stone. Prices are editable estimates for the amount used. A whole pack can cost more. Chilli peanut noodles use wholewheat spaghetti. The alternative made with almonds also contains nuts.
+
+A swap preview recalculates the selected day and the Monday–Sunday average. It replaces exactly one serving in the calculation and leaves the actual plan alone until you confirm. Changing only Monday breakfast from raspberry almond crunch to Turkish chilli eggs in the default Skyr plan raises the estimated weekly daily average from 86.9 to 90.4 µg of selenium. Both estimates have missing data.
+
 ## How portions are calculated
 
 1. Start with the recipe weight for the selected ingredient. A swap can change the standard weight. For example, dry rice and raw potatoes have different serving weights.
@@ -60,6 +68,6 @@ The [Norwegian Food Composition Table](https://www.matvaretabellen.no/api/nb/foo
 - [TINE 0.5% milk](https://www.tine.no/merkevarer/tine-laktosefri/produkter/tine-laktosefri-lettmelk-0-5-fett), [TINE 1% milk](https://www.tine.no/merkevarer/tine-laktosefri/produkter/tine-laktosefri-lettmelk-1fett-1%2C75L) and [TINE cooking cream](https://www.tine.no/merkevarer/tine-fl%C3%B8te/produkter/tine-matfl%C3%B8te-laktosefri)
 - [Santa Maria wholewheat tortillas on Kassal](https://kassal.app/vare/89934-tortilla-whole-wheat-medium-8-pack-320g-santa-maria-7311311020636)
 
-The source comparison covers 44 ingredients × 26 fields, including a separate retinol field. **1,103 numeric values matched and 41 were unavailable.** Missing values remain null. The comparison uses manually transcribed label values, so check packaging when products change.
+The source comparison covers 47 ingredients × 26 fields, including a separate retinol field. **1,181 numeric values matched and 41 were unavailable.** Missing values remain null. The comparison uses manually transcribed label values, so check packaging when products change.
 
-An independent decimal calculation multiplied the default ingredients by their source values for each of 21 recipes with both dairy choices. The resulting 42 × 25 totals in [tests/reference.json](tests/reference.json) serve as regression checks. Separate tests exercise substitutions, the 2,400 plate combinations, edited servings and weekly totals. See [testing instructions](README.md#tests) to run the checks.
+An independent decimal calculation multiplied the default ingredients by their source values for each of 33 recipes with both dairy choices. The resulting 66 × 25 totals in [tests/reference.json](tests/reference.json) serve as regression checks. Separate tests exercise substitutions, the 2,400 plate combinations, edited servings and weekly totals. See [testing instructions](README.md#tests) to run the checks.
