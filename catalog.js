@@ -1,6 +1,10 @@
 'use strict'
 // Approximate total time. Overnight oats need additional chilling.
 const prepMinutes = {
+  s11: 1,
+  s12: 4,
+  s13: 1,
+  s14: 4,
   s9: 3,
   s10: 5,
   l12: 25,
@@ -44,6 +48,10 @@ const prepMinutes = {
   quick: 2,
 }
 const featuredNutrient = {
+  s11: 9,
+  s12: 2,
+  s13: 8,
+  s14: 2,
   s9: 2,
   s10: 2,
   l12: 8,
@@ -115,12 +123,16 @@ function prepTime(m) {
 }
 const timeLabel = (m) => (Number.isFinite(prepTime(m)) ? prepTime(m) + ' min' : 'Overnight')
 const noCooking = (m) =>
-  ['quick', 'b2', 's2', 's3', 's4', 's6', 's9', 's10'].includes(m.id) || (m.id === 's5' && !m.q.choc)
+  ['quick', 'b2', 's2', 's3', 's4', 's6', 's9', 's10', 's11', 's13', 's14'].includes(m.id) ||
+  (m.id === 's5' && !m.q.choc)
 const libraryKey = (text) =>
   searchKey(text)
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
 const keywords = {
+  s11: 'medjool dadler',
+  s13: 'juice appelsin',
+  s14: 'dairy free mango banana',
   d8: 'korean koreansk risbolle bibimbap',
   d9: 'air fryer airfryer sprø crispy',
   d10: 'air fryer airfryer',
@@ -166,8 +178,9 @@ function recipeList({
     index,
   }))
   const menu = [
+    ...quickPhotos,
     ...optionPhotos,
-    ...photoOrder.filter((id) => !optionPhotos.includes(id)),
+    ...photoOrder.filter((id) => !optionPhotos.includes(id) && !quickPhotos.includes(id)),
     ...ids.filter((id) => id !== 'plate' && !collection[id]),
   ]
   const terms = libraryKey(text).split(' ').filter(Boolean)
@@ -284,7 +297,7 @@ const catalogRows = () =>
   })
 function cardBadge(m, focus) {
   if (category === 'Pre-workout' && focus === null)
-    return `<span class="foodBadge">${m.id === 's7' ? 'Split · 30–60 min' : timingGuide[m.id].time + ' before'}</span>`
+    return `<span class="foodBadge">${timingGuide[m.id].time + ' before'}</span>`
   let i = focus ?? featuredNutrient[m.id] ?? (m.q.salmon ? 1 : m.q.beef ? 10 : 7),
     d = microData(m.q, i)
   if (focus === null && (d.empty || d.total <= 0)) {

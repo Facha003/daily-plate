@@ -108,8 +108,7 @@ const pctText = (ratio) =>
     ? '&lt;1%'
     : (ratio < 1 ? Math.min(99, Math.round(ratio * 100)) : Math.round(ratio * 100)) + '%'
 function foodLine(k, g, v, i, div = 1, price = false) {
-  const portion =
-    div === 1 ? grams(k, g) : precise(g / div) + (k.startsWith('milk') ? ' ml' : ' g') + '/day'
+  const portion = div === 1 ? grams(k, g) : precise(g / div) + (isDrink(k) ? ' ml' : ' g') + '/day'
   return `<div class="sourceLine"><span>${label(k)}<small>${portion}${price ? ' · ' + money(unitCost(k, g)) + ' est. · ' + num((DATA.db[k][0] * g) / 100) + ' kcal' : ''}</small></span><b>${measureMicro(v, i)}</b></div>`
 }
 function rankedFoods(d, q, i, div = 1) {

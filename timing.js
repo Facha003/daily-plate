@@ -1,116 +1,149 @@
 'use strict'
-// Timing is a serving suggestion. The meal still occupies one of the four existing slots.
-const timingGuide = {
-  s7: { time: '30–60 min', slot: 2, tip: 'For the whole snack, allow about 1–2 hours.' },
-  s9: {
-    time: 'About 1 hour',
-    slot: 2,
-    tip: 'The cakes, jam and banana provide most of the carbs. If you prefer a lighter snack, save the soy drink for later and log once after both parts.',
-  },
-  s6: {
-    time: 'About 1 hour',
-    slot: 2,
-    tip: 'Banana and cereal supply carbs for your session. If the bowl feels too filling, have the milk later.',
-  },
-  s4: {
-    time: 'About 1 hour',
-    slot: 2,
-    tip: 'Fruit supplies carbs. A smoothie can be handy if you have little appetite. Sip it slowly or give yourself more time.',
-  },
-  s10: {
-    time: '1–2 hours',
-    slot: 2,
-    tip: 'Use a fortified soy drink for a dairy-free smoothie. Blending makes it easy to sip. Allow more time if the oats feel heavy.',
-  },
-  l11: {
-    time: '2–3 hours',
-    slot: 1,
-    tip: 'Rice supplies most of the carbs. The chicken adds protein. Give a full bowl more time to settle than a snack.',
-  },
-  l12: {
-    time: '2–3 hours',
-    slot: 1,
-    tip: 'The wrap supplies carbs and the chicken adds protein. Give the slaw and wholegrain tortillas time to settle.',
-  },
-  b6: {
-    time: '2–3 hours',
-    slot: 0,
-    tip: 'Bread and fruit give you carbs after an overnight fast. Eat this full breakfast early enough to let it settle.',
-  },
-}
-function splitToast(m) {
-  const before = {},
-    later = {}
-  for (const [k, g] of Object.entries(m.q)) (k === 'banana' || k === 'honey' ? before : later)[k] = g
-  const name = before.honey ? 'Banana & honey' : 'Banana'
-  const serving = before.banana + ' g banana' + (before.honey ? ' and ' + before.honey + ' g honey' : '')
-  return { before: calculate(before), later: calculate(later), name, serving }
-}
+let fuelEdit = null
 function timingNote(m) {
   const guide = timingGuide[m.id]
   if (!guide) return ''
-  const split = m.id === 's7' ? splitToast(m) : null
-  const details = split
-    ? `<p><b>Before</b> · ${split.serving} (${num(split.before[0])} kcal, ${num(split.before[2])} g carbs).</p>
-    <p><b>Later</b> · Toast, ${word(m.map.yog)} and milk (${num(split.later[0])} kcal). Check off once after both parts.</p><p>${guide.tip}</p>`
-    : `<p>${guide.tip}</p>`
-  return `<div class="timingNote"><strong>${svg('Clock3', 16)} Pre-workout · ${guide.time}${split ? ' (split)' : ''}</strong>${details}</div>`
+  const split = timedParts(m)
+  return `<div class="timingNote"><strong>${svg('Clock3', 16)} Pre-workout · ${guide.time}</strong>
+ ${
+   split
+     ? `<p><b>Before</b> · ${split.nowFood}<br>${num(split.before[0])} kcal · ${num(split.before[2])} g carbs</p>
+ <p><b>After</b> · ${split.laterFood}<br>${num(split.later[0])} kcal · ${num(split.later[1])} g protein</p>
+ <p>Check off once after both parts.</p>`
+     : ''
+ }<p>${guide.tip}</p></div>`
 }
 function timingCard(ms) {
-  const open = ms.filter((m) => !m.done)
-  if (!open.length) return ''
-  const current = open.find((m) => timingGuide[m.id])
-  const sub = current
-    ? current.name + ' · ' + timingGuide[current.id].time + (current.id === 's7' ? ' (split)' : '')
-    : 'Choose by time before training'
-  return `<button data-a="preMenu" class="quick timingCard"><span class="icon">${svg('Clock3', 21)}</span><span class="grow"><b>Pre-workout meals</b><span class="meta">${sub}</span></span>${svg('ChevronRight', 18)}</button>`
+  const saved = state.fuelDays[sel],
+    snack = ms[2]
+  const detail = saved
+    ? snack.done
+      ? 'Snack logged'
+      : timingGuide[snack.id]?.slot === 2
+        ? mealTime(sel, snack) + ' · ' + snack.name
+        : 'Usual snack · Edit timing'
+    : 'Choose food by time before lifting.'
+  return `<section class="fuelCard"><button data-a="preMenu" class="fuelMain"><span class="icon">${svg('Clock3', 20)}</span><span class="grow"><b>${saved ? 'Training at ' + saved.time : 'Pre-workout meals'}</b><span class="meta">${detail}</span></span></button>
+ <button class="dayToggle" role="switch" aria-label="Training day" aria-checked="${!!saved}" data-a="dayToggle"><i></i>${saved ? 'Training' : 'Rest day'}</button></section>`
 }
-function timingChoice(id, ms) {
-  const planned = ms.find((m) => m.id === id && !m.done)
-  if (planned) return { m: planned, slot: planned.i, planned: true }
-  const target = timingGuide[id].slot
-  const slot = !ms[target].done ? target : target === 1 && !ms[3].done ? 3 : null
-  return { m: sizedMeal(id, state.dairy, {}, presetSize(id)), slot, planned: false }
+function dayToggle() {
+  const saved = state.fuelDays[sel]
+  if (!saved) {
+    timingMenu(false, true)
+    return
+  }
+  const restore = saved.rest && !day(sel)[2].done
+  const titleRest = restore ? title(saved.rest.id || DATA.week[dow(sel)][2]) : ''
+  modal(
+    'Switch to a rest day?',
+    `<p>${fmt(sel)} · ${restore ? 'Your previous snack will return (' + titleRest + '). This replaces the unlogged training snack and any changes to it.' : 'Your meals and logs will stay as they are.'}</p>`,
+    btn('Cancel', 'close', '', 'ghost') + btn('Rest day', 'restDay'),
+  )
 }
-function timingMenu(onlyFree = false) {
+function startSuggestion() {
+  if (sel === today) {
+    const t = minuteOfDay(clock())
+    if (t >= 16 * 60) return timeText(Math.min(t + 60, 1439))
+  }
+  return '17:00'
+}
+function fuelImpact(m) {
+  const ms = planned(sel),
+    totals = projectMeal(m, 2, ms).plan
+  return `<span class="fuelImpact">Day · ${summary(totals)}<br>${signed(m.v[0] - ms[2].v[0], ' kcal')} · ${signed(m.v[1] - ms[2].v[1], ' g protein')} vs current snack<br>Weekly average · ${goalCount(projectWeek(m, 2, sel), true)}/19 nutrient goals</span>`
+}
+function renderSuggestion() {
+  const out = $('#fuelPreview')
+  if (!out || !fuelEdit) return
+  if (!validTime(fuelEdit.time)) {
+    out.innerHTML = '<p class="small">Choose your start time.</p>'
+    return
+  }
+  const { m, reason, at } = fuelSuggestion(sel, fuelEdit.time, fuelEdit.free)
+  const saved = state.fuelDays[sel]
+  const info = m && timedParts(m)
+  const same = m && m.i === 2
+  out.innerHTML = `<p class="small">${reason}</p>
+ ${
+   m
+     ? `<button class="cardbutton suggestion" data-a="prePick:${m.id}">${im(m.id, 'thumb')}<span class="grow"><span class="preCaption">${at} · ${same ? 'Already planned' : 'Suggested snack'}</span><b>${m.name}</b><span class="small">${num((info?.before || m.v)[2])} g carbs before · ${num(m.v[0])} kcal total</span></span>${svg('ChevronRight', 18)}</button>
+ ${fuelImpact(m)}
+ <button class="btn full" data-a="saveSnack:${m.id}">${same ? 'Save snack time' : 'Use snack & save time'}</button>`
+     : ''
+ }
+ ${!m || !same ? `<button class="btn full ghost" data-a="saveTime">${saved ? 'Update time only' : 'Save time only'}</button>` : ''}
+ <p class="small footHint">Based on your usual meal times and checkmarks. This affects ${fmt(sel)} only.</p>`
+}
+function saveTiming(id) {
+  if (!fuelEdit || fuelEdit.key !== sel || !validTime(fuelEdit.time)) return
+  const choice = id ? timingChoice(id, day(sel), fuelEdit.free) : null
+  if (id && (!choice || choice.slot !== 2)) {
+    renderSuggestion()
+    return
+  }
+  applyFuelDay(sel, fuelEdit.time, choice?.m)
+}
+function timingMenu(onlyFree, activate = false) {
   selecting = null
   draft = null
-  const ms = day(sel)
+  const ms = day(sel),
+    saved = state.fuelDays[sel]
+  if (!fuelEdit || fuelEdit.key !== sel)
+    fuelEdit = {
+      key: sel,
+      active: !!saved || activate,
+      time: saved?.time || startSuggestion(),
+      free: false,
+    }
+  if (typeof onlyFree === 'boolean') fuelEdit.free = onlyFree
+  const { active, time, free } = fuelEdit
   function option(id) {
-    const { m, slot, planned } = timingChoice(id, ms)
-    if (onlyFree && !dairyFree(m)) return ''
-    const part = id === 's7' ? splitToast(m) : null
-    const v = part ? part.before : m.v
-    const name = part ? part.name + ' first' : m.name
-    const label = planned
-      ? 'In plan · ' + slots[slot]
-      : part
-        ? 'Part of ' + m.name
-        : timeLabel(m) + ' prep'
-    return `<button data-a="prePick:${id}" class="cardbutton prePick${planned ? ' included' : ''}">${im(id, 'thumb')}<span class="grow"><b>${name}</b><span class="small">${num(v[2])} g carbs · ${num(v[0])} kcal${part ? ' now' : ''}</span><span class="preCaption">${label}${dairyFree(m) ? ' · Dairy-free' : ''}</span></span>${svg('ChevronRight', 17)}</button>`
+    const { m, slot, planned } = timingChoice(id, ms, free)
+    if (free && !dairyFree(m)) return ''
+    const part = timedParts(m)
+    const before = part?.before || m.v
+    const label = planned ? 'In plan · ' + slots[slot] : timeLabel(m) + ' prep'
+    return `<button data-a="prePick:${id}" class="cardbutton prePick${planned ? ' included' : ''}">${im(id, 'thumb')}<span class="grow"><b>${m.name}</b><span class="small">${num(before[2])} g carbs · ${num(before[0])} kcal${part ? ' before' : ''}</span>
+   ${part ? `<span class="small">Full snack · ${num(m.v[0])} kcal · ${num(m.v[1])} g protein</span>` : ''}
+   <span class="preCaption">${label}${dairyFree(m) ? ' · Dairy-free' : ''}</span></span>${svg('ChevronRight', 17)}</button>`
   }
-  const small = option('s7'),
-    snacks = option('s9') + option('s6') + option('s4') + option('s10'),
-    mains = option('l11') + option('l12') + option('b6')
+  const groups = [
+    ['15–30 min', 's13', 's11'],
+    ['30–60 min', 's7', 's9'],
+    ['45–60 min', 's12', 's14', 's4'],
+    ['1–2 hours', 's6', 's10'],
+    ['2–3 hours', 'l11'],
+    ['About 3 hours', 'l12', 'b6'],
+  ]
+  const menu = groups
+    .map(([name, ...ids]) => {
+      const rows = ids.map(option).join('')
+      return rows ? '<h3>' + name + '</h3>' + rows : ''
+    })
+    .join('')
   modal(
     'Pre-workout meals',
     `<div class="timingList">
-  <p><b>${dayName(sel)}, ${fmt(sel)}</b> · Choose by time before lifting. Use a meal already in your plan or swap one of your four meals.</p>
-  <div class="timeTabs fuelTabs"><button data-a="preMenu" aria-pressed="${!onlyFree}">All meals</button><button data-a="freeMenu" aria-pressed="${onlyFree}">Dairy-free</button></div>
-  ${small ? `<h3>30–60 min · A small bite</h3>${small}<p class="small">Save the toast and dairy for later. Log the full snack once.</p>` : ''}
-  ${snacks ? `<h3>1–2 hours · A snack</h3>${snacks}` : ''}
-  ${mains ? `<h3>2–3 hours · A full meal</h3>${mains}` : ''}
-  ${onlyFree ? "<p class='small'>Check packaged foods for milk. Soy drink is a plant-based alternative.</p>" : ''}
-  <p class="small">These times are a starting point. Drink water and allow longer if a portion feels heavy. Eat earlier or later as needed. Today still shows your usual meal times.</p>
-  <p class="small inspiration">Timing guidance from <a href="https://olympiatoppen.no/fagomrader/idrettspsernaering/faktaark/fakta-om-mat-og-drikke-for-trening/" target="_blank" rel="noopener noreferrer">Olympiatoppen ↗</a></p></div>`,
+ <div class="dayTitle"><b>${dayName(sel)}, ${fmt(sel)}</b><button data-a="mealMode" role="switch" aria-checked="${active}" class="dayToggle inSheet"><i></i>Training day</button></div>
+ ${active ? `<section class="fuelPlan"><label>Training starts<input id="fuelTime" type="time" required value="${time}"></label><div id="fuelPreview" aria-live="polite"></div></section>` : '<p class="small">Choose a meal below or switch on Training day for a timed suggestion.</p>'}
+ <div class="timeTabs fuelTabs"><button data-a="allFuel" aria-pressed="${!free}">All meals</button><button data-a="freeMenu" aria-pressed="${free}">Dairy-free</button></div>
+ ${menu}
+ <p class="small">Eat a main meal a few hours before training if you can. A small bite can top it up. Sip water beforehand and bring a bottle. Choose a portion that feels comfortable.</p>
+ <p class="small">Dairy-free choices use the ingredients shown. Check packaged foods for milk. Timing guidance from <a href="https://olympiatoppen.no/fagomrader/idrettspsernaering/faktaark/fakta-om-mat-og-drikke-for-trening/" target="_blank" rel="noopener noreferrer">Olympiatoppen ↗</a></p></div>`,
   )
+  renderSuggestion()
 }
 function openTimedMeal(id) {
-  const { m, slot, planned } = timingChoice(id, day(sel))
-  selecting = planned ? null : slot
-  recipe(id, planned ? slot : null, false, m.size)
+  const { m, slot, planned } = timingChoice(id, day(sel), fuelEdit?.free)
+  const assignTimed =
+    slot === 2 && timingGuide[id].slot === 2 && fuelEdit?.active && validTime(fuelEdit.time)
+  const onDay = planned && !assignTimed
+  selecting = onDay ? null : slot
+  recipe(id, onDay ? slot : null, false, m.size, onDay ? undefined : m)
 }
 function timingActions(m, inDay) {
   if (view !== 'home' || !timingGuide[m.id]) return ''
-  return `<div class="preActions">${textbtn('All timing options', 'preMenu', 'ChevronLeft')}${!inDay && selecting !== null ? textbtn('Change slot', 'assign:' + m.id) : ''}</div>`
+  const useTime =
+    fuelEdit?.active && validTime(fuelEdit.time) && selecting === 2 && timingGuide[m.id].slot === 2
+  return `${useTime ? `<div class="fuelPlan"><b>Training at ${fuelEdit.time} · ${fmt(sel)}</b>${fuelImpact(m)}</div>` : ''}<div class="preActions">${textbtn('All timing options', 'preMenu', 'ChevronLeft')}${!inDay && selecting !== null ? textbtn('Change slot', 'assign:' + m.id) : ''}</div>`
 }

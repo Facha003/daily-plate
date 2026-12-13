@@ -53,11 +53,13 @@ const fav = (id) =>
     'heart ' + (state.likes.includes(id) ? 'liked' : ''),
   )
 function focusIndex(ms) {
-  let undone = ms.filter((m) => !m.done)
+  const ordered = eatingOrder(sel, ms)
+  let undone = ordered.filter((m) => !m.done)
   if (!undone.length) return -1
   if (sel !== today) return undone[0].i
-  let i = state.times.reduce((n, t, j) => (clock() >= t ? j : n), 0)
-  return (undone.find((m) => m.i >= i) || undone.at(-1)).i
+  const t = clock()
+  const active = ordered.findLastIndex((m) => mealTime(sel, m) <= t)
+  return (ordered.slice(Math.max(0, active)).find((m) => !m.done) || undone.at(-1)).i
 }
 function notify(msg, undo) {
   if (!persistent) msg = 'Not saved on device. Export a backup before closing.'
@@ -71,7 +73,9 @@ function notify(msg, undo) {
     undoAction = null
   }, 4500)
 }
-function changeMeal(k, i, update, msg) {
+function changeMeal(k, i, update, msg, time) {
+  const prevTiming = state.fuelDays[k]
+  if (time) state.fuelDays[k] = fuelStateFor(k, time).schedule
   let prev = state.dates[k]?.[i]
   state.dates[k] ??= {}
   state.dates[k][i] = update
@@ -79,6 +83,10 @@ function changeMeal(k, i, update, msg) {
   closeSheet()
   render()
   notify(msg, () => {
+    if (time) {
+      if (prevTiming) state.fuelDays[k] = prevTiming
+      else delete state.fuelDays[k]
+    }
     state.dates[k][i] = prev || {}
     save()
     render()
@@ -179,11 +187,11 @@ function hero(m) {
   if (!m)
     return `<section class="complete row"><div><h2>All four meals logged</h2><p>You can still adjust any meal below.</p></div>${svg('CircleCheck', 46)}</section>`
   const { id, v, i } = m
-  return `<section class="hero"><div class="desc"><div class="tag">${sel === today ? 'Up next · ' + slots[i] : slots[i]} · ${state.times[i]}</div><h2><button data-a="meal:${i}">${m.name}</button></h2><div class="meta">${summary(v)}</div><div class="line">${btn('View recipe', 'meal:' + i, 'CookingPot')}${icon('Check', 'log:' + i, 'Log ' + slots[i])}</div><button class="textbtn learnLink" data-a="learn:${i}">${svg('BookOpen', 16)} Why this meal?</button></div><div class="picture"><button aria-label="View ${esc(m.name)}" data-a="meal:${i}">${im(id)}</button>${id === 'plate' ? plateHeart(m, i) : fav(id)}</div></section>`
+  return `<section class="hero"><div class="desc"><div class="tag">${sel === today ? 'Up next · ' + slots[i] : slots[i]} · ${mealTime(sel, m)}</div><h2><button data-a="meal:${i}">${m.name}</button></h2><div class="meta">${summary(v)}</div><div class="line">${btn('View recipe', 'meal:' + i, 'CookingPot')}${icon('Check', 'log:' + i, 'Log ' + slots[i])}</div><button class="textbtn learnLink" data-a="learn:${i}">${svg('BookOpen', 16)} Why this meal?</button></div><div class="picture"><button aria-label="View ${esc(m.name)}" data-a="meal:${i}">${im(id)}</button>${id === 'plate' ? plateHeart(m, i) : fav(id)}</div></section>`
 }
 function rowMeal(m) {
   let { id, i, v, done } = m
-  return `<div class="meal ${done ? 'done' : ''}"><button data-a="meal:${i}" class="open">${im(id, 'thumb')}<div class="grow"><div class="when">${slots[i]} <span>${state.times[i]}</span></div><h3>${m.name}</h3><div class="meta">${summary(v)}</div></div></button><button aria-label="${done ? 'Uncheck' : 'Log'} ${slots[i]}" aria-pressed="${done}" class="check" data-a="log:${i}">${tick(done)}</button></div>`
+  return `<div class="meal ${done ? 'done' : ''}"><button data-a="meal:${i}" class="open">${im(id, 'thumb')}<div class="grow"><div class="when">${slots[i]} <span>${mealTime(sel, m)}</span></div><h3>${m.name}</h3><div class="meta">${summary(v)}</div></div></button><button aria-label="${done ? 'Uncheck' : 'Log'} ${slots[i]}" aria-pressed="${done}" class="check" data-a="log:${i}">${tick(done)}</button></div>`
 }
 
 function nutrition(ms) {
@@ -208,7 +216,10 @@ function homePage() {
           : sel === shift(today, -1)
             ? 'Yesterday'
             : dayName(sel)
-  return `<div class="heading"><div><div class="line"><h1>${dateLabel}</h1>${sel !== today ? textbtn('Back to today', 'home') : ''}</div><p class="dim">${fmt(sel, { weekday: 'long', day: 'numeric', month: 'long' })}</p></div>${calendar()}</div><div class="columns dashboard"><div class="col">${hero(ms[idx])}${timingCard(ms)}<section class="others"><div class="row sectiontitle listtitle"><h2>${idx < 0 ? 'Meals' : 'Other meals'}</h2><span class="counter">${ms.filter((m) => m.done).length} of 4 logged</span></div><div class="meals">${ms
+  return `<div class="heading"><div><div class="line"><h1>${dateLabel}</h1>${sel !== today ? textbtn('Back to today', 'home') : ''}</div><p class="dim">${fmt(sel, { weekday: 'long', day: 'numeric', month: 'long' })}</p></div>${calendar()}</div><div class="columns dashboard"><div class="col">${hero(ms[idx])}${timingCard(ms)}<section class="others"><div class="row sectiontitle listtitle"><h2>${idx < 0 ? 'Meals' : 'Other meals'}</h2><span class="counter">${ms.filter((m) => m.done).length} of 4 logged</span></div><div class="meals">${eatingOrder(
+    sel,
+    ms,
+  )
     .filter((m) => m.i !== idx)
     .map(rowMeal)
     .join(
@@ -276,6 +287,7 @@ function modal(t, body, actions = '', head = '') {
   sheet.scrollTop = 0
 }
 function closeSheet() {
+  fuelEdit = null
   if (view === 'home') selecting = null
   draft = null
   pending = null
@@ -444,6 +456,11 @@ document.addEventListener('submit', (e) => {
   if (f.matches('.checkForm')) saveEntry(f, data)
 })
 document.addEventListener('input', (e) => {
+  if (e.target.id === 'fuelTime' && fuelEdit) {
+    fuelEdit.time = e.target.value
+    renderSuggestion()
+    return
+  }
   if (e.target.closest('.vitInputs')) compareVitamin(e.target)
   if (e.target.form?.id === 'settings' && e.target.name === 'kcal') previewEnergy()
   if (e.target.closest('#portionForm')) portionInput(e.target)
@@ -453,6 +470,11 @@ document.addEventListener('input', (e) => {
   }
 })
 document.addEventListener('change', (e) => {
+  if (e.target.id === 'fuelTime' && fuelEdit) {
+    fuelEdit.time = e.target.value
+    renderSuggestion()
+    return
+  }
   if (e.target.matches('.plateFields select')) changePlate(e.target)
   let f = e.target.form
   if (f?.id === 'settings' && e.target.name === 'dairy') previewEnergy()
@@ -595,6 +617,28 @@ document.addEventListener('click', (e) => {
       break
     case 'overnight':
       recipe('b2', null, true)
+      break
+    case 'dayToggle':
+      dayToggle()
+      break
+    case 'mealMode':
+      if (fuelEdit?.active && state.fuelDays[sel]) dayToggle()
+      else if (fuelEdit) {
+        fuelEdit.active = !fuelEdit.active
+        timingMenu()
+      }
+      break
+    case 'restDay':
+      applyFuelDay(sel, null)
+      break
+    case 'allFuel':
+      timingMenu(false)
+      break
+    case 'saveTime':
+      saveTiming()
+      break
+    case 'saveSnack':
+      saveTiming(p)
       break
     case 'freeMenu':
       timingMenu(true)
@@ -748,7 +792,11 @@ function refresh() {
     shoppingWeek = progressWeek = monday(n)
     if (view === 'home') window.scrollTo(0, 0)
     render()
-  } else if (view === 'home' && sel === today && state.times.some((x) => lastTime < x && t >= x))
+  } else if (
+    view === 'home' &&
+    sel === today &&
+    day(sel).some((m) => lastTime < mealTime(sel, m) && t >= mealTime(sel, m))
+  )
     render()
   lastTime = t
 }

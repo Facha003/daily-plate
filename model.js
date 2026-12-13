@@ -53,18 +53,22 @@ const title = (id) => DATA.meals[id][0],
     nut: 'Almonds',
   }
 
+const isDrink = (k) => k.startsWith('milk') || k === 'juice'
 function grams(k, g) {
   if (k === 'egg' && g % 55) return g + ' g egg'
   if (k === 'kiwi' && g % 80) return g + ' g'
   if ((k === 'wrap' && g % 40) || (k === 'bun' && g % 70)) return g + ' g'
   if (k === 'egg') return `${g / 55} ${g === 55 ? 'egg' : 'eggs'}`
-  if (k.startsWith('milk')) return g >= 1000 ? `${g / 1000} L` : `${g} ml`
+  if (isDrink(k)) return g >= 1000 ? `${g / 1000} L` : `${g} ml`
   if (k === 'kiwi') return `${g / 80} (${g} g)`
   if (k === 'wrap' || k === 'bun') return `${g / (k === 'wrap' ? 40 : 70)} × ${k === 'wrap' ? 40 : 70} g`
   return g >= 1000 ? `${g / 1000} kg` : `${g} g`
 }
 const label = (k) => names[k][0].toUpperCase() + names[k].slice(1)
 const norsk = {
+  dates: 'Tørkede dadler uten stein',
+  bagel: 'Lys bagel',
+  juice: 'Appelsinjuice fra konsentrat',
   cakes: 'Riskaker uten salt',
   jam: 'Jordbærsyltetøy',
   milkSoy: 'Soyadrikk, usøtet med kalsium, B2, B12 og D-vitamin',
@@ -144,6 +148,9 @@ Object.assign(norsk, {
   milk1: 'Laktosefri lettmelk 1 %',
 })
 const short = {
+  dates: 'dates',
+  bagel: 'bagel',
+  juice: 'orange juice',
   cakes: 'rice cakes',
   jam: 'strawberry jam',
   milkSoy: 'soy drink',
@@ -183,11 +190,11 @@ const signed = (x, d = '') => (Math.round(x) > 0 ? '+' : '') + Math.round(x) + d
 const groups = [
   ['Meat, seafood & eggs', 'thigh breast beef steak salmon cod shrimp egg'],
   ['Dairy & alternatives', 'yog skyr milk milk1 cream milkSoy'],
-  ['Grains & bread', 'rice white oats pasta wrap bun bread corn cakes'],
+  ['Grains & bread', 'rice white oats pasta wrap bun bread corn cakes bagel'],
   ['Nuts & chocolate', 'nut choc peanut'],
   [
     'Fruit & vegetables',
-    'mango orange berry blue banana kiwi potato spinach broccoli cucumber carrot pepper cabbage onion garlic bean',
+    'dates juice mango orange berry blue banana kiwi potato spinach broccoli cucumber carrot pepper cabbage onion garlic bean',
   ],
   ['Sauces, oil & spreads', 'lemon oil soy salsa ketchup honey jam'],
   ['Seasonings & extras', 'extras'],

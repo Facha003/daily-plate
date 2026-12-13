@@ -1,6 +1,47 @@
 'use strict'
 // Bind the cooking steps to ingredient roles so swaps stay consistent.
 const collection = {
+  s11: {
+    lesson:
+      'Dried fruit packs carbs into a small bite. Date sizes vary, so weigh the flesh once to learn what a serving looks like.',
+    swaps: { yog: ['skyr', 'milkSoy'] },
+    steps: () => [
+      'Remove the stones and weigh the dates.',
+      'Eat the dates with water. If the fibre feels heavy, start with a smaller portion or allow more time.',
+      'Keep the {yog} chilled for after training.',
+    ],
+  },
+  s12: {
+    lesson:
+      'A plain bagel gives the honey a sturdy base. Bagels vary a lot in size and fat content. Weigh yours and check the pack.',
+    swaps: { honey: ['jam'], yog: ['skyr', 'milkSoy'] },
+    steps: () => [
+      'Slice the bagel and toast the cut sides until just golden.',
+      'Spread the {honey} over both halves. Pack them together for the journey.',
+      'Have the chilled {yog} later.',
+    ],
+  },
+  s13: {
+    lesson:
+      'Pairing fruit with juice lets you sip some of the carbs. Pick the portion that feels comfortable and save the protein for later.',
+    swaps: { yog: ['skyr', 'milkSoy'] },
+    steps: () => [
+      'Peel the banana and weigh the edible portion.',
+      'Eat it with the orange juice. Sip the juice slowly, or dilute it with water if you prefer.',
+      'Keep the {yog} chilled until after your session.',
+    ],
+  },
+  s14: {
+    lesson:
+      'Ripe fruit thickens the smoothie without oats. For more texture and fibre on a day with more time, try the mango oat smoothie.',
+    swaps: { honey: ['none'], mango: ['orange'] },
+    steps: (a) => [
+      'Peel and weigh the {mango} and banana. Cut into chunks.',
+      'Shake the carton and blend the fruit with the soy drink' +
+        (a.honey === 'none' ? '.' : ' and honey.'),
+      'Blend in a few ice cubes or a splash of cold water to taste.',
+    ],
+  },
   s9: {
     lesson:
       'Jam acts like glue under the banana. Carry the rice cakes dry and top them just before eating so they stay crisp.',
@@ -8,7 +49,7 @@ const collection = {
     steps: () => [
       'Weigh the rice cakes. Their size varies by brand.',
       'Spread the {jam} thinly over the cakes. Slice the banana and press the slices on top.',
-      'Shake the carton and serve the chilled soy drink on the side. You can save it for later.',
+      'Keep the soy drink chilled. Shake the carton and drink it after training.',
     ],
   },
   s10: {
@@ -62,10 +103,11 @@ const collection = {
       'Toast gives the soft fruit a crunchy base. For a smaller bite before exercise, divide the ingredients between now and later and keep the dairy chilled.',
     swaps: { honey: ['none'], yog: ['skyr'], milk: ['milk1'] },
     steps: (a) => [
-      'Toast the {bread} until crisp around the edges.',
-      'Slice the banana over the toast' +
-        (a.honey === 'none' ? ' and dust with cinnamon.' : ' and drizzle with honey.'),
-      'Serve with cold {yog} and a glass of {milk}. If you already ate the banana, spread the dairy on the plain toast instead.',
+      'Slice the banana' +
+        (a.honey === 'none' ? '.' : ' and drizzle with honey.') +
+        ' Have this part before training.',
+      'Afterwards, toast the {bread} and spread the {yog} over it.',
+      'Dust with cinnamon and serve with the {milk}. If eating the whole snack together, layer the banana on the toast.',
     ],
   },
   s8: {
@@ -369,6 +411,7 @@ const collection = {
     ],
   },
 }
+const quickPhotos = ['s11', 's12', 's13', 's14']
 const optionPhotos = ['s9', 's10', 'l12', 'b7']
 const timingPhotos = ['s6', 's7', 's8', 'l11']
 const photoOrder = [
@@ -386,10 +429,17 @@ const photoOrder = [
   's5',
   ...timingPhotos,
   ...optionPhotos,
+  ...quickPhotos,
 ]
 function collectionPhoto(id, cls) {
-  const sheetName = optionPhotos.includes(id) ? 'options' : 'preworkout'
-  const tile = (sheetName === 'options' ? optionPhotos : timingPhotos).indexOf(id)
+  const sheetName = quickPhotos.includes(id)
+    ? 'quick-bites'
+    : optionPhotos.includes(id)
+      ? 'options'
+      : 'preworkout'
+  const tile = (
+    sheetName === 'quick-bites' ? quickPhotos : sheetName === 'options' ? optionPhotos : timingPhotos
+  ).indexOf(id)
   if (tile >= 0)
     return `<svg class="dishPhoto ${cls}" aria-hidden="true" viewBox="${(tile % 2) * 627 + 5} ${Math.floor(tile / 2) * 627 + 5} 617 617" preserveAspectRatio="xMidYMid slice"><image href="./images/${sheetName}.webp" width="1254" height="1254"/></svg>`
   const index = photoOrder.indexOf(id)
@@ -398,6 +448,12 @@ function collectionPhoto(id, cls) {
 function specialName(id, a) {
   const base = title(id)
   switch (id) {
+    case 's12':
+      return a.honey === 'jam' ? 'Jam bagel' : base
+    case 's14':
+      return (
+        (a.honey === 'none' ? '' : 'Honey ') + (a.mango === 'orange' ? 'orange' : 'mango') + ' smoothie'
+      )
     case 's9':
       return a.jam === 'honey' ? 'Banana & honey rice cakes' : base
     case 's10':
@@ -405,7 +461,7 @@ function specialName(id, a) {
     case 's6':
       return a.corn === 'oats' ? 'Banana oat bowl' : base
     case 's7':
-      return a.honey === 'none' ? 'Banana toast' : base
+      return a.honey === 'none' ? 'Banana now, toast later' : base
     case 's8':
       return a.kiwi === 'banana' ? 'Cinnamon egg toast & banana' : base
     case 'd9':

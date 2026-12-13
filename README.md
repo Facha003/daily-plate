@@ -10,7 +10,8 @@ In Safari, tap **Share → Add to Home Screen**, enable **Open as Web App** and 
 
 - Open **Today → Edit target**. The default 2,350 kcal preset provides more carbs. Tap 2,200 for standard portions. Either preset previews the selected week before you save. Only untouched meals change. Typing a custom target changes the comparison without resizing food.
 - **Progress → Calorie review** compares two seven-day periods. Each food average counts only fully logged days. A weight comparison needs three or more measurements per period.
-- Tap **Pre-workout** on **Today** to choose food by time available. The Tuesday, Thursday and Saturday snacks are part of the four-meal plan. Move them to suit your day. The banana and honey option counts as part of the toast snack. Log it once after both parts.
+- On **Today**, pick a date and tap the switch beside **Pre-workout meals**. Set the start time and preview a snack. **Use snack & save time** replaces the existing snack and updates your shopping list. You can also save only the time. Switch back to a rest day to restore the previous unlogged snack. Logged food stays in place.
+- Tap **Pre-workout meals** to browse the 12 choices by time or filter for dairy-free options. For a split snack, check it off once after both parts. The app uses your usual meal times and checkmarks to estimate gaps. It does not record the time you actually ate. Each training time applies to one date and stays on your device with your food data. It is included in backups.
 - Tap the scale on **Today** for morning weight and weekly waist. Choose a day in **Progress** to edit a measurement.
 - Open a recipe and tap **Adjust portion**. Pick a percentage from 25% to 250% or enter specific grams or millilitres. Commas and decimal points both work. Review the change before applying it. For a logged meal, undo the log before editing and log it again afterwards.
 - Changing one ingredient resets its individual weight to the replacement's scaled serving. Other edits stay in place. **Reset** in the portion editor restores the plan preset for unchanged ingredients of the scheduled meal and standard amounts for substitutes.
@@ -19,7 +20,7 @@ In Safari, tap **Share → Add to Home Screen**, enable **Open as Web App** and 
 
 ## Finding a recipe
 
-Open **Recipes → New** for the twenty illustrated additions. **Dairy-free** filters by the listed ingredients. Check labels for milk. Search for multiple ingredients in English or Norwegian. Combine **Filters** for cost, time, protein and calories. **Sort by** ranks meals by cost, preparation time, protein, fibre or one of the 19 tracked nutrients. Sodium sorts from lowest to highest. Tap a nutrient in **Nutrition** to jump straight to that ranking.
+Open **Recipes → New** for the 24 illustrated additions in the 45-recipe library. **Dairy-free** filters by the listed ingredients. Check labels for milk. Search for multiple ingredients in English or Norwegian. Combine **Filters** for cost, time, protein and calories. **Sort by** ranks meals by cost, preparation time, protein, fibre or one of the 19 tracked nutrients. Sodium sorts from lowest to highest. Tap a nutrient in **Nutrition** to jump straight to that ranking.
 
 Open the meal you want to replace, tap the swap arrows and choose a recipe. Expand **Day with this swap** to see the effect on the day and on weekly averages. You can try different ingredient amounts before committing.
 
@@ -35,7 +36,7 @@ Static HTML, CSS and JavaScript with no build step. Serve this folder from local
 
 - `menu.js` holds the data. `model.js`, `meals.js` and `nutrition.js` handle units, recipe composition and totals.
 - `portions.js`, `recipes.js`, `guide.js` and `plate.js` handle recipe interactions. `nutrition-view.js` renders the nutrition screens.
-- `energy.js` handles calorie targets, serving presets and review periods. `timing.js` provides food suggestions by time before training.
+- `energy.js` handles calorie targets, serving presets and review periods. `fuel.js` handles meal timing and split portions. `timing.js` displays the suggestions, time controls and preview.
 - `storage.js` validates and saves progress. `checkin.js` handles measurements. `app.js` connects screens and actions.
 
 ## Tests

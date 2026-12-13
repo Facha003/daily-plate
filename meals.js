@@ -62,7 +62,7 @@ function portion(from, to, g) {
   return g
 }
 const baseRates = DATA.prices,
-  rateUnit = (k) => (k === 'kiwi' || k === 'egg' ? 'each' : k.startsWith('milk') ? 'L' : 'kg')
+  rateUnit = (k) => (k === 'kiwi' || k === 'egg' ? 'each' : isDrink(k) ? 'L' : 'kg')
 const unitCost = (k, g) =>
   ((state.prices?.[k] ?? baseRates[k] ?? 0) * g) / (k === 'egg' ? 55 : k === 'kiwi' ? 80 : 1000)
 const cost = (q) => Object.entries(q).reduce((p, [k, g]) => p + unitCost(k, g), 0)

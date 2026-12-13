@@ -363,6 +363,26 @@ const DATA={
    "pepper": 75,
    "oil": 5,
    "bread": 45
+  },
+  "s11": {
+   "dates": 70,
+   "yog": 200
+  },
+  "s12": {
+   "bagel": 90,
+   "honey": 15,
+   "yog": 100
+  },
+  "s13": {
+   "banana": 120,
+   "juice": 250,
+   "yog": 200
+  },
+  "s14": {
+   "mango": 100,
+   "banana": 100,
+   "milkSoy": 300,
+   "honey": 15
   }
  },
  "db": {
@@ -715,6 +735,27 @@ const DATA={
    0.3,
    1.8,
    0
+  ],
+  "dates": [
+   298,
+   2.4,
+   68,
+   0.2,
+   8
+  ],
+  "bagel": [
+   293,
+   9.8,
+   42.6,
+   8.5,
+   4
+  ],
+  "juice": [
+   43,
+   0.6,
+   9.6,
+   0.2,
+   0
   ]
  },
  "week": [
@@ -727,7 +768,7 @@ const DATA={
   [
    "b2",
    "b7",
-   "s6",
+   "s2",
    "d2"
   ],
   [
@@ -739,7 +780,7 @@ const DATA={
   [
    "b2",
    "l4",
-   "s7",
+   "s8",
    "d4"
   ],
   [
@@ -751,7 +792,7 @@ const DATA={
   [
    "b3",
    "l6",
-   "s4",
+   "s5",
    "d6"
   ],
   [
@@ -762,10 +803,10 @@ const DATA={
   ]
  ],
  "qty": {
-  "yog": 1890,
+  "yog": 1810,
   "oats": 505,
-  "berry": 400,
-  "nut": 45,
+  "berry": 465,
+  "nut": 75,
   "thigh": 1175,
   "rice": 300,
   "cucumber": 260,
@@ -775,25 +816,24 @@ const DATA={
   "lemon": 85,
   "oil": 76,
   "milk": 2500,
-  "egg": 825,
-  "kiwi": 320,
+  "egg": 880,
+  "kiwi": 480,
   "salmon": 580,
   "potato": 1300,
   "carrot": 670,
-  "honey": 28,
+  "honey": 20,
   "soy": 40,
-  "banana": 650,
-  "choc": 20,
+  "banana": 500,
+  "choc": 30,
   "spinach": 515,
-  "bread": 95,
-  "corn": 65,
+  "bread": 90,
   "beef": 400,
   "bun": 140,
   "ketchup": 35,
   "onion": 90,
   "wrap": 80,
-  "pasta": 255,
-  "mango": 120
+  "corn": 40,
+  "pasta": 255
  },
  "urls": {
   "thigh": "https://www.matvaretabellen.no/kylling-overlar-lar-uten-larklubbe-uten-skinn-ra/",
@@ -847,7 +887,10 @@ const DATA={
   "peanut": "https://www.matvaretabellen.no/peanottsmor/",
   "cakes": "https://www.matvaretabellen.no/riskaker-usaltet/",
   "jam": "https://www.matvaretabellen.no/jordbaersyltetoy/",
-  "milkSoy": "https://www.matvaretabellen.no/soyabasert-drikke-med-kalsium-og-vitaminer-vit-b2-vit-b12-vit-d-usotet/"
+  "milkSoy": "https://www.matvaretabellen.no/soyabasert-drikke-med-kalsium-og-vitaminer-vit-b2-vit-b12-vit-d-usotet/",
+  "dates": "https://www.matvaretabellen.no/daddel-torket/",
+  "bagel": "https://www.matvaretabellen.no/bagels-hjemmelaget/",
+  "juice": "https://www.matvaretabellen.no/appelsinjuice-fra-konsentrat/"
  },
  "meals": {
   "b1": [
@@ -974,7 +1017,7 @@ const DATA={
    "Banana crunch bowl"
   ],
   "s7": [
-   "Honey banana toast"
+   "Banana & honey now, toast later"
   ],
   "s8": [
    "Cinnamon egg toast & kiwi"
@@ -993,6 +1036,18 @@ const DATA={
   ],
   "b7": [
    "Crispy potato & egg hash"
+  ],
+  "s11": [
+   "Dates & water"
+  ],
+  "s12": [
+   "Honey bagel"
+  ],
+  "s13": [
+   "Banana & orange juice"
+  ],
+  "s14": [
+   "Honey mango smoothie"
   ]
  },
  "names": {
@@ -1044,7 +1099,10 @@ const DATA={
   "peanut": "peanut butter",
   "cakes": "Unsalted rice cakes",
   "jam": "Strawberry jam",
-  "milkSoy": "Unsweetened fortified soy drink"
+  "milkSoy": "Unsweetened fortified soy drink",
+  "dates": "Dried dates, pitted",
+  "bagel": "Plain bagel",
+  "juice": "Orange juice from concentrate"
  },
  "legacy": {
   "b1": {
@@ -1280,7 +1338,10 @@ const DATA={
   "peanut": 157,
   "cakes": 120,
   "jam": 75,
-  "milkSoy": 33
+  "milkSoy": 33,
+  "dates": 160,
+  "bagel": 145,
+  "juice": 32
  },
  "micros": {
   "thigh": [
@@ -2382,6 +2443,72 @@ const DATA={
    150,
    null,
    33
+  ],
+  "dates": [
+   17,
+   0,
+   68,
+   2.2,
+   13,
+   0,
+   55,
+   3,
+   0,
+   727,
+   0.4,
+   1,
+   0.7,
+   0.07,
+   0.09,
+   2.2,
+   0.19,
+   68,
+   260,
+   11
+  ],
+  "bagel": [
+   6,
+   0.7,
+   63,
+   1.4,
+   34,
+   0.1,
+   45,
+   4,
+   1,
+   177,
+   1.2,
+   43,
+   0.8,
+   0.24,
+   0.09,
+   3,
+   0.1,
+   145,
+   210,
+   486
+  ],
+  "juice": [
+   1,
+   0,
+   12,
+   0.1,
+   32,
+   0,
+   10,
+   0,
+   31,
+   164,
+   0.1,
+   6,
+   0.2,
+   0.33,
+   0.02,
+   0.5,
+   0.04,
+   16,
+   30,
+   3
   ]
  },
  "origMethods": {
@@ -2572,7 +2699,10 @@ const DATA={
   "peanut": 0,
   "cakes": 0,
   "jam": 0,
-  "milkSoy": 0
+  "milkSoy": 0,
+  "dates": 0,
+  "bagel": 40,
+  "juice": 0
  },
  "sources": {
   "d9": "https://www.bbcgoodfood.com/recipes/orange-chicken-sauce",
@@ -2618,7 +2748,7 @@ const DATA={
    "banana": 120
   },
   "d2": {
-   "potato": 230
+   "potato": 310
   },
   "l7": {
    "rice": 70
@@ -2628,6 +2758,9 @@ const DATA={
   },
   "d6": {
    "potato": 425
+  },
+  "s8": {
+   "bread": 65
   }
  }
 };

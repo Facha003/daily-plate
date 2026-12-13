@@ -7,6 +7,7 @@ const defaults = () => ({
   dates: {},
   basket: {},
   extraFood: {},
+  fuelDays: {},
   prices: {},
   budget: {},
   plates: [],
@@ -160,6 +161,21 @@ function readState(v) {
           typeof checked === 'boolean',
       )
       out.basket[k][food] = checked
+    }
+  }
+  if (v.fuelDays !== undefined) {
+    for (const [k, f] of pairs(v.fuelDays)) {
+      requireData(validDate(k) && record(f) && validTime(f.time))
+      const value = { time: f.time }
+      if (f.from !== undefined) {
+        requireData(validTime(f.from) && f.from < f.time)
+        value.from = f.from
+      }
+      if (f.rest !== undefined) {
+        value.rest = readMeal(f.rest)
+        requireData(!value.rest.done)
+      }
+      out.fuelDays[k] = value
     }
   }
   if (v.extraFood !== undefined)

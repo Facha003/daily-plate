@@ -13,7 +13,19 @@ const foodText = (k) =>
 const sentenceCase = (t) => t[0].toUpperCase() + t.slice(1)
 const verbFor = (k, v) =>
   v +
-  (['cakes', 'oats', 'berry', 'nut', 'egg', 'wrap', 'potato', 'blue', 'corn', 'shrimp'].includes(k)
+  ([
+    'dates',
+    'cakes',
+    'oats',
+    'berry',
+    'nut',
+    'egg',
+    'wrap',
+    'potato',
+    'blue',
+    'corn',
+    'shrimp',
+  ].includes(k)
     ? ''
     : 's')
 function leading(q, n) {

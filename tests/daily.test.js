@@ -29,9 +29,9 @@ const plain = (x) => JSON.parse(JSON.stringify(x))
 test('all application scripts are included in the offline cache', () => {
   for (const file of scripts) assert.ok(read('sw.js').includes('./' + file), file)
 })
-test('all 41 recipes, two dairy options and 25 nutrient columns match the independent decimal calculation', () => {
+test('all 45 recipes, two dairy options and 25 nutrient columns match the independent decimal calculation', () => {
   const { run } = runtime()
-  assert.equal(Object.keys(reference).length, 82)
+  assert.equal(Object.keys(reference).length, 90)
   for (const [key, values] of Object.entries(reference)) {
     const [d, id] = key.split('/')
     const actual = run(
@@ -285,11 +285,11 @@ test('storage that ignores writes cannot report a successful import or save', ()
 
 test('illustrated dishes have prices, shopping groups and steps plus sources for adaptations', () => {
   const { run } = runtime()
-  assert.equal(run('recipeList().length'), 41)
-  assert.equal(run('new Set(photoOrder).size'), 20)
+  assert.equal(run('recipeList().length'), 45)
+  assert.equal(run('new Set(photoOrder).size'), 24)
   assert.ok(
     run(
-      'photoOrder.every(id=>(timingPhotos.includes(id)||optionPhotos.includes(id)||DATA.sources[id])&&collection[id]&&prepMinutes[id])',
+      'photoOrder.every(id=>(timingPhotos.includes(id)||optionPhotos.includes(id)||quickPhotos.includes(id)||DATA.sources[id])&&collection[id]&&prepMinutes[id])',
     ),
   )
   assert.ok(read('sw.js').includes('./images/collection.webp'))
@@ -309,7 +309,7 @@ test('combined filters, Norwegian search, personal prices and saved portions', (
   assert.equal(run("recipeList({text:'kylling appelsin'})[0].m.id"), 'd9')
   assert.equal(run("recipeList({text:'mango LAKS'})[0].m.id"), 'd10')
   assert.equal(run("recipeList({text:'peanottsmor'})[0].m.id"), 'l10')
-  assert.equal(run("recipeList({group:'New'}).length"), 20)
+  assert.equal(run("recipeList({group:'New'}).length"), 24)
   assert.equal(run("recipeList({group:'Saved'}).length"), 0)
   const filtered = "recipeList({group:'New',limits:{protein:40,cost:40,time:20,kcal:700}})"
   assert.deepEqual(plain(run(filtered + '.map(r=>r.m.id)')), ['d11'])
@@ -339,8 +339,8 @@ test('weekly preview agrees with the actual swap without editing the schedule', 
   const projection = run("projectWeek(buildMeal('b4'),0,'2026-12-14')")
   assert.equal(run('JSON.stringify(state)'), start)
   assert.equal(run("goalCount(projectWeek(buildMeal('b4'),0,'2026-12-14'),true)"), 19)
-  assert.equal(Math.round(projection.plan[0]), 2348)
-  assert.equal(Math.round(projection.plan[1]), 155)
+  assert.equal(Math.round(projection.plan[0]), 2350)
+  assert.equal(Math.round(projection.plan[1]), 156)
   run("state.dates['2026-12-14']={0:{id:'b4',done:false,swaps:{}}}")
   const actual = run("nutritionStats('2026-12-14',true)")
   assert.deepEqual(plain(projection.plan), plain(actual.plan))
@@ -361,25 +361,29 @@ test('new recipe swaps and portions survive a backup and update groceries', asyn
 test('pre-workout choices use four slots and preserve logged snacks from earlier menus', () => {
   const { run } = runtime()
   assert.ok(read('sw.js').includes('./images/preworkout.webp'))
-  assert.deepEqual(plain(run('DATA.week.map(row=>row[2])')), ['s1', 's6', 's1', 's7', 's1', 's4', 's3'])
+  assert.deepEqual(plain(run('DATA.week.map(row=>row[2])')), ['s1', 's2', 's1', 's8', 's1', 's5', 's3'])
   assert.deepEqual(plain(run("recipeList({group:'Pre-workout'}).map(({m})=>m.id)")), [
+    's13',
+    's11',
     's7',
     's9',
-    's6',
+    's12',
+    's14',
     's4',
+    's6',
     's10',
     'l11',
     'l12',
     'b6',
   ])
-  assert.equal(run("recipeList({text:'før trening'}).length"), 8)
+  assert.equal(run("recipeList({text:'før trening'}).length"), 12)
   assert.equal(run("nutritionStats('2026-12-14',true).days.flatMap(d=>d.items).length"), 28)
   run(
     "state.dates['2026-12-15']={2:{id:'s2',done:true,portionVersion:2,dairy:'skyr',swaps:buildMeal('s2').map}}",
   )
   assert.deepEqual(plain(run("nutritionStats('2026-12-15').logged")), plain(run("buildMeal('s2').v")))
   assert.equal(run("timingChoice('s6',day('2026-12-15')).slot"), null)
-  assert.equal(run("timingChoice('s7',day('2026-12-17')).planned"), true)
+  assert.equal(run("timingChoice('s7',day('2026-12-17')).planned"), false)
 })
 test('both parts of the toast snack add back to the full serving with swaps and custom amounts', () => {
   const { run } = runtime()
@@ -390,9 +394,9 @@ test('both parts of the toast snack add back to the full serving with swaps and 
           d +
           "',{honey:'" +
           honey +
-          "',milk:'milk1'},compactSize(125,{banana:95}));return {m,s:splitToast(m)}})()",
+          "',milk:'milk1'},compactSize(125,{banana:95}));return {m,s:timedParts(m)}})()",
       )
-      assert.equal(s.serving, honey === 'none' ? '95 g banana' : '95 g banana and 10 g honey')
+      assert.equal(s.nowFood, honey === 'none' ? '95 g banana' : '95 g banana + 10 g honey')
       m.v.forEach((total, i) => near(s.before[i] + s.later[i], total))
     }
 })
@@ -401,32 +405,32 @@ test('both serving presets and both dairy settings agree with the independent we
   const { run } = runtime()
   const totals = [
     [
-      2351.7457142857143, 155.05885714285714, 252.63642857142855, 72.74714285714286, 37.21928571428572,
-      185.32214285714286, 11.766428571428571, 1177.6000000000001, 16.038571428571426, 451.2714285714286,
-      11.329285714285716, 553.3428571428572, 92.69285714285715, 218.97857142857143, 5291.457142857143,
-      16.076428571428572, 1678.2642857142857, 19.749714285714283, 1.8930714285714285, 2.06,
-      54.07928571428572, 3.1646428571428573, 2240.5, 1844.7142857142858, 1320.2571428571428,
+      2353.445714285714, 155.7617142857143, 243.3057142857143, 76.52285714285713, 38.097857142857144,
+      188.67357142857142, 12.015714285714285, 1189.6000000000001, 16.590714285714288, 451.3357142857143,
+      11.355714285714285, 566.5142857142857, 94.57142857142857, 235.97142857142856, 5341.242857142856,
+      16.27357142857143, 1681.7714285714285, 21.265428571428572, 1.9025, 2.1166428571428573,
+      54.596428571428575, 3.1087142857142855, 2287.4357142857143, 1889.7857142857142, 1311.2142857142858,
     ],
     [
-      2367.945714285714, 148.30885714285714, 252.09642857142856, 77.60714285714286, 37.21928571428572,
-      192.07214285714286, 12.036428571428571, 1261.3, 16.038571428571426, 451.2714285714286,
-      10.519285714285715, 585.7428571428571, 103.49285714285715, 218.97857142857143, 5704.557142857143,
-      17.696428571428573, 1726.8642857142856, 20.019714285714286, 2.0010714285714286, 2.222,
-      60.019285714285715, 3.299642857142857, 2626.6, 1898.7142857142858, 1320.2571428571428,
+      2368.96, 149.29742857142858, 242.78857142857143, 81.17714285714285, 38.097857142857144,
+      195.13785714285714, 12.274285714285714, 1269.7571428571428, 16.590714285714288, 451.3357142857143,
+      10.58, 597.5428571428572, 104.91428571428571, 235.97142857142856, 5736.857142857143, 17.825,
+      1728.314285714286, 21.524, 2.0059285714285715, 2.271785714285714, 60.285000000000004, 3.238,
+      2657.192857142857, 1941.5, 1311.2142857142858,
     ],
     [
-      2212.2614285714285, 150.993, 226.39885714285714, 71.36857142857143, 34.105000000000004,
-      184.87285714285713, 11.766428571428571, 1164.4471428571428, 15.004571428571428, 434.5585714285714,
-      11.329285714285716, 509.97285714285715, 90.23571428571428, 215.14000000000001, 5052.2014285714295,
-      15.248714285714286, 1677.0857142857144, 19.581142857142858, 1.7357142857142858, 2.031814285714286,
-      52.062285714285714, 3.0082285714285715, 2122.917142857143, 1693.2428571428572, 1309.7742857142857,
+      2220.638571428571, 151.50957142857143, 219.07785714285714, 75.09142857142857, 34.92642857142857,
+      188.13214285714284, 12.015714285714285, 1175.75, 15.475, 436.24285714285713, 11.355714285714285,
+      521.6285714285715, 92.02857142857144, 232.07142857142858, 5082.914285714286, 15.444999999999999,
+      1681.7714285714285, 21.09257142857143, 1.7359285714285715, 2.0852142857142857, 52.36714285714286,
+      2.972142857142857, 2162.5714285714284, 1746.4285714285713, 1297.7,
     ],
     [
-      2228.4614285714283, 144.243, 225.85885714285715, 76.22857142857143, 34.105000000000004,
-      191.62285714285713, 12.036428571428571, 1248.1471428571429, 15.004571428571428, 434.5585714285714,
-      10.519285714285715, 542.3728571428571, 101.03571428571429, 215.14000000000001, 5465.301428571429,
-      16.868714285714287, 1725.685714285714, 19.851142857142857, 1.8437142857142859, 2.1938142857142857,
-      58.00228571428572, 3.1432285714285717, 2509.0171428571425, 1747.2428571428572, 1309.7742857142857,
+      2236.152857142857, 145.0452857142857, 218.56071428571428, 79.74571428571429, 34.92642857142857,
+      194.59642857142856, 12.274285714285714, 1255.9071428571428, 15.475, 436.24285714285713, 10.58,
+      552.6571428571428, 102.37142857142858, 232.07142857142858, 5478.528571428571, 16.99642857142857,
+      1728.314285714286, 21.351142857142857, 1.839357142857143, 2.240357142857143, 58.05571428571428,
+      3.1014285714285714, 2532.328571428571, 1798.142857142857, 1297.7,
     ],
   ]
   for (const larger of [true, false])
@@ -468,14 +472,14 @@ test('dairy-free list checks ingredients and pre-workout servings use the chosen
   assert.ok(read('sw.js').includes('./images/options.webp'))
   assert.deepEqual(
     plain(run("recipeList({group:'Pre-workout'}).filter(({m})=>dairyFree(m)).map(({m})=>m.id)")),
-    ['s9', 's10', 'l11', 'l12'],
+    ['s9', 's14', 's10', 'l11', 'l12'],
   )
   assert.ok(
     run(
       "recipeList({group:'Dairy-free'}).every(({m})=>!['milk','milk1','cream','yog','skyr'].some(k=>m.q[k]))",
     ),
   )
-  near(run("splitToast(timingChoice('s7',day('2026-12-14')).m).before[2]"), 35.475)
+  near(run("timedParts(timingChoice('s7',day('2026-12-14')).m).before[2]"), 35.475)
   assert.equal(run("timingChoice('s6',day('2026-12-14')).m.q.corn"), 40)
   assert.equal(run("grams('milkSoy',300)"), '300 ml')
   assert.equal(run("weekTotals('2026-12-14').qty.salmon"), 580)
@@ -494,4 +498,71 @@ test('calorie review uses only finished days and needs three measurements per in
   assert.equal(window.intervals[0].count, 1)
   near(window.intervals[0].avg, run("nutritionStats('2026-12-14').logged[0]"))
   assert.equal(window.intervals[1].avg, null)
+})
+
+test('quick bites split all nutrients once, including soy alternatives', () => {
+  const { run } = runtime()
+  assert.ok(read('sw.js').includes('./images/quick-bites.webp'))
+  for (const dairy of ['yog', 'skyr'])
+    for (const free of [true, false])
+      for (const id of ['s13', 's11', 's12', 's9', 's7']) {
+        if (free && id === 's7') continue
+        const { m, split, isFree } = run(
+          "(()=>{state.dairy='" +
+            dairy +
+            "';const m=timingChoice('" +
+            id +
+            "',day('2026-12-14')," +
+            free +
+            ').m;return {m,split:timedParts(m),isFree:dairyFree(m)}})()',
+        )
+        assert.equal(isFree, free || id === 's9')
+        if (free) assert.equal(m.q.milkSoy, 300)
+        m.v.forEach((x, i) => near(split.before[i] + split.later[i], x))
+        if (id === 's13') assert.match(split.nowFood, /250 ml orange juice/)
+      }
+})
+test('time suggestions account for the gap, a logged meal and the selected date', () => {
+  const { run } = runtime()
+  const suggest = (time, free = false) =>
+    run("fuelSuggestion('2026-12-14','" + time + "'," + free + ",'2026-12-14','12:30')")
+  assert.equal(suggest('12:29').m, undefined)
+  assert.equal(suggest('12:42').m, undefined)
+  assert.equal(suggest('12:55').m.id, 's13')
+  assert.equal(suggest('13:10').m.id, 's7')
+  assert.equal(suggest('18:00').m.id, 's6')
+  assert.equal(suggest('13:35', true).m.id, 's14')
+  run(
+    "state.dates['2026-12-14']={1:{id:'l1',done:true,portionVersion:2,dairy:'skyr',swaps:buildMeal('l1').map}}",
+  )
+  assert.equal(suggest('12:55').m, undefined)
+  assert.equal(suggest('15:45').m.id, 's7')
+  run(
+    "state.dates['2026-12-14'][2]={id:'s2',done:true,portionVersion:2,dairy:'skyr',swaps:buildMeal('s2').map}",
+  )
+  assert.equal(suggest('18:00').m, undefined)
+})
+test('a day switch preserves customised and logged food, old backups, and usual times', async () => {
+  const { run } = runtime()
+  run(
+    "const k='2026-12-14';const manual={id:'s5',done:false,swaps:{},size:compactSize(125,{})};state.dates[k]={2:manual};const choice=timingChoice('s13',day(k),true); const plan=fuelStateFor(k,'07:00',choice.m,k,'06:43');state.fuelDays[k]=plan.schedule;state.dates[k][2]=plan.slot",
+  )
+  assert.equal(run('mealTime(k,day(k)[2])'), '06:43')
+  assert.equal(run('eatingOrder(k,day(k))[0].i'), 2)
+  assert.equal(run("mealTime('2026-12-15',day('2026-12-15')[2])"), '16:00')
+  const { data } = await run('encodeBackup(state).then(decodeBackup)')
+  assert.equal(data.fuelDays[monday].time, '07:00')
+  assert.equal(data.fuelDays[monday].rest.id, 's5')
+  assert.deepEqual(plain(run('fuelStateFor(k,null).slot')), plain(run('manual')))
+  run('state.dates[k][2].done=true')
+  assert.equal(run('fuelStateFor(k,null).slot.id'), 's13')
+  assert.equal(run("fuelStateFor(k,'17:25',buildMeal('s6')).slot.id"), 's13')
+  assert.deepEqual(plain(run('readState({ ...defaults(),fuelDays:undefined }).fuelDays')), {})
+  for (const bad of [
+    "{[k]:{time:'25:30'}}",
+    "{invalid:{time:'12:23'}}",
+    "{[k]:{time:'12:10',from:'15:00'}}",
+    "{[k]:{time:'12:10',rest:{id:'miss',done:false}}}",
+  ])
+    assert.throws(() => run('readState({...defaults(),fuelDays:' + bad + '})'))
 })
