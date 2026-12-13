@@ -36,7 +36,7 @@ const DATA={
    "milk": 450,
    "kiwi": 80,
    "yog": 55,
-   "nut": 15
+   "nut": 10
   },
   "l1": {
    "thigh": 200,
@@ -104,7 +104,7 @@ const DATA={
    "thigh": 150,
    "wrap": 80,
    "corn": 20,
-   "oil": 5,
+   "oil": 3,
    "cabbage": 90,
    "carrot": 70,
    "yog": 50,
@@ -128,7 +128,7 @@ const DATA={
    "pepper": 70,
    "onion": 15,
    "garlic": 5,
-   "oil": 5
+   "oil": 3
   },
   "d5": {
    "salmon": 150,
@@ -155,7 +155,7 @@ const DATA={
   "d6": {
    "beef": 200,
    "potato": 325,
-   "oil": 8,
+   "oil": 3,
    "garlic": 5,
    "cabbage": 150,
    "pepper": 80
@@ -168,7 +168,7 @@ const DATA={
    "pepper": 80,
    "onion": 20,
    "soy": 10,
-   "oil": 5
+   "oil": 3
   },
   "d7": {
    "thigh": 175,
@@ -287,7 +287,7 @@ const DATA={
    "yog": 65,
    "lemon": 15,
    "garlic": 5,
-   "oil": 4
+   "oil": 2
   },
   "s4": {
    "mango": 120,
@@ -369,7 +369,7 @@ const DATA={
    "yog": 200
   },
   "s12": {
-   "bagel": 90,
+   "bagel": 85,
    "honey": 15,
    "yog": 100
   },
@@ -744,11 +744,11 @@ const DATA={
    8
   ],
   "bagel": [
-   293,
-   9.8,
-   42.6,
-   8.5,
-   4
+   282,
+   8.1,
+   55.5,
+   2.1,
+   3
   ],
   "juice": [
    43,
@@ -756,6 +756,13 @@ const DATA={
    9.6,
    0.2,
    0
+  ],
+  "oldBagel": [
+   293,
+   9.8,
+   42.6,
+   8.5,
+   4
   ]
  },
  "week": [
@@ -806,7 +813,7 @@ const DATA={
   "yog": 1810,
   "oats": 505,
   "berry": 465,
-  "nut": 75,
+  "nut": 70,
   "thigh": 1175,
   "rice": 300,
   "cucumber": 260,
@@ -814,7 +821,7 @@ const DATA={
   "cabbage": 520,
   "garlic": 45,
   "lemon": 85,
-  "oil": 76,
+  "oil": 63,
   "milk": 2500,
   "egg": 880,
   "kiwi": 480,
@@ -889,8 +896,9 @@ const DATA={
   "jam": "https://www.matvaretabellen.no/jordbaersyltetoy/",
   "milkSoy": "https://www.matvaretabellen.no/soyabasert-drikke-med-kalsium-og-vitaminer-vit-b2-vit-b12-vit-d-usotet/",
   "dates": "https://www.matvaretabellen.no/daddel-torket/",
-  "bagel": "https://www.matvaretabellen.no/bagels-hjemmelaget/",
-  "juice": "https://www.matvaretabellen.no/appelsinjuice-fra-konsentrat/"
+  "bagel": "https://www.hatting.no/alle-vare-produkter/bagels/",
+  "juice": "https://www.matvaretabellen.no/appelsinjuice-fra-konsentrat/",
+  "oldBagel": "https://www.matvaretabellen.no/bagels-hjemmelaget/"
  },
  "meals": {
   "b1": [
@@ -1101,8 +1109,9 @@ const DATA={
   "jam": "Strawberry jam",
   "milkSoy": "Unsweetened fortified soy drink",
   "dates": "Dried dates, pitted",
-  "bagel": "Plain bagel",
-  "juice": "Orange juice from concentrate"
+  "bagel": "Hatting plain bagel",
+  "juice": "Orange juice from concentrate",
+  "oldBagel": "Bagel (previous estimate)"
  },
  "legacy": {
   "b1": {
@@ -1341,7 +1350,8 @@ const DATA={
   "milkSoy": 33,
   "dates": 160,
   "bagel": 145,
-  "juice": 32
+  "juice": 32,
+  "oldBagel": 145
  },
  "micros": {
   "thigh": [
@@ -2467,26 +2477,26 @@ const DATA={
    11
   ],
   "bagel": [
-   6,
-   0.7,
-   63,
-   1.4,
-   34,
    0.1,
-   45,
-   4,
+   0,
+   16,
    1,
-   177,
-   1.2,
-   43,
-   0.8,
-   0.24,
+   30,
+   0,
+   28,
+   1,
+   1,
+   158,
+   0.9,
+   0,
+   0.9,
+   0.21,
+   0.06,
+   2.9,
    0.09,
-   3,
-   0.1,
-   145,
-   210,
-   486
+   101,
+   120,
+   480
   ],
   "juice": [
    1,
@@ -2509,6 +2519,28 @@ const DATA={
    16,
    30,
    3
+  ],
+  "oldBagel": [
+   6,
+   0.7,
+   63,
+   1.4,
+   34,
+   0.1,
+   45,
+   4,
+   1,
+   177,
+   1.2,
+   43,
+   0.8,
+   0.24,
+   0.09,
+   3,
+   0.1,
+   145,
+   210,
+   486
   ]
  },
  "origMethods": {
@@ -2603,7 +2635,8 @@ const DATA={
   "nordic": "https://www.helsedirektoratet.no/rapporter/referanseverdier-for-energi-og-naeringsstoffer/anbefalinger-om-energi-og-naeringsstoffer-ved-planlegging-av-kosthold/vitaminer-og-mineraler",
   "wrap": "https://www.matvaretabellen.no/tortilla-wraps-burrito-hvetemel/",
   "milk1": "https://www.matvaretabellen.no/lettmelk-1-0-fett-laktosefri/",
-  "upper": "https://www.helsedirektoratet.no/rapporter/referanseverdier-for-energi-og-naeringsstoffer/vurdering-av-inntak-av-naeringsstoffer-i-kostholdsundersokelser/vitaminer-og-mineraler"
+  "upper": "https://www.helsedirektoratet.no/rapporter/referanseverdier-for-energi-og-naeringsstoffer/vurdering-av-inntak-av-naeringsstoffer-i-kostholdsundersokelser/vitaminer-og-mineraler",
+  "bagel": "https://www.matvaretabellen.no/rundstykke-fint-kjopt/"
  },
  "rates": {
   "salmon": "https://meny.no/varer/fisk-skalldyr/fisk/laks",
@@ -2701,8 +2734,9 @@ const DATA={
   "jam": 0,
   "milkSoy": 0,
   "dates": 0,
-  "bagel": 40,
-  "juice": 0
+  "bagel": 0,
+  "juice": 0,
+  "oldBagel": 40
  },
  "sources": {
   "d9": "https://www.bbcgoodfood.com/recipes/orange-chicken-sauce",
@@ -2718,49 +2752,27 @@ const DATA={
   "s4": "https://www.tine.no/oppskrifter/drikke/kalde-drikker/proteinsmoothie-med-gresk-yoghurt-og-mango",
   "s5": "https://www.bbcgoodfood.com/recipes/breakfast-banana-split"
  },
- "larger": {
-  "b1": {
-   "oats": 90
-  },
-  "b2": {
-   "oats": 95
-  },
-  "b3": {
-   "oats": 70
-  },
-  "l1": {
-   "rice": 100
-  },
-  "l3": {
-   "rice": 105
+ "v2Weights": {
+  "l4": {
+   "oil": 5
   },
   "l5": {
-   "pasta": 105
-  },
-  "s6": {
-   "corn": 40
-  },
-  "s7": {
-   "banana": 120,
-   "honey": 15
-  },
-  "s4": {
-   "banana": 120
-  },
-  "d2": {
-   "potato": 310
-  },
-  "l7": {
-   "rice": 70
-  },
-  "d4": {
-   "pasta": 105
+   "oil": 5
   },
   "d6": {
-   "potato": 425
+   "oil": 8
   },
-  "s8": {
-   "bread": 65
+  "l7": {
+   "oil": 5
+  },
+  "d11": {
+   "oil": 4
+  },
+  "s3": {
+   "nut": 15
+  },
+  "s12": {
+   "bagel": 90
   }
  }
 };

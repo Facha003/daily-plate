@@ -74,8 +74,12 @@ function notify(msg, undo) {
   }, 4500)
 }
 function changeMeal(k, i, update, msg, time) {
-  const prevTiming = state.fuelDays[k]
-  if (time) state.fuelDays[k] = fuelStateFor(k, time).schedule
+  const prevTiming = state.fuelDays[k],
+    prevTime = state.lastFuelTime
+  if (time) {
+    state.fuelDays[k] = fuelStateFor(k, time).schedule
+    state.lastFuelTime = time
+  }
   let prev = state.dates[k]?.[i]
   state.dates[k] ??= {}
   state.dates[k][i] = update
@@ -84,6 +88,7 @@ function changeMeal(k, i, update, msg, time) {
   render()
   notify(msg, () => {
     if (time) {
+      state.lastFuelTime = prevTime
       if (prevTiming) state.fuelDays[k] = prevTiming
       else delete state.fuelDays[k]
     }
@@ -100,7 +105,7 @@ function toggle(i) {
     {
       id: m.id,
       size: m.size,
-      portionVersion: 2,
+      portionVersion: 3,
       done: !m.done,
       dairy: m.done ? null : m.dairy,
       swaps: m.done ? (m.old ? {} : m.custom) : m.map,
@@ -443,7 +448,6 @@ document.addEventListener('submit', (e) => {
       return
     }
     state.kcal = kcal
-    state.larger = data.get('portions') === 'large'
     state.times = times
     state.dairy = data.get('dairy')
     state.lowSun = data.get('sun') === 'low'
@@ -512,8 +516,11 @@ document.addEventListener('click', (e) => {
     return
   }
   switch (a) {
-    case 'preset':
-      previewEnergy(i)
+    case 'datesAmount':
+      setDatesAmount(i)
+      break
+    case 'lunchPick':
+      openLunchChoice(p)
       break
     case 'microMode':
       microPlan = !!i

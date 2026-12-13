@@ -11,7 +11,7 @@ function timingNote(m) {
  <p><b>After</b> · ${split.laterFood}<br>${num(split.later[0])} kcal · ${num(split.later[1])} g protein</p>
  <p>Check off once after both parts.</p>`
      : ''
- }<p>${guide.tip}</p></div>`
+ }<p>${m.q.oldBagel ? 'Logged with the previous homemade bagel estimate.' : m.id === 's11' && m.q.dates <= 50 ? 'Sip water alongside. If the dates feel heavy, try Banana & orange juice.' : guide.tip}</p>${datesButtons(m)}</div>`
 }
 function timingCard(ms) {
   const saved = state.fuelDays[sel],
@@ -40,12 +40,42 @@ function dayToggle() {
     btn('Cancel', 'close', '', 'ghost') + btn('Rest day', 'restDay'),
   )
 }
-function startSuggestion() {
-  if (sel === today) {
-    const t = minuteOfDay(clock())
-    if (t >= 16 * 60) return timeText(Math.min(t + 60, 1439))
+function setDatesAmount(g) {
+  if (!draft || draft.id !== 's11' || draft.original.done || draft.preview || ![50, 70].includes(g))
+    return
+  const pct = draft.size?.pct || 100,
+    grams = { ...draft.size?.grams }
+  if (g === scaledGrams(DATA.r.s11.dates, pct)) delete grams.dates
+  else grams.dates = g
+  draft.size = compactSize(pct, grams)
+  persistDraft()
+  showMeal()
+}
+function datesButtons(m) {
+  if (m.id !== 's11' || m.done || draft?.preview) return ''
+  return `<div class="datesChoice" role="group" aria-label="Dates portion"><b>Dates</b>${[50, 70].map((g) => `<button data-a="datesAmount:${g}" aria-pressed="${m.q.dates === g}">${g} g</button>`).join('')}</div>`
+}
+function lunchSuggestion() {
+  const choices = lunchChoices(sel, fuelEdit.time, fuelEdit.free)
+  if (!choices.length) return ''
+  const lunch = day(sel)[1]
+  const intro =
+    choices.length > 1
+      ? 'If you prefer a lighter lunch, preview a swap.'
+      : 'If this feels heavy before training, preview a lighter lunch.'
+  return `<section class="lunchSuggestion"><b>Lunch · ${state.times[1]}</b>
+  <p class="small">${lunch.name} · ${Number(lunch.v[3].toFixed(1))} g fat · ${Number(lunch.v[4].toFixed(1))} g fibre. ${intro}</p>
+  ${choices.map((m) => `<button data-a="lunchPick:${m.id}" class="cardbutton suggestion">${im(m.id, 'thumb')}<span class="grow"><b>${m.name}</b><span class="small">${Number(m.v[3].toFixed(1))} g fat · ${Number(m.v[4].toFixed(1))} g fibre</span><span class="preCaption">Preview swap</span></span>${svg('ChevronRight', 17)}</button>`).join('')}</section>`
+}
+function openLunchChoice(id) {
+  if (!fuelEdit?.active || fuelEdit.key !== sel) return
+  const m = lunchChoices(sel, fuelEdit.time, fuelEdit.free).find((item) => item.id === id)
+  if (!m) {
+    renderSuggestion()
+    return
   }
-  return '17:00'
+  selecting = 1
+  recipe(m.id, null, false, m.size, m)
 }
 function fuelImpact(m) {
   const ms = planned(sel),
@@ -56,7 +86,7 @@ function renderSuggestion() {
   const out = $('#fuelPreview')
   if (!out || !fuelEdit) return
   if (!validTime(fuelEdit.time)) {
-    out.innerHTML = '<p class="small">Choose your start time.</p>'
+    out.innerHTML = '<p class="small">Choose a start time for this date.</p>'
     return
   }
   const { m, reason, at } = fuelSuggestion(sel, fuelEdit.time, fuelEdit.free)
@@ -72,6 +102,7 @@ function renderSuggestion() {
      : ''
  }
  ${!m || !same ? `<button class="btn full ghost" data-a="saveTime">${saved ? 'Update time only' : 'Save time only'}</button>` : ''}
+ ${lunchSuggestion()}
  <p class="small footHint">Based on your usual meal times and checkmarks. This affects ${fmt(sel)} only.</p>`
 }
 function saveTiming(id) {

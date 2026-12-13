@@ -224,6 +224,7 @@ function goalNotes() {
  <p>Food only. Supplements, added salt, cooking losses and food outside your logged meals are excluded. Estimates use Matvaretabellen and package labels. * marks a partial value. Brands, cooking and rounding can change totals.</p>
  <p>Vitamin D uses ${state.lowSun ? 20 : 10} µg/day. You can change sun exposure in Preferences. B1 and B3 use the energy in the full plan. Milk uses 1 ml ≈ 1 g. Egg weights exclude shells.</p>
  <p><a href="${DATA.refs.nordic}" target="_blank" rel="noopener">Norwegian reference values</a> · <a href="${DATA.refs.upper}" target="_blank" rel="noopener">Upper levels</a></p>
+ <p>For the <a href="${DATA.urls.bagel}" target="_blank" rel="noopener">Hatting bagel</a>, energy, macros, fibre and salt come from the label. Other nutrients use a <a href="${DATA.refs.bagel}" target="_blank" rel="noopener">plain white roll</a> estimate.</p>
  <p>Similar foods used for some values include <a href="${DATA.refs.wrap}" target="_blank" rel="noopener">wheat wraps</a>, <a href="${DATA.refs.yog}" target="_blank" rel="noopener">Greek yoghurt</a> and lactose-free milk (<a href="${DATA.refs.milk}" target="_blank" rel="noopener">0.5%</a> or <a href="${DATA.refs.milk1}" target="_blank" rel="noopener">1%</a>).</p>
  ${textbtn('Preferences and food labels', 'prefs', 'Info')}</details>
  <details class="nutAbout"><summary>7 more nutrients without food data</summary>

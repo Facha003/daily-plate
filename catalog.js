@@ -2,7 +2,7 @@
 // Approximate total time. Overnight oats need additional chilling.
 const prepMinutes = {
   s11: 1,
-  s12: 4,
+  s12: 8,
   s13: 1,
   s14: 4,
   s9: 3,

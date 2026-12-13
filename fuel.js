@@ -13,7 +13,7 @@ const timingGuide = {
     lead: 25,
     slot: 2,
     after: ['yog'],
-    tip: 'Sip water alongside. Dates have fibre. Allow longer or try a smaller portion if they feel heavy.',
+    tip: 'If dates feel heavy this close to training, try 50 g or choose Banana & orange juice. Sip water alongside.',
   },
   s7: {
     time: '30–60 min',
@@ -34,7 +34,7 @@ const timingGuide = {
     lead: 60,
     slot: 2,
     after: ['yog'],
-    tip: 'The estimate uses a homemade bagel. Check the label and allow longer if it feels filling.',
+    tip: 'One Hatting bagel weighs 85 g. Check the label of your bagel.',
   },
   s14: {
     time: '45–60 min',
@@ -115,8 +115,36 @@ function timingChoice(id, ms, onlyFree = false) {
   const slot = !ms[target].done ? target : target === 1 && !ms[3].done ? 3 : null
   const soy = onlyFree && ['s11', 's12', 's13'].includes(id)
   const custom = soy ? { yog: 'milkSoy' } : {}
-  const m = sizedMeal(id, state.dairy, custom, soy ? compactSize(100, { yog: 300 }) : presetSize(id))
+  const m = sizedMeal(id, state.dairy, custom, soy ? compactSize(100, { yog: 300 }) : undefined)
   return { m: { ...m, custom }, slot, planned: false }
+}
+// Only suggest replacing an upcoming, unlogged lunch. These are optional comfort cues.
+function lunchChoices(k, time, free = false, currentDay = now(), currentTime = clock()) {
+  if (!validTime(time) || k < currentDay) return []
+  const ms = day(k),
+    lunch = ms[1]
+  if (lunch.done || lunch.id === 'l11' || lunch.id === 'l12') return []
+  const lunchAt = minuteOfDay(state.times[1])
+  const current = k === currentDay ? minuteOfDay(currentTime) : 0
+  if (current > lunchAt + 30) return []
+  const gap = minuteOfDay(time) - Math.max(lunchAt, current)
+  if (gap < 120 || gap >= 240) return []
+  const highFat = lunch.v[3] > 20,
+    highFibre = lunch.v[4] > 8
+  if (!highFat && !highFibre) return []
+  const ids = gap < 180 ? ['l11'] : ['l11', 'l12']
+  return ids
+    .map((id) => buildMeal(id))
+    .filter(
+      (m) =>
+        (!free || dairyFree(m)) &&
+        (!highFat || m.v[3] < lunch.v[3]) &&
+        (!highFibre || m.v[4] < lunch.v[4]),
+    )
+}
+function startSuggestion(k = sel, currentDay = now(), currentTime = clock()) {
+  const preferred = state.lastFuelTime || '17:00'
+  return k < currentDay || (k === currentDay && preferred <= currentTime) ? '' : preferred
 }
 // Meal times are preferences, not measured eating times. Do not infer a fast from missing checkmarks.
 function fuelSuggestion(k, time, free = false, currentDay = now(), currentTime = clock()) {
@@ -142,13 +170,14 @@ function fuelSuggestion(k, time, free = false, currentDay = now(), currentTime =
           ? Math.min(current, minuteOfDay(state.times[m.i]))
           : minuteOfDay(state.times[m.i]),
     }))
-    .filter((a) => a.at <= start && (a.m.done || a.at > current || k !== currentDay))
+    .filter((a) => a.at <= start && (a.m.done || a.at >= current || k !== currentDay))
     .sort((a, b) => b.at - a.at)
-  const clash = anchors.find((a) => !a.m.done && start - a.at < 60)
+  const clash = anchors.find((a) => !a.m.done && start - a.at < 120)
   const anchor = anchors.find((a) => a !== clash),
     gap = anchor ? start - anchor.at : Infinity
   const lead = clash
-    ? slots[clash.m.i] + ' is planned near your start. If you move it to later, try this. '
+    ? slots[clash.m.i] +
+      ' is close to training. If you save that meal for later, try this snack beforehand. '
     : anchor
       ? slots[anchor.m.i] +
         (anchor.m.done ? ' logged' : ' planned') +
@@ -165,7 +194,7 @@ function fuelSuggestion(k, time, free = false, currentDay = now(), currentTime =
   const recent = gap <= 240 && anchor.m.v[2] >= 45
   let id
   if (left <= 30) id = 's13'
-  else if (left < 55 || recent) id = free ? 's9' : 's7'
+  else if (left < 55 || recent || (clash && start - clash.at < 60)) id = free ? 's9' : 's7'
   else if (left < 60) id = free ? 's14' : 's4'
   else id = free ? (left < 90 ? 's14' : 's10') : 's6'
   const { m } = timingChoice(id, ms, free)
@@ -199,10 +228,12 @@ function fuelStateFor(k, time, meal, currentDay = now(), currentTime = clock()) 
   return { schedule, slot: { id: meal.id, size: meal.size, swaps: meal.custom || {}, done: false } }
 }
 function applyFuelDay(k, time, meal) {
-  const previous = state.fuelDays[k],
+  const previousTime = state.lastFuelTime,
+    previous = state.fuelDays[k],
     saved = state.dates[k]?.[2]
   const { schedule, slot } = fuelStateFor(k, time, meal)
-  const update = (value, food) => {
+  const update = (value, food, preferred) => {
+    state.lastFuelTime = preferred
     if (value) state.fuelDays[k] = value
     else delete state.fuelDays[k]
     if (food && Object.keys(food).length) {
@@ -214,6 +245,8 @@ function applyFuelDay(k, time, meal) {
   }
   selecting = null
   closeSheet()
-  update(schedule, slot)
-  notify(time ? 'Food plan saved for ' + fmt(k) : 'Rest day saved', () => update(previous, saved))
+  update(schedule, slot, time || previousTime)
+  notify(time ? 'Food plan saved for ' + fmt(k) : 'Rest day saved', () =>
+    update(previous, saved, previousTime),
+  )
 }

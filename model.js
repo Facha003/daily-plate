@@ -67,7 +67,8 @@ function grams(k, g) {
 const label = (k) => names[k][0].toUpperCase() + names[k].slice(1)
 const norsk = {
   dates: 'Tørkede dadler uten stein',
-  bagel: 'Lys bagel',
+  bagel: 'Hatting Bagels (85 g per stk.)',
+  oldBagel: 'Bagel (tidligere estimat)',
   juice: 'Appelsinjuice fra konsentrat',
   cakes: 'Riskaker uten salt',
   jam: 'Jordbærsyltetøy',
@@ -149,7 +150,8 @@ Object.assign(norsk, {
 })
 const short = {
   dates: 'dates',
-  bagel: 'bagel',
+  bagel: 'Hatting bagel',
+  oldBagel: 'bagel',
   juice: 'orange juice',
   cakes: 'rice cakes',
   jam: 'strawberry jam',
@@ -190,7 +192,7 @@ const signed = (x, d = '') => (Math.round(x) > 0 ? '+' : '') + Math.round(x) + d
 const groups = [
   ['Meat, seafood & eggs', 'thigh breast beef steak salmon cod shrimp egg'],
   ['Dairy & alternatives', 'yog skyr milk milk1 cream milkSoy'],
-  ['Grains & bread', 'rice white oats pasta wrap bun bread corn cakes bagel'],
+  ['Grains & bread', 'rice white oats pasta wrap bun bread corn cakes bagel oldBagel'],
   ['Nuts & chocolate', 'nut choc peanut'],
   [
     'Fruit & vegetables',

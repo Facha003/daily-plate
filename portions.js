@@ -17,14 +17,7 @@ function openPortion(reset = false) {
   if (!draft || draft.preview || draft.original.done) return
   const m = currentMeal()
   if (!reset) draft.learning = !!sheet.querySelector('.why[open]')
-  const size = reset
-    ? draft.original.base === m.id
-      ? withoutEdits(
-          presetSize(m.id),
-          Object.keys(m.map).filter((k) => m.map[k] !== k),
-        )
-      : undefined
-    : m.size
+  const size = reset ? undefined : m.size
   const pct = size?.pct || 100
   draft.edit = { original: m, anchors: {}, pct }
   for (const [role, g] of Object.entries(size?.grams || {})) draft.edit.anchors[role] = { g, pct }

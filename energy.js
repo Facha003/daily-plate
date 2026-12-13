@@ -1,10 +1,5 @@
 'use strict'
-// The chosen calorie target is independent of the menu. Recipes keep their original
-// weights so a saved serving remains reproducible, even after changing presets.
-function presetSize(id, larger = state.larger) {
-  if (!larger || !DATA.larger[id]) return
-  return compactSize(100, { ...DATA.larger[id] })
-}
+// The goal is independent of individually edited meals.
 const validTarget = (value) => Number.isInteger(value) && value > 0 && value <= 9999
 function energyDifference(kcal, target = state.kcal) {
   const delta = Math.round(kcal) - target
@@ -14,29 +9,19 @@ function energyDifference(kcal, target = state.kcal) {
 }
 function energyControls() {
   return `<section class="energySetup"><h3>Daily calorie target</h3>
- <p class="small">Choose portions for your usual week. You can also edit the target separately.</p>
- <input type="hidden" name="portions" value="${state.larger ? 'large' : 'standard'}">
- <div class="energyOptions">${[2200, 2350].map((k) => `<button type="button" data-a="preset:${k}" aria-pressed="${state.larger === (k === 2350)}"><strong>${num(k)} kcal</strong><span>${k === 2350 ? 'More carbs' : 'Standard'}</span></button>`).join('')}</div>
  <label class="goalInput">My target <span><input required type="number" inputmode="numeric" min="1" max="9999" step="1" name="kcal" value="${state.kcal}"> kcal</span></label>
  <div class="planForecast" aria-live="polite" id="goalPreview"></div>
- <p class="small">Presets change untouched meals only. More carbs adds oats, fruit, cereal, rice, potatoes or pasta. A custom number changes only the target. These are starting points. Your maintenance needs may differ.</p></section>`
+ <p class="small">Changing your goal leaves serving sizes alone. Use Adjust portion in a recipe to change the food.</p></section>`
 }
-function previewEnergy(preset) {
+function previewEnergy() {
   const f = $('#settings')
   if (!f) return
   const fields = f.elements
-  if (preset === 2200 || preset === 2350) {
-    fields.kcal.value = String(preset)
-    fields.portions.value = preset === 2350 ? 'large' : 'standard'
-    for (const b of f.querySelectorAll('.energyOptions button'))
-      b.setAttribute('aria-pressed', String(b.dataset.a === 'preset:' + preset))
-  }
-  const target = Number(fields.kcal.value),
-    larger = fields.portions.value === 'large'
+  const target = Number(fields.kcal.value)
   const start = view === 'progress' ? progressWeek : view === 'shop' ? shoppingWeek : monday(sel)
   const meals = Array.from({ length: 7 }, (_, j) => {
     const k = shift(start, j)
-    return withSavedFood(day(k, state.budget, larger, fields.dairy.value), k)
+    return withSavedFood(day(k, state.budget, fields.dairy.value), k)
   }).flat()
   const mean = sum(meals).map((n) => n / 7)
   $('#goalPreview').innerHTML =

@@ -16,7 +16,7 @@ const collection = {
       'A plain bagel gives the honey a sturdy base. Bagels vary a lot in size and fat content. Weigh yours and check the pack.',
     swaps: { honey: ['jam'], yog: ['skyr', 'milkSoy'] },
     steps: () => [
-      'Slice the bagel and toast the cut sides until just golden.',
+      'Bake the bagel as directed on the pack. For a frozen Hatting bagel, air fry at 190°C for 4-6 minutes. Let it rest briefly, then slice.',
       'Spread the {honey} over both halves. Pack them together for the journey.',
       'Have the chilled {yog} later.',
     ],

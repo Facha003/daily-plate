@@ -8,13 +8,14 @@ Daily Plate opens on today's meals. Check off food, change a portion, swap ingre
 
 In Safari, tap **Share → Add to Home Screen**, enable **Open as Web App** and tap **Add**. Launch it from the icon while online so the offline files can finish loading. After an update, close and reopen the app while connected.
 
-- Open **Today → Edit target**. The default 2,350 kcal preset provides more carbs. Tap 2,200 for standard portions. Either preset previews the selected week before you save. Only untouched meals change. Typing a custom target changes the comparison without resizing food.
+- The default week averages about **2,200 kcal and 151 g protein per day** with Skyr. Use **Edit target** on Today for a custom comparison. Changes to the target leave serving sizes alone. The menu has four meals per day.
+- The training time starts with your last saved choice or 17:00. If that time has already passed on the selected day, enter a time. When lunch is within two to four hours of training, you may see a lighter lunch suggestion. Tap it for a preview and confirm to replace lunch. The date portion buttons change only the dates in the snack.
 - **Progress → Calorie review** compares two seven-day periods. Each food average counts only fully logged days. A weight comparison needs three or more measurements per period.
 - On **Today**, pick a date and tap the switch beside **Pre-workout meals**. Set the start time and preview a snack. **Use snack & save time** replaces the existing snack and updates your shopping list. You can also save only the time. Switch back to a rest day to restore the previous unlogged snack. Logged food stays in place.
 - Tap **Pre-workout meals** to browse the 12 choices by time or filter for dairy-free options. For a split snack, check it off once after both parts. The app uses your usual meal times and checkmarks to estimate gaps. It does not record the time you actually ate. Each training time applies to one date and stays on your device with your food data. It is included in backups.
 - Tap the scale on **Today** for morning weight and weekly waist. Choose a day in **Progress** to edit a measurement.
 - Open a recipe and tap **Adjust portion**. Pick a percentage from 25% to 250% or enter specific grams or millilitres. Commas and decimal points both work. Review the change before applying it. For a logged meal, undo the log before editing and log it again afterwards.
-- Changing one ingredient resets its individual weight to the replacement's scaled serving. Other edits stay in place. **Reset** in the portion editor restores the plan preset for unchanged ingredients of the scheduled meal and standard amounts for substitutes.
+- Changing one ingredient resets its individual weight to the replacement's scaled serving. Other edits stay in place. **Reset** in the portion editor restores the standard serving for your chosen ingredients.
 - Open **Why this meal?** to learn how ingredients work together. Go to **Recipes → Build a plate** to try a combination and tap the heart to save that version. Catalogue edits affect your day only once assigned to a meal.
 - In **Nutrition**, switch between **Planned** (default) and **Logged**. Open **Vitamin D** to compare a supplement temporarily. Tap a bar to see the foods contributing to it. Numbers are estimates. Photos illustrate the dishes.
 
@@ -36,7 +37,7 @@ Static HTML, CSS and JavaScript with no build step. Serve this folder from local
 
 - `menu.js` holds the data. `model.js`, `meals.js` and `nutrition.js` handle units, recipe composition and totals.
 - `portions.js`, `recipes.js`, `guide.js` and `plate.js` handle recipe interactions. `nutrition-view.js` renders the nutrition screens.
-- `energy.js` handles calorie targets, serving presets and review periods. `fuel.js` handles meal timing and split portions. `timing.js` displays the suggestions, time controls and preview.
+- `energy.js` handles calorie targets and review periods. `fuel.js` handles meal timing and split portions. `timing.js` displays the suggestions, time controls and preview.
 - `storage.js` validates and saves progress. `checkin.js` handles measurements. `app.js` connects screens and actions.
 
 ## Tests

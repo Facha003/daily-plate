@@ -88,6 +88,7 @@ function composeMeal(
     locked = false,
     old = false,
     budget,
+    previousBagel = false,
     weights = DATA.r[id],
     size,
   } = {},
@@ -96,6 +97,7 @@ function composeMeal(
 
   const map = choiceMap(id, dairy, swaps, locked, budget),
     q = {}
+  if (previousBagel) map.bagel = 'oldBagel'
   if (old) {
     Object.assign(q, DATA.legacy[id])
     if (dairy === 'skyr' && q.yog) {
@@ -165,21 +167,25 @@ function amounts(id, dairy) {
 function metrics(id, dairy) {
   return buildMeal(id, dairy).v
 }
-function day(k, budget, larger = state.larger, dairy = state.dairy) {
+function day(k, budget, dairy = state.dairy) {
   return DATA.week[dow(k)].map((base, i) => {
     let item = state.dates[k]?.[i] || {},
       id = item.id || base
     let old = !!(item.done && !item.swaps && id !== 'plate')
-    const weights =
-      item.done && !item.portionVersion ? { ...DATA.r[id], ...DATA.previousWeights[id] } : DATA.r[id]
+    // Prior logs retain their original quantities, including individual overrides.
+    const historic = item.done && item.portionVersion !== 3
+    const weights = historic
+      ? { ...DATA.r[id], ...DATA.v2Weights[id], ...(!item.portionVersion && DATA.previousWeights[id]) }
+      : DATA.r[id]
     const meal = composeMeal(id, {
+      previousBagel: historic && id === 's12',
       dairy: item.dairy || dairy,
       swaps: item.swaps,
       locked: !!item.done,
       old,
       budget,
       weights,
-      size: item.id ? item.size : presetSize(id, larger),
+      size: item.size,
     })
     return { ...meal, base, i, done: !!item.done, custom: item.swaps || {} }
   })

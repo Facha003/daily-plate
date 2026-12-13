@@ -16,8 +16,7 @@ const defaults = () => ({
   times: ['08:00', '12:30', '16:00', '19:00'],
   dairy: 'skyr',
   lowSun: false,
-  kcal: 2350,
-  larger: true,
+  kcal: 2200,
 })
 let state = defaults(),
   persistent = true,
@@ -72,8 +71,8 @@ function readMeal(x) {
     meal.dairy = x.dairy
   }
   if (x.portionVersion !== undefined) {
-    requireData([1, 2].includes(x.portionVersion))
-    if (x.portionVersion === 2) meal.portionVersion = 2
+    requireData([1, 2, 3].includes(x.portionVersion))
+    if (x.portionVersion >= 2) meal.portionVersion = x.portionVersion
   }
   if (x.swaps !== undefined) meal.swaps = checkedSwaps(x.id, x.swaps)
   else
@@ -82,7 +81,7 @@ function readMeal(x) {
         !x.size &&
         (!x.done || (!x.portionVersion && Object.hasOwn(DATA.legacy, x.id))),
     )
-  if (x.done && x.portionVersion === 2)
+  if (x.done && x.portionVersion >= 2)
     requireData(Object.keys(meal.swaps || {}).length === Object.keys(DATA.r[x.id]).length)
   if (x.size !== undefined) meal.size = validSize(x.id, x.size, meal.swaps)
   // Hidden legacy fields remain round-trippable.
@@ -112,7 +111,8 @@ function readState(v) {
   }
   if (v.larger !== undefined) {
     requireData(typeof v.larger === 'boolean')
-    out.larger = v.larger
+    // Import the retired preset once while preserving other custom targets.
+    if (v.kcal === 2350) out.kcal = 2200
   }
   if (v.lowSun !== undefined) {
     requireData(typeof v.lowSun === 'boolean')
@@ -177,6 +177,13 @@ function readState(v) {
       }
       out.fuelDays[k] = value
     }
+  }
+  if (v.lastFuelTime !== undefined) {
+    requireData(validTime(v.lastFuelTime))
+    out.lastFuelTime = v.lastFuelTime
+  } else if (Object.keys(out.fuelDays).length) {
+    // Older backups have no save timestamp. Use the last inserted date as a fallback.
+    out.lastFuelTime = Object.values(out.fuelDays).at(-1).time
   }
   if (v.extraFood !== undefined)
     for (const [day, mode] of pairs(v.extraFood))

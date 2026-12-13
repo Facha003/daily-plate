@@ -292,15 +292,6 @@ function editMeal(k, to) {
   // Unlogged meals can retain a complete ingredient map. Clear only weights for roles that really changed.
   const changed = Object.keys(before).filter((role) => before[role] !== after[role])
   draft.size = withoutEdits(draft.size, changed)
-  const preset = original.base === id ? presetSize(id) : undefined
-  if (preset) {
-    const pct = draft.size?.pct || 100
-    const grams = { ...draft.size?.grams }
-    for (const role of changed) {
-      if (role === after[role] && preset.grams[role]) grams[role] = scaledGrams(preset.grams[role], pct)
-    }
-    draft.size = compactSize(pct, grams)
-  }
   if (id === 'plate') draft.custom = buildMeal(id, original.dairy, draft.custom).map
   persistDraft()
   showMeal()

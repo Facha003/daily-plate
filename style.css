@@ -3516,34 +3516,6 @@ button.sourceLine b {
 .energySetup {
   margin-bottom: 20px;
 }
-.energyOptions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin: 14px 0;
-}
-.energyOptions button {
-  color: var(--ink);
-  background: #fff;
-  border: 1px solid var(--edge);
-  border-radius: 15px;
-  display: grid;
-  gap: 5px;
-  justify-items: center;
-  padding: 13px 4px;
-  line-height: 1.25;
-}
-.energyOptions button[aria-pressed='true'] {
-  background: var(--green);
-  border-color: var(--green);
-  color: #fff;
-}
-.energyOptions button span {
-  font-size: 0.84rem;
-}
-.energyOptions button[aria-pressed='true'] span {
-  color: var(--lime);
-}
 .goalInput,
 .goalInput span {
   display: flex;
@@ -3795,4 +3767,38 @@ button.sourceLine b {
     width: 44px;
     height: 44px;
   }
+}
+
+.lunchSuggestion {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--edge);
+}
+.lunchSuggestion .preCaption {
+  margin: 4px 0 0;
+}
+.datesChoice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.datesChoice b {
+  margin-right: auto;
+}
+.datesChoice button {
+  font-size: 0.92rem;
+  padding: 0 10px;
+  min-width: 66px;
+  min-height: 44px;
+  font-weight: 650;
+  border-radius: 12px;
+  background: white;
+  border: 1px solid var(--edge);
+}
+.datesChoice button[aria-pressed='true'] {
+  color: white;
+  background: var(--green);
+  border-color: var(--green);
 }
