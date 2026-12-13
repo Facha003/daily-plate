@@ -1,6 +1,10 @@
 'use strict'
 // Approximate total time. Overnight oats need additional chilling.
 const prepMinutes = {
+  s9: 3,
+  s10: 5,
+  l12: 25,
+  b7: 25,
   s6: 3,
   s7: 5,
   s8: 12,
@@ -40,6 +44,10 @@ const prepMinutes = {
   quick: 2,
 }
 const featuredNutrient = {
+  s9: 2,
+  s10: 2,
+  l12: 8,
+  b7: 7,
   s6: 2,
   s7: 9,
   s8: 8,
@@ -89,6 +97,7 @@ const tags = [
   'Dinner',
   'Snack',
   'No cook',
+  'Dairy-free',
 ]
 const defaultFilters = () => ({ cost: 0, protein: 0, time: 0, kcal: 0 })
 let filters = defaultFilters(),
@@ -106,7 +115,7 @@ function prepTime(m) {
 }
 const timeLabel = (m) => (Number.isFinite(prepTime(m)) ? prepTime(m) + ' min' : 'Overnight')
 const noCooking = (m) =>
-  ['quick', 'b2', 's2', 's3', 's4', 's6'].includes(m.id) || (m.id === 's5' && !m.q.choc)
+  ['quick', 'b2', 's2', 's3', 's4', 's6', 's9', 's10'].includes(m.id) || (m.id === 's5' && !m.q.choc)
 const libraryKey = (text) =>
   searchKey(text)
     .replace(/[^a-z0-9]+/g, ' ')
@@ -131,7 +140,12 @@ const keywords = {
   d7: 'air fryer airfryer',
 }
 const byNutrient = (mode) => (mode.startsWith('micro-') ? Number(mode.slice(6)) : null)
+function dairyFree(m) {
+  return !['skyr', 'yog', 'milk', 'milk1', 'cream'].some((k) => m.q[k])
+}
 function inCategory(m, group) {
+  if (group === 'Dairy-free') return dairyFree(m)
+  if ((group === 'Mains' || group === 'Lunch') && m.id === 'b7') return true
   if (group === 'Pre-workout') return !!timingGuide[m.id]
   if (group === 'All') return true
   if (group === 'New') return !!collection[m.id]
@@ -151,7 +165,11 @@ function recipeList({
     m: sizedMeal('plate', state.dairy, a, a.size),
     index,
   }))
-  const menu = [...photoOrder, ...ids.filter((id) => id !== 'plate' && !collection[id])]
+  const menu = [
+    ...optionPhotos,
+    ...photoOrder.filter((id) => !optionPhotos.includes(id)),
+    ...ids.filter((id) => id !== 'plate' && !collection[id]),
+  ]
   const terms = libraryKey(text).split(' ').filter(Boolean)
   const focus = byNutrient(sort)
   const list = [...saved, ...menu.map((id) => ({ m: buildMeal(id) }))].filter(({ m }) => {
@@ -170,6 +188,7 @@ function recipeList({
         m.name,
         types(m.id),
         keywords[m.id],
+        dairyFree(m) ? 'dairy free dairyfree melkefri' : '',
         timingGuide[m.id] ? 'pre workout preworkout før trening gym' : '',
         q.salmon && q.pasta ? 'laksepasta' : '',
         q.salmon && q.wrap ? 'laksetaco' : '',
@@ -292,7 +311,7 @@ function catalogCards(rows) {
     .join('')
   return (
     cards +
-    '<p class="small libFoot">Estimated times and food costs per serving. * Some nutrient values are missing. Overnight oats take 5 minutes to mix, then chill overnight.</p>'
+    '<p class="small libFoot">Estimated times and food costs per serving. Dairy-free uses the listed ingredients. Check packaged foods for milk. * Some nutrient values are missing. Overnight oats take 5 minutes to mix, then chill overnight.</p>'
   )
 }
 const activeFilters = () => Object.values(filters).filter(Boolean).length

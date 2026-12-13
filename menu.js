@@ -331,6 +331,38 @@ const DATA={
    "oil": 5,
    "honey": 12,
    "lemon": 10
+  },
+  "s9": {
+   "cakes": 24,
+   "jam": 20,
+   "banana": 90,
+   "milkSoy": 300
+  },
+  "s10": {
+   "mango": 100,
+   "banana": 80,
+   "milkSoy": 300,
+   "oats": 25
+  },
+  "l12": {
+   "wrap": 80,
+   "breast": 190,
+   "cabbage": 65,
+   "pepper": 60,
+   "carrot": 45,
+   "soy": 10,
+   "garlic": 5,
+   "oil": 6,
+   "honey": 15,
+   "lemon": 10
+  },
+  "b7": {
+   "potato": 200,
+   "egg": 165,
+   "spinach": 85,
+   "pepper": 75,
+   "oil": 5,
+   "bread": 45
   }
  },
  "db": {
@@ -662,6 +694,27 @@ const DATA={
    13.1,
    51.8,
    5
+  ],
+  "cakes": [
+   340,
+   8,
+   67.9,
+   3,
+   5
+  ],
+  "jam": [
+   174,
+   0.2,
+   42.6,
+   0.1,
+   0.8
+  ],
+  "milkSoy": [
+   32,
+   3.7,
+   0.3,
+   1.8,
+   0
   ]
  },
  "week": [
@@ -673,7 +726,7 @@ const DATA={
   ],
   [
    "b2",
-   "l2",
+   "b7",
    "s6",
    "d2"
   ],
@@ -698,49 +751,49 @@ const DATA={
   [
    "b3",
    "l6",
-   "s8",
+   "s4",
    "d6"
   ],
   [
    "b3",
    "l7",
    "s3",
-   "d7"
+   "d11"
   ]
  ],
  "qty": {
-  "yog": 1755,
+  "yog": 1890,
   "oats": 505,
   "berry": 400,
   "nut": 45,
-  "thigh": 1500,
+  "thigh": 1175,
   "rice": 300,
-  "cucumber": 440,
-  "pepper": 540,
-  "cabbage": 590,
+  "cucumber": 260,
+  "pepper": 535,
+  "cabbage": 520,
   "garlic": 45,
-  "lemon": 70,
-  "oil": 77,
-  "milk": 2600,
-  "egg": 715,
-  "kiwi": 400,
-  "salmon": 450,
-  "potato": 1375,
-  "carrot": 850,
+  "lemon": 85,
+  "oil": 76,
+  "milk": 2500,
+  "egg": 825,
+  "kiwi": 320,
+  "salmon": 580,
+  "potato": 1300,
+  "carrot": 670,
   "honey": 28,
   "soy": 40,
-  "banana": 580,
+  "banana": 650,
   "choc": 20,
-  "wrap": 160,
-  "salsa": 90,
+  "spinach": 515,
+  "bread": 95,
+  "corn": 65,
   "beef": 400,
   "bun": 140,
   "ketchup": 35,
   "onion": 90,
-  "spinach": 300,
-  "corn": 65,
-  "pasta": 175,
-  "bread": 95
+  "wrap": 80,
+  "pasta": 255,
+  "mango": 120
  },
  "urls": {
   "thigh": "https://www.matvaretabellen.no/kylling-overlar-lar-uten-larklubbe-uten-skinn-ra/",
@@ -791,7 +844,10 @@ const DATA={
   "milk1": "https://www.tine.no/merkevarer/tine-laktosefri/produkter/tine-laktosefri-lettmelk-1fett-1%2C75L",
   "orange": "https://www.matvaretabellen.no/appelsin-ra/",
   "mango": "https://www.matvaretabellen.no/mango-ra/",
-  "peanut": "https://www.matvaretabellen.no/peanottsmor/"
+  "peanut": "https://www.matvaretabellen.no/peanottsmor/",
+  "cakes": "https://www.matvaretabellen.no/riskaker-usaltet/",
+  "jam": "https://www.matvaretabellen.no/jordbaersyltetoy/",
+  "milkSoy": "https://www.matvaretabellen.no/soyabasert-drikke-med-kalsium-og-vitaminer-vit-b2-vit-b12-vit-d-usotet/"
  },
  "meals": {
   "b1": [
@@ -807,16 +863,16 @@ const DATA={
    "Blend the {oats}, {banana}, {egg} and 35 g of the {yog}. Let the batter rest for 5 minutes. Brush a nonstick pan with {oil}. Cook small pancakes on medium heat until fully set on both sides. Serve with {berry} and the remaining {yog}."
   ],
   "s1": [
-   "Iced latte, eggs and kiwi",
-   "Boil the eggs until firm. Pour the {milk} over ice with optional espresso. Slice the {kiwi} and serve alongside."
+   "Decaf latte, eggs and kiwi",
+   "Boil the eggs until firm. Pour the {milk} over ice with optional decaf espresso. Slice the {kiwi} and serve alongside."
   ],
   "s2": [
    "Kiwi and almond pot",
-   "Top the {yog} with chopped {kiwi} and {nut}. Serve the {milk} cold or use it for a latte."
+   "Top the {yog} with chopped {kiwi} and {nut}. Serve the {milk} cold or use it for a decaf latte."
   ],
   "s3": [
-   "Kiwi crunch and a latte",
-   "Spoon the {yog} over chopped {kiwi} and sprinkle with {nut}. Use the {milk} for a latte or split it into two drinks."
+   "Kiwi crunch and decaf latte",
+   "Spoon the {yog} over chopped {kiwi} and sprinkle with {nut}. Use the {milk} for a decaf latte or split it into two drinks."
   ],
   "l1": [
    "Smoky garlic chicken bowl",
@@ -925,6 +981,18 @@ const DATA={
   ],
   "l11": [
    "Honey garlic chicken & rice"
+  ],
+  "s9": [
+   "Banana & jam rice cakes"
+  ],
+  "s10": [
+   "Mango oat smoothie"
+  ],
+  "l12": [
+   "Honey garlic chicken wraps"
+  ],
+  "b7": [
+   "Crispy potato & egg hash"
   ]
  },
  "names": {
@@ -973,7 +1041,10 @@ const DATA={
   "milk1": "lactose-free milk, 1%",
   "orange": "orange, peeled",
   "mango": "mango, peeled",
-  "peanut": "peanut butter"
+  "peanut": "peanut butter",
+  "cakes": "Unsalted rice cakes",
+  "jam": "Strawberry jam",
+  "milkSoy": "Unsweetened fortified soy drink"
  },
  "legacy": {
   "b1": {
@@ -1206,7 +1277,10 @@ const DATA={
   "honey": 138,
   "orange": 48,
   "mango": 80,
-  "peanut": 157
+  "peanut": 157,
+  "cakes": 120,
+  "jam": 75,
+  "milkSoy": 33
  },
  "micros": {
   "thigh": [
@@ -2242,6 +2316,72 @@ const DATA={
    330,
    700,
    350
+  ],
+  "cakes": [
+   2,
+   0,
+   20,
+   1.7,
+   20,
+   0,
+   100,
+   23,
+   0,
+   320,
+   1.5,
+   0,
+   1,
+   0.05,
+   0.03,
+   5.6,
+   0.61,
+   330,
+   200,
+   0
+  ],
+  "jam": [
+   0.4,
+   0,
+   8,
+   0.1,
+   12,
+   0,
+   6,
+   0,
+   22,
+   72,
+   0,
+   0,
+   0.3,
+   0.01,
+   0.01,
+   0.2,
+   0.03,
+   12,
+   20,
+   0
+  ],
+  "milkSoy": [
+   1,
+   null,
+   150,
+   0.4,
+   17,
+   0.3,
+   19,
+   1,
+   0,
+   290,
+   0.3,
+   0,
+   0.2,
+   0.03,
+   0.22,
+   0.6,
+   0.03,
+   150,
+   null,
+   33
   ]
  },
  "origMethods": {
@@ -2429,7 +2569,10 @@ const DATA={
   "milk1": null,
   "orange": 0,
   "mango": 0,
-  "peanut": 0
+  "peanut": 0,
+  "cakes": 0,
+  "jam": 0,
+  "milkSoy": 0
  },
  "sources": {
   "d9": "https://www.bbcgoodfood.com/recipes/orange-chicken-sauce",
@@ -2444,5 +2587,47 @@ const DATA={
   "d11": "https://www.godfisk.no/oppskrifter/laks/creamy-tagliatelle-med-laks/",
   "s4": "https://www.tine.no/oppskrifter/drikke/kalde-drikker/proteinsmoothie-med-gresk-yoghurt-og-mango",
   "s5": "https://www.bbcgoodfood.com/recipes/breakfast-banana-split"
+ },
+ "larger": {
+  "b1": {
+   "oats": 90
+  },
+  "b2": {
+   "oats": 95
+  },
+  "b3": {
+   "oats": 70
+  },
+  "l1": {
+   "rice": 100
+  },
+  "l3": {
+   "rice": 105
+  },
+  "l5": {
+   "pasta": 105
+  },
+  "s6": {
+   "corn": 40
+  },
+  "s7": {
+   "banana": 120,
+   "honey": 15
+  },
+  "s4": {
+   "banana": 120
+  },
+  "d2": {
+   "potato": 230
+  },
+  "l7": {
+   "rice": 70
+  },
+  "d4": {
+   "pasta": 105
+  },
+  "d6": {
+   "potato": 425
+  }
  }
 };

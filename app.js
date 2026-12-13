@@ -147,7 +147,7 @@ function goto(v) {
   closeSheet()
   if (v === 'nutrition') {
     nutWeek = false
-    microPlan = false
+    microPlan = true
     gapsOnly = false
     if (view === 'shop' && monday(sel) !== shoppingWeek) sel = shoppingWeek
     if (view === 'progress' && monday(sel) !== progressWeek) sel = progressWeek
@@ -191,8 +191,8 @@ function nutrition(ms) {
     target = sum(items),
     done = items.filter((m) => m.done),
     ate = sum(done),
-    ratio = (j) => Math.min(1, ate[j] / target[j])
-  return `<section class="panel nutrition"><div class="row"><h2>Daily nutrition</h2><span>${done.length} of ${items.length} logged</span></div><div class="summary"><div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="none" stroke="#ffffff30" stroke-width="9"/><circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 * (1 - ratio(0))}"/></svg>${svg('Flame', 33)}</div><div class="energy"><strong>${num(ate[0])}</strong><span class="sub"> / ${num(target[0])} kcal</span><p>Logged</p></div></div><div class="macros">${['Protein', 'Carbs', 'Fat'].map((t, i) => `<div class="macro"><b>${t}</b><div class="track"><i style="width:${ratio(i + 1) * 100}%"></i></div><span>${num(ate[i + 1])} / ${num(target[i + 1])} g</span></div>`).join('')}</div><button class="nutJump" data-a="nutrition">View nutrition · ${goalCount(nutritionStats(sel))}/19 goals met ${svg('ChevronRight', 16)}</button></section>`
+    ratio = (j) => Math.min(1, ate[j] / (j === 0 ? state.kcal : target[j]))
+  return `<section class="panel nutrition"><div class="row"><h2>Daily nutrition</h2><span>${done.length} of ${items.length} logged</span></div><div class="summary"><div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="none" stroke="#ffffff30" stroke-width="9"/><circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 * (1 - ratio(0))}"/></svg>${svg('Flame', 33)}</div><div class="energy"><strong>${num(ate[0])}</strong><span class="sub"> / ${num(state.kcal)} kcal</span><p>Logged / goal</p></div></div><div class="macros">${['Protein', 'Carbs', 'Fat'].map((t, i) => `<div class="macro"><b>${t}</b><div class="track"><i style="width:${ratio(i + 1) * 100}%"></i></div><span>${num(ate[i + 1])} / ${num(target[i + 1])} g</span></div>`).join('')}</div><button class="goalJump" data-a="prefs">${svg('SlidersHorizontal', 15)} ${num(target[0])} kcal planned · Edit target</button><button class="nutJump" data-a="nutrition">Nutrition · ${goalCount(nutritionStats(sel), true)}/19 in plan ${svg('ChevronRight', 16)}</button></section>`
 }
 function plain(a, n, t) {
   return `<button class="plainrow" data-a="${a}">${svg(n)}${t}${svg('ChevronRight', 17)}</button>`
@@ -266,7 +266,7 @@ function progressPage() {
     prev = stats(shift(w, -7)),
     weekInfo = nutritionStats(w, true),
     plan = weekInfo.plan
-  return `<div class="heading"><div><h1>Progress</h1><p class="dim">Weekly weight and waist trends.</p></div>${weeks(w)}</div><div class="columns"><div class="col"><section class="panel"><div class="row"><h2>Weekly average</h2><span class="small">${st.count} of 7 weigh-ins</span></div><div class="weights"><div><span>Weight</span><b>${st.avg ? st.avg.toFixed(2) + ' kg' : '—'}</b></div><div><span>vs last week</span><b>${diff(st.avg, prev.avg, 'kg')}</b></div><div><span>Waist change</span><b>${diff(st.waist, prev.waist, 'cm')}</b></div></div><div class="chart">${chart(w)}</div><p class="small">Average from 3 or more mornings. Waist uses the first reading each week.</p></section><section class="panel weekly"><h2>Measurements</h2><p class="small">${weekInfo.eaten.filter((m) => m.i < 4).length} of 28 meals logged</p>${st.days.map(historyDay).join('')}</section></div><div class="col"><section class="panel dietAverage"><h2>Weekly meal plan</h2><p class="small">Daily averages for ${weekName(w)}</p>${factbar(plan)}${plain('micro', 'Leaf', 'Vitamins & minerals')}</section>${reviewAdvice()}</div></div>`
+  return `<div class="heading"><div><h1>Progress</h1><p class="dim">Weekly weight and waist trends.</p></div>${weeks(w)}</div><div class="columns"><div class="col"><section class="panel"><div class="row"><h2>Weekly average</h2><span class="small">${st.count} of 7 weigh-ins</span></div><div class="weights"><div><span>Weight</span><b>${st.avg ? st.avg.toFixed(2) + ' kg' : '—'}</b></div><div><span>vs last week</span><b>${diff(st.avg, prev.avg, 'kg')}</b></div><div><span>Waist change</span><b>${diff(st.waist, prev.waist, 'cm')}</b></div></div><div class="chart">${chart(w)}</div><p class="small">Average from 3 or more mornings. Waist uses the first reading each week.</p></section><section class="panel weekly"><h2>Measurements</h2><p class="small">${weekInfo.eaten.filter((m) => m.i < 4).length} of 28 meals logged</p>${st.days.map(historyDay).join('')}</section></div><div class="col"><section class="panel dietAverage"><h2>Weekly meal plan</h2><p class="small">Daily averages for ${weekName(w)}</p>${factbar(plan)}${plain('micro', 'Leaf', 'Vitamins & minerals')}</section>${calorieReview(w)}${reviewAdvice()}</div></div>`
 }
 function modal(t, body, actions = '', head = '') {
   sheet.innerHTML = `<div class="modalhead"><h3 class="grow">${t}</h3>${head}${icon('X', 'close', 'Close')}</div><div class="modalbody">${body}</div>${actions ? `<div class="modalfoot">${actions}</div>` : ''}`
@@ -393,7 +393,7 @@ function extraForm(f, data) {
 function prefs() {
   modal(
     'Preferences',
-    `<form id="settings"><h3>Meal times</h3><p class="small">Your phone’s local time determines the featured meal. These times do not send notifications.</p><div class="measure">${slots.map((t, i) => `<label class="field">${t}<input required type="time" name="time${i}" value="${state.times[i]}"></label>`).join('')}</div><label class="field">Dairy for unlogged meals<select name="dairy"><option value="yog">Lactose-free Greek yoghurt</option><option value="skyr" ${state.dairy === 'skyr' ? 'selected' : ''}>Q Skyr Naturell</option></select></label><p class="small">Skyr is lactose-reduced. Use it if you tolerate it. Portion weights stay the same. The standard week averages about 153 g of protein with Skyr or 146 g with Greek yoghurt. Swaps change these estimates.</p><label class="field">Vitamin D reference<select name="sun"><option value="usual">Usual sun exposure · 10 µg/day</option><option value="low" ${state.lowSun ? 'selected' : ''}>Little or no sun · 20 µg/day</option></select></label><p class="small">Changes the food reference for all dates. Supplements are excluded from the bars.</p><div class="warn" role="alert"></div><button class="btn full" type="submit">Save preferences</button></form>
+    `<form id="settings">${energyControls()}<h3>Meal times</h3><p class="small">Your phone’s local time determines the featured meal. These times do not send notifications.</p><div class="measure">${slots.map((t, i) => `<label class="field">${t}<input required type="time" name="time${i}" value="${state.times[i]}"></label>`).join('')}</div><label class="field">Dairy for unlogged meals<select name="dairy"><option value="yog">Lactose-free Greek yoghurt</option><option value="skyr" ${state.dairy === 'skyr' ? 'selected' : ''}>Q Skyr Naturell</option></select></label><p class="small">Skyr is lactose-reduced. Use it if you tolerate it. Portion weights stay the same. The preview above uses your selected dairy. Check the pack for lactose content.</p><label class="field">Vitamin D reference<select name="sun"><option value="usual">Usual sun exposure · 10 µg/day</option><option value="low" ${state.lowSun ? 'selected' : ''}>Little or no sun · 20 µg/day</option></select></label><p class="small">Choose by sun exposure. This reference covers total intake. The bars show food only. Open Vitamin D in Nutrition to compare a supplement separately.</p><div class="warn" role="alert"></div></form>
  <div class="sectionsep"></div><h3>On your iPhone</h3><p>Open in Safari, tap Share and choose Add to Home Screen. Turn on Open as Web App, then tap Add. Open from that icon before you start logging.</p>
  <h3>Your data</h3><p class="small">Saved in this browser or home-screen app only. Export a private file to keep a copy outside the app. Backups include your measurements, meal history and settings.</p>${plain('backup', 'Download', 'Back up progress')}${plain('import', 'Upload', 'Restore a backup')}<input hidden type="file" accept="application/json,.json" id="restore">
  <details><summary>Recover an earlier save</summary><p class="small">The previous save and the copy before a restore stay on this device while space allows. Clearing site data removes both.</p>${recoveryControls() || '<p class="small">No local copies yet.</p>'}</details>
@@ -403,7 +403,9 @@ function prefs() {
    .sort()
    .map((k) => `<a class="item" href="${DATA.urls[k]}" rel="noopener" target="_blank">${label(k)}</a>`)
    .join('')}</details>`,
+    '<button class="btn full" type="submit" form="settings">Save preferences</button>',
   )
+  previewEnergy()
 }
 document.addEventListener('submit', (e) => {
   const f = e.target
@@ -423,6 +425,13 @@ document.addEventListener('submit', (e) => {
       f.querySelector('.warn').textContent = 'Choose increasing times from breakfast to dinner.'
       return
     }
+    const kcal = Number(data.get('kcal'))
+    if (!validTarget(kcal)) {
+      f.querySelector('.warn').textContent = 'Enter a whole number of calories.'
+      return
+    }
+    state.kcal = kcal
+    state.larger = data.get('portions') === 'large'
     state.times = times
     state.dairy = data.get('dairy')
     state.lowSun = data.get('sun') === 'low'
@@ -435,6 +444,8 @@ document.addEventListener('submit', (e) => {
   if (f.matches('.checkForm')) saveEntry(f, data)
 })
 document.addEventListener('input', (e) => {
+  if (e.target.closest('.vitInputs')) compareVitamin(e.target)
+  if (e.target.form?.id === 'settings' && e.target.name === 'kcal') previewEnergy()
   if (e.target.closest('#portionForm')) portionInput(e.target)
   if (e.target.id === 'search') {
     search = e.target.value
@@ -444,6 +455,8 @@ document.addEventListener('input', (e) => {
 document.addEventListener('change', (e) => {
   if (e.target.matches('.plateFields select')) changePlate(e.target)
   let f = e.target.form
+  if (f?.id === 'settings' && e.target.name === 'dairy') previewEnergy()
+  if (e.target.closest('.vitInputs')) compareVitamin(e.target)
   if (f?.id === 'libraryFilters') countFiltered()
   if (e.target.id === 'libOrder') {
     sortMode = e.target.value
@@ -477,6 +490,9 @@ document.addEventListener('click', (e) => {
     return
   }
   switch (a) {
+    case 'preset':
+      previewEnergy(i)
+      break
     case 'microMode':
       microPlan = !!i
       render()
@@ -579,6 +595,9 @@ document.addEventListener('click', (e) => {
       break
     case 'overnight':
       recipe('b2', null, true)
+      break
+    case 'freeMenu':
+      timingMenu(true)
       break
     case 'preMenu':
       timingMenu()

@@ -1,6 +1,50 @@
 'use strict'
 // Bind the cooking steps to ingredient roles so swaps stay consistent.
 const collection = {
+  s9: {
+    lesson:
+      'Jam acts like glue under the banana. Carry the rice cakes dry and top them just before eating so they stay crisp.',
+    swaps: { jam: ['honey'] },
+    steps: () => [
+      'Weigh the rice cakes. Their size varies by brand.',
+      'Spread the {jam} thinly over the cakes. Slice the banana and press the slices on top.',
+      'Shake the carton and serve the chilled soy drink on the side. You can save it for later.',
+    ],
+  },
+  s10: {
+    lesson:
+      'Blend the oats first for a smooth texture. Ripe fruit adds sweetness and a little ice makes the drink thicker.',
+    swaps: { mango: ['orange'] },
+    steps: () => [
+      'Blend the oats to a fine powder. Peel the {mango} and banana. Weigh only the fruit you will eat.',
+      'Shake the carton. Pour the cold soy drink into the blender and add the fruit.',
+      'Blend until creamy. Thin with cold water or add a few ice cubes and blend again.',
+    ],
+  },
+  l12: {
+    lesson:
+      'Keep the glaze thick so it stays on the chicken. Toss the slaw with lemon separately for contrast and add the filling just before rolling.',
+    swaps: { breast: ['thigh'], oil: ['olive'], pepper: ['cucumber'], soy: ['none'] },
+    steps: (a) => [
+      'Shred the cabbage and carrot. Slice the {pepper} thinly. Toss with lemon juice.',
+      'Mix grated garlic and honey with ' +
+        (a.soy === 'none' ? 'a splash of water.' : 'soy sauce and a splash of water.'),
+      'Cut the halal {breast} into thin strips on a separate board. Brown in the {oil} until the thickest strip reaches 74°C.',
+      'Lower the heat, pour in the glaze and toss until sticky. Warm the tortillas, divide the chicken and slaw between them, tuck in the ends and roll tightly. Serve any extra slaw alongside.',
+    ],
+  },
+  b7: {
+    lesson:
+      'Let the cooked potatoes steam dry before frying. Dry surfaces get crisp, while a lid traps steam to set the eggs at the end.',
+    swaps: { oil: ['olive'], pepper: ['carrot'] },
+    steps: () => [
+      'Dice the potatoes into 1 cm cubes. Simmer in water until just tender, about 6–8 minutes. Drain and let the steam escape.',
+      'Heat the {oil} in a wide pan. Brown the potatoes with diced {pepper}, smoked paprika and black pepper. Cook the frozen spinach as directed on the pack, drain well and stir it in.',
+      'Make small gaps in the vegetables. Add the eggs, cover and cook on low until fully set, 71°C in the centre.',
+      'Toast the {bread} and serve alongside the crispy hash.',
+    ],
+  },
+
   s6: {
     lesson:
       'A soft fruit and a crisp cereal work well together. Slice the banana into the cold dairy first and add the cereal at the last moment so it keeps its crunch.',
@@ -325,6 +369,7 @@ const collection = {
     ],
   },
 }
+const optionPhotos = ['s9', 's10', 'l12', 'b7']
 const timingPhotos = ['s6', 's7', 's8', 'l11']
 const photoOrder = [
   'd9',
@@ -340,17 +385,23 @@ const photoOrder = [
   's4',
   's5',
   ...timingPhotos,
+  ...optionPhotos,
 ]
 function collectionPhoto(id, cls) {
-  const tile = timingPhotos.indexOf(id)
+  const sheetName = optionPhotos.includes(id) ? 'options' : 'preworkout'
+  const tile = (sheetName === 'options' ? optionPhotos : timingPhotos).indexOf(id)
   if (tile >= 0)
-    return `<svg class="dishPhoto ${cls}" aria-hidden="true" viewBox="${(tile % 2) * 627 + 5} ${Math.floor(tile / 2) * 627 + 5} 617 617" preserveAspectRatio="xMidYMid slice"><image href="./images/preworkout.webp" width="1254" height="1254"/></svg>`
+    return `<svg class="dishPhoto ${cls}" aria-hidden="true" viewBox="${(tile % 2) * 627 + 5} ${Math.floor(tile / 2) * 627 + 5} 617 617" preserveAspectRatio="xMidYMid slice"><image href="./images/${sheetName}.webp" width="1254" height="1254"/></svg>`
   const index = photoOrder.indexOf(id)
   return `<svg class="dishPhoto ${cls}" aria-hidden="true" viewBox="${(index % 3) * 362 + 4} ${Math.floor(index / 3) * 362 + 4} 354 354" preserveAspectRatio="xMidYMid slice"><image href="./images/collection.webp" width="1086" height="1448"/></svg>`
 }
 function specialName(id, a) {
   const base = title(id)
   switch (id) {
+    case 's9':
+      return a.jam === 'honey' ? 'Banana & honey rice cakes' : base
+    case 's10':
+      return a.mango === 'orange' ? 'Orange oat smoothie' : base
     case 's6':
       return a.corn === 'oats' ? 'Banana oat bowl' : base
     case 's7':

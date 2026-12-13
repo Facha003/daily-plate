@@ -15,6 +15,8 @@ const defaults = () => ({
   times: ['08:00', '12:30', '16:00', '19:00'],
   dairy: 'skyr',
   lowSun: false,
+  kcal: 2350,
+  larger: true,
 })
 let state = defaults(),
   persistent = true,
@@ -103,6 +105,14 @@ function readState(v) {
   )
   requireData(Array.isArray(v.likes) && v.likes.every((id) => ids.includes(id)))
   const out = { ...defaults(), times: [...v.times], likes: [...v.likes], dairy: v.dairy }
+  if (v.kcal !== undefined) {
+    requireData(validTarget(v.kcal))
+    out.kcal = v.kcal
+  }
+  if (v.larger !== undefined) {
+    requireData(typeof v.larger === 'boolean')
+    out.larger = v.larger
+  }
   if (v.lowSun !== undefined) {
     requireData(typeof v.lowSun === 'boolean')
     out.lowSun = v.lowSun

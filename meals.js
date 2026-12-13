@@ -165,7 +165,7 @@ function amounts(id, dairy) {
 function metrics(id, dairy) {
   return buildMeal(id, dairy).v
 }
-function day(k, budget) {
+function day(k, budget, larger = state.larger, dairy = state.dairy) {
   return DATA.week[dow(k)].map((base, i) => {
     let item = state.dates[k]?.[i] || {},
       id = item.id || base
@@ -173,13 +173,13 @@ function day(k, budget) {
     const weights =
       item.done && !item.portionVersion ? { ...DATA.r[id], ...DATA.previousWeights[id] } : DATA.r[id]
     const meal = composeMeal(id, {
-      dairy: item.dairy || state.dairy,
+      dairy: item.dairy || dairy,
       swaps: item.swaps,
       locked: !!item.done,
       old,
       budget,
       weights,
-      size: item.size,
+      size: item.id ? item.size : presetSize(id, larger),
     })
     return { ...meal, base, i, done: !!item.done, custom: item.swaps || {} }
   })

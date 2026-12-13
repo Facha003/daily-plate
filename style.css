@@ -3485,3 +3485,179 @@ button.sourceLine b {
   font-size: 0.83rem;
   min-height: 40px;
 }
+
+/* Calorie targets describe the goal. Food totals follow the selected portions. */
+.goalJump,
+.editTarget {
+  color: var(--lime);
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+.goalJump {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 38px;
+  background: #ffffff0f;
+  border-radius: 12px;
+}
+.editTarget {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 32px;
+}
+.fuelTabs,
+.microTabs {
+  width: 100%;
+}
+.fuelTabs {
+  margin-top: 13px;
+}
+.fuelTabs button {
+  flex: 1;
+  min-height: 38px;
+}
+.fuelTabs button[aria-pressed='true'] {
+  color: white;
+  background: var(--green);
+}
+.microTabs {
+  margin: 0 0 15px;
+}
+.nutGauge b {
+  font-variant-numeric: tabular-nums;
+}
+.energySetup {
+  margin-bottom: 20px;
+}
+.energyOptions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+.energyOptions button {
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--edge);
+  border-radius: 15px;
+  display: grid;
+  gap: 5px;
+  justify-items: center;
+  padding: 13px 4px;
+  line-height: 1.25;
+}
+.energyOptions button[aria-pressed='true'] {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+.energyOptions button span {
+  font-size: 0.84rem;
+}
+.energyOptions button[aria-pressed='true'] span {
+  color: var(--lime);
+}
+.goalInput,
+.goalInput span {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 650;
+}
+.goalInput span {
+  font-size: 0.9rem;
+}
+.goalInput input {
+  width: 96px;
+  text-align: center;
+  font-size: 16px;
+}
+.planForecast {
+  display: grid;
+  gap: 4px;
+  color: var(--green);
+  font-size: 0.91rem;
+  border-radius: 14px;
+  padding: 13px 15px;
+  line-height: 1.3;
+  margin: 14px 0 10px;
+  background: var(--pale);
+}
+.reviewRow {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--edge);
+  font-size: 0.91rem;
+  font-weight: 650;
+}
+.reviewRow span:last-child {
+  text-align: right;
+}
+.reviewRow small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.83rem;
+  font-weight: 450;
+}
+.energyReview .row {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.vitCheck {
+  margin: 12px 0;
+  color: var(--green);
+  line-height: 1.4;
+}
+.vitCheck summary {
+  font-weight: 650;
+  cursor: pointer;
+  padding: 6px 0;
+}
+.vitInputs {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+}
+.vitInputs input,
+.vitInputs select {
+  min-width: 0;
+  max-width: 60%;
+  font-size: 16px;
+}
+.vitInputs select {
+  width: 88px;
+}
+.vitCheck output:not(:empty) {
+  display: block;
+  font-weight: 600;
+  margin: 10px 0;
+}
+@media (max-width: 500px) {
+  .nutrition .goalJump {
+    font-size: 0.82rem;
+  }
+  .energy .sub,
+  .energy p {
+    overflow-wrap: normal;
+  }
+  .nutrition .energy p {
+    font-size: 0.77rem;
+  }
+  .nutBig span {
+    display: block;
+  }
+  .nutTotal .row {
+    gap: 8px;
+  }
+  .nutRest {
+    font-size: 0.85rem;
+  }
+}

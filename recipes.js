@@ -185,8 +185,12 @@ function ingredientRows(m, locked) {
     })
     .join('')
 }
-function recipe(id, i = null, preview = false) {
-  const m = preview ? day(shift(sel, 1))[0] : i === null ? buildMeal(id) : day(sel)[i]
+function recipe(id, i = null, preview = false, size) {
+  const m = preview
+    ? day(shift(sel, 1))[0]
+    : i === null
+      ? sizedMeal(id, state.dairy, {}, size)
+      : day(sel)[i]
   draft = { id, i, preview, custom: m.custom || {}, size: m.size, original: m }
   showMeal()
 }
@@ -218,7 +222,7 @@ function showMeal() {
       : 'Try swaps, then add the recipe to your plan.'
   modal(
     preview ? 'Prep for ' + fmt(shift(sel, 1)) : inDay ? slots[i] + ' · ' + fmt(sel) : types(id),
-    `<div class="recipehead">${im(id)}<div><h2>${m.name}</h2><p class="small">${sizeName(m.size)} · ${m.old ? 'Original recipe' : '~' + money(m.price)}${inDay ? ' · ' + state.times[i] : ''}${m.old ? '' : ' · ' + timeLabel(m)}</p></div></div>${factbar(m.v)}${timingNote(m)}${timingActions(m, inDay)}${inDay || preview || selecting === null ? '' : swapPreview(m, selecting)}${locked ? '' : sizeButton(m)}${explainMeal(m, draft.learning, !locked)}${expandRecipeNutrition(m)}<div class="row ingHead"><h3>Ingredients</h3>${!locked && Object.keys(draft.custom).length && id !== 'plate' ? textbtn('Reset swaps', 'clearSwaps', 'RotateCcw') : ''}</div><p class="small">${info}</p>${m.q.thigh || m.q.beef || m.q.breast || m.q.steak || m.q.salmon || m.q.potato || m.q.rice || m.q.white || m.q.pasta ? '<p class="small">Raw meat, fish and potatoes. Dry grains and pasta.</p>' : ''}${m.id === 'l10' ? '<p class="small">' + (m.q.peanut ? 'Contains peanuts. Choose wholewheat spaghetti if using pasta.' : 'Contains almonds.') + '</p>' : ''}${ingredientRows(m, locked)}<h3>Method</h3>${method(
+    `<div class="recipehead">${im(id)}<div><h2>${m.name}</h2><p class="small">${sizeName(m.size)} · ${m.old ? 'Original recipe' : '~' + money(m.price)}${inDay ? ' · ' + state.times[i] : ''}${m.old ? '' : ' · ' + timeLabel(m)}</p></div></div>${factbar(m.v)}${timingNote(m)}${timingActions(m, inDay)}${inDay || preview || selecting === null ? '' : swapPreview(m, selecting)}${locked ? '' : sizeButton(m)}${explainMeal(m, draft.learning, !locked)}${expandRecipeNutrition(m)}<div class="row ingHead"><h3>Ingredients</h3>${!locked && Object.keys(draft.custom).length && id !== 'plate' ? textbtn('Reset swaps', 'clearSwaps', 'RotateCcw') : ''}</div><p class="small">${info}</p>${m.q.thigh || m.q.beef || m.q.breast || m.q.steak || m.q.salmon || m.q.potato || m.q.rice || m.q.white || m.q.pasta ? '<p class="small">Raw meat, fish and potatoes. Dry grains and pasta.</p>' : ''}${m.id === 'l10' ? '<p class="small">' + (m.q.peanut ? 'Contains peanuts. Choose wholewheat spaghetti if using pasta.' : 'Contains almonds.') + '</p>' : ''}${m.q.milkSoy ? `<p class="small">Contains soy. Choose an unsweetened soy drink fortified with calcium, B2, B12 and vitamin D. Check the label, as amounts vary.</p>` : ''}${ingredientRows(m, locked)}<h3>Method</h3>${method(
       m,
     )
       .map(
@@ -276,8 +280,21 @@ function editMeal(k, to) {
   let { id, i, original } = draft
   if (original.done || draft.preview) return
   if (k && ![k, ...options(id, k)].includes(to)) return
-  draft.size = withoutEdits(draft.size, k ? [k] : Object.keys(draft.custom))
+  const before = currentMeal().map
   draft.custom = k ? { ...draft.custom, [k]: to } : {}
+  const after = choiceMap(id, original.dairy, draft.custom)
+  // Unlogged meals can retain a complete ingredient map. Clear only weights for roles that really changed.
+  const changed = Object.keys(before).filter((role) => before[role] !== after[role])
+  draft.size = withoutEdits(draft.size, changed)
+  const preset = original.base === id ? presetSize(id) : undefined
+  if (preset) {
+    const pct = draft.size?.pct || 100
+    const grams = { ...draft.size?.grams }
+    for (const role of changed) {
+      if (role === after[role] && preset.grams[role]) grams[role] = scaledGrams(preset.grams[role], pct)
+    }
+    draft.size = compactSize(pct, grams)
+  }
   if (id === 'plate') draft.custom = buildMeal(id, original.dairy, draft.custom).map
   persistDraft()
   showMeal()
@@ -308,11 +325,14 @@ function choose(i, id, confirmed) {
   }
   selecting = null
   view = 'home'
+  const restoring = draft?.i === i && draft.id !== id && id === m.base
   const changes = draft?.id === id ? draft.custom : {}
   changeMeal(
     sel,
     i,
-    { id, done: false, swaps: changes, size: draft?.id === id ? draft.size : undefined },
+    restoring
+      ? {}
+      : { id, done: false, swaps: changes, size: draft?.id === id ? draft.size : undefined },
     'Meal replaced',
   )
   window.scrollTo(0, 0)

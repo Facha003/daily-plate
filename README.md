@@ -8,16 +8,18 @@ Daily Plate opens on today's meals. Check off food, change a portion, swap ingre
 
 In Safari, tap **Share → Add to Home Screen**, enable **Open as Web App** and tap **Add**. Launch it from the icon while online so the offline files can finish loading. After an update, close and reopen the app while connected.
 
+- Open **Today → Edit target**. The default 2,350 kcal preset provides more carbs. Tap 2,200 for standard portions. Either preset previews the selected week before you save. Only untouched meals change. Typing a custom target changes the comparison without resizing food.
+- **Progress → Calorie review** compares two seven-day periods. Each food average counts only fully logged days. A weight comparison needs three or more measurements per period.
 - Tap **Pre-workout** on **Today** to choose food by time available. The Tuesday, Thursday and Saturday snacks are part of the four-meal plan. Move them to suit your day. The banana and honey option counts as part of the toast snack. Log it once after both parts.
 - Tap the scale on **Today** for morning weight and weekly waist. Choose a day in **Progress** to edit a measurement.
 - Open a recipe and tap **Adjust portion**. Pick a percentage from 25% to 250% or enter specific grams or millilitres. Commas and decimal points both work. Review the change before applying it. For a logged meal, undo the log before editing and log it again afterwards.
-- Changing one ingredient resets its individual weight to the replacement's scaled serving. Other edits stay in place. **Reset** in the portion editor restores standard amounts for the current ingredients.
+- Changing one ingredient resets its individual weight to the replacement's scaled serving. Other edits stay in place. **Reset** in the portion editor restores the plan preset for unchanged ingredients of the scheduled meal and standard amounts for substitutes.
 - Open **Why this meal?** to learn how ingredients work together. Go to **Recipes → Build a plate** to try a combination and tap the heart to save that version. Catalogue edits affect your day only once assigned to a meal.
-- In **Nutrition**, tap a bar to see the foods contributing to it. Numbers are estimates. Photos illustrate the dishes.
+- In **Nutrition**, switch between **Planned** (default) and **Logged**. Open **Vitamin D** to compare a supplement temporarily. Tap a bar to see the foods contributing to it. Numbers are estimates. Photos illustrate the dishes.
 
 ## Finding a recipe
 
-Open **Recipes → New** for the sixteen additions. Search for multiple ingredients in English or Norwegian. Combine **Filters** for cost, time, protein and calories. **Sort by** ranks meals by cost, preparation time, protein, fibre or one of the 19 tracked nutrients. Sodium sorts from lowest to highest. Tap a nutrient in **Nutrition** to jump straight to that ranking.
+Open **Recipes → New** for the twenty illustrated additions. **Dairy-free** filters by the listed ingredients. Check labels for milk. Search for multiple ingredients in English or Norwegian. Combine **Filters** for cost, time, protein and calories. **Sort by** ranks meals by cost, preparation time, protein, fibre or one of the 19 tracked nutrients. Sodium sorts from lowest to highest. Tap a nutrient in **Nutrition** to jump straight to that ranking.
 
 Open the meal you want to replace, tap the swap arrows and choose a recipe. Expand **Day with this swap** to see the effect on the day and on weekly averages. You can try different ingredient amounts before committing.
 
@@ -33,6 +35,7 @@ Static HTML, CSS and JavaScript with no build step. Serve this folder from local
 
 - `menu.js` holds the data. `model.js`, `meals.js` and `nutrition.js` handle units, recipe composition and totals.
 - `portions.js`, `recipes.js`, `guide.js` and `plate.js` handle recipe interactions. `nutrition-view.js` renders the nutrition screens.
+- `energy.js` handles calorie targets, serving presets and review periods. `timing.js` provides food suggestions by time before training.
 - `storage.js` validates and saves progress. `checkin.js` handles measurements. `app.js` connects screens and actions.
 
 ## Tests

@@ -58,13 +58,16 @@ function grams(k, g) {
   if (k === 'kiwi' && g % 80) return g + ' g'
   if ((k === 'wrap' && g % 40) || (k === 'bun' && g % 70)) return g + ' g'
   if (k === 'egg') return `${g / 55} ${g === 55 ? 'egg' : 'eggs'}`
-  if (k === 'milk' || k === 'milk1') return g >= 1000 ? `${g / 1000} L` : `${g} ml`
+  if (k.startsWith('milk')) return g >= 1000 ? `${g / 1000} L` : `${g} ml`
   if (k === 'kiwi') return `${g / 80} (${g} g)`
   if (k === 'wrap' || k === 'bun') return `${g / (k === 'wrap' ? 40 : 70)} × ${k === 'wrap' ? 40 : 70} g`
   return g >= 1000 ? `${g / 1000} kg` : `${g} g`
 }
 const label = (k) => names[k][0].toUpperCase() + names[k].slice(1)
 const norsk = {
+  cakes: 'Riskaker uten salt',
+  jam: 'Jordbærsyltetøy',
+  milkSoy: 'Soyadrikk, usøtet med kalsium, B2, B12 og D-vitamin',
   mango: 'Mango, uten skall og stein',
   orange: 'Appelsin, uten skall',
   peanut: 'Peanøttsmør',
@@ -111,7 +114,7 @@ const norsk = {
   extra3: 'Chiliflak',
   extra4: 'Kanel',
   extra5: 'Salt med jod',
-  extra6: 'Espresso (valgfritt)',
+  extra6: 'Koffeinfri espresso (valgfritt)',
 }
 const ingredientName = (k, en, shop = false) => {
   const nb = norsk[k]
@@ -141,6 +144,9 @@ Object.assign(norsk, {
   milk1: 'Laktosefri lettmelk 1 %',
 })
 const short = {
+  cakes: 'rice cakes',
+  jam: 'strawberry jam',
+  milkSoy: 'soy drink',
   mango: 'mango',
   orange: 'orange',
   peanut: 'peanut butter',
@@ -176,14 +182,14 @@ const money = (n) => Math.round(n).toLocaleString('en-GB') + ' kr'
 const signed = (x, d = '') => (Math.round(x) > 0 ? '+' : '') + Math.round(x) + d
 const groups = [
   ['Meat, seafood & eggs', 'thigh breast beef steak salmon cod shrimp egg'],
-  ['Dairy', 'yog skyr milk milk1 cream'],
-  ['Grains & bread', 'rice white oats pasta wrap bun bread corn'],
+  ['Dairy & alternatives', 'yog skyr milk milk1 cream milkSoy'],
+  ['Grains & bread', 'rice white oats pasta wrap bun bread corn cakes'],
   ['Nuts & chocolate', 'nut choc peanut'],
   [
     'Fruit & vegetables',
     'mango orange berry blue banana kiwi potato spinach broccoli cucumber carrot pepper cabbage onion garlic bean',
   ],
-  ['Sauces & oil', 'lemon oil soy salsa ketchup honey'],
+  ['Sauces, oil & spreads', 'lemon oil soy salsa ketchup honey jam'],
   ['Seasonings & extras', 'extras'],
 ]
 const extras = [
@@ -193,7 +199,7 @@ const extras = [
   'Chilli flakes',
   'Cinnamon',
   'Iodised salt',
-  'Espresso (optional)',
+  'Decaf espresso (optional)',
 ]
 function stats(w) {
   let days = Array.from({ length: 7 }, (_, i) => ({ k: shift(w, i), ...state.entries[shift(w, i)] })),

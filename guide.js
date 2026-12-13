@@ -13,7 +13,9 @@ const foodText = (k) =>
 const sentenceCase = (t) => t[0].toUpperCase() + t.slice(1)
 const verbFor = (k, v) =>
   v +
-  (['oats', 'berry', 'nut', 'egg', 'wrap', 'potato', 'blue', 'corn', 'shrimp'].includes(k) ? '' : 's')
+  (['cakes', 'oats', 'berry', 'nut', 'egg', 'wrap', 'potato', 'blue', 'corn', 'shrimp'].includes(k)
+    ? ''
+    : 's')
 function leading(q, n) {
   return Object.keys(q)
     .filter((k) => q[k] * DATA.db[k][n] > 0)
@@ -51,6 +53,12 @@ function highlights(m) {
       ' of vitamin C. This helps your body absorb iron from ' +
       foodText(plant) +
       '.'
+    )
+  if (q.milkSoy)
+    return (
+      'Fortified soy drink supplies about ' +
+      from('milkSoy', 2) +
+      ' of calcium. Check the carton because fortification varies.'
     )
   if (q.egg && q.milk)
     return 'The fortified milk and eggs both provide vitamin D, which helps you absorb the calcium in the milk.'
@@ -95,7 +103,7 @@ function technique(m) {
         ? 'Toast makes a crisp base for a soft topping. You can use the same fruit and dairy on oats another day.'
         : 'Blending oats changes their texture while keeping their fibre. Try the same base as porridge with the fruit on top.'
     case 's1':
-      return 'Pair something you can chew with a drink. Fruit adds a fresh contrast to the creamy milk. Espresso is optional.'
+      return 'Pair something you can chew with a drink. Fruit adds a fresh contrast to the creamy milk. Try decaf in the afternoon or leave out the coffee.'
     case 's2':
       return 'Layer the soft and crunchy parts just before serving. Use another fruit you enjoy when it costs less.'
     case 's3':

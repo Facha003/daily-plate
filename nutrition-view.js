@@ -96,7 +96,7 @@ const foodIdeas = [
     ['potato', 200],
   ],
 ]
-let microPlan = false,
+let microPlan = true,
   gapsOnly = false
 const precise = (n) => Number(n.toFixed(2)).toLocaleString('en-GB')
 function measureMicro(n, i) {
@@ -197,7 +197,7 @@ function sourceDetail(row, info, plan) {
           '.')
   if (i === 12) ref += ' · Alpha-tocopherol equivalents.'
   if (upper[i] && !high) ref += ` Adult upper level · ${measureMicro(upper[i], i)}/day over time.`
-  return `<div class="nutSources goalDetail"><p>${note}</p>${sources}${rankedFoods(value, plan ? info.p : info.l, i, info.div)}${more}${advice}${textbtn(i === sodiumIndex ? 'Find lower-sodium recipes' : 'Find recipes with ' + microLabels[i], 'findNutrient:' + i, 'BookOpen')}<p class="small goalRef">${ref}</p></div>`
+  return `<div class="nutSources goalDetail"><p>${note}</p>${sources}${rankedFoods(value, plan ? info.p : info.l, i, info.div)}${more}${advice}${textbtn(i === sodiumIndex ? 'Find lower-sodium recipes' : 'Find recipes with ' + microLabels[i], 'findNutrient:' + i, 'BookOpen')}<p class="small goalRef">${ref}</p>${i === 1 ? vitaminContext(value.total) : ''}</div>`
 }
 function progressRow(row, info, plan) {
   const { i, goal, value, fraction, met, high, limit } = row,
@@ -252,16 +252,13 @@ function mineralPanel(info, staticPlan = false) {
     .filter((r) => !filter || !r.met || r.high)
     .sort((a, b) => Number(b.high) - Number(a.high) || a.whole.total / a.goal - b.whole.total / b.goal)
   const empty = !plan && !info.eaten.length
-  const tabs = staticPlan
-    ? ''
-    : `<div class="timeTabs microTabs" role="group" aria-label="Micronutrient totals">${['Logged', 'Planned'].map((t, j) => `<button data-a="microMode:${j}" aria-pressed="${plan === !!j}">${t}</button>`).join('')}</div>`
   const count = `<div class="goalSummary"><b aria-live="polite">${met} of ${rows.length} goals met</b>${staticPlan ? '' : `<button class="focusGaps" data-a="microFilter" aria-pressed="${filter}">${filter ? 'Show all' : 'Show gaps'}</button>`}</div>`
   const hint = empty
     ? `Log meals to fill the bars. The full plan covers ${goalCount(info, true)} of ${rows.length} goals.`
     : plan
-      ? 'All planned portions, including logged meals.'
+      ? 'Planned food, including meals already logged.'
       : 'Only meals marked as eaten count.'
-  return `<h2>Vitamins & minerals</h2>${tabs}${count}
+  return `<h2>Vitamins & minerals</h2>${count}
  <p class="small goalHint">${week ? 'Totals divided by 7, including unlogged days. ' : ''}${hint} Tap a bar for food sources.</p>
  ${rows.some((r) => r.value.missing.length) ? '<p class="small goalPartial">* Some food data is missing.</p>' : ''}
  <div class="barList">${shown.map((row) => progressRow(row, info, plan)).join('') || '<p class="allMet">All 19 references reached.</p>'}</div>
@@ -332,14 +329,15 @@ function expandRecipeNutrition(m) {
 function dailyNutrition() {
   const info = nutritionStats(sel, nutWeek),
     { items, eaten, plan, logged, left, days } = info
-  const frac = (i) => (plan[i] ? Math.min(1, logged[i] / plan[i]) : 0)
+  const shown = microPlan ? plan : logged
+  const frac = (i) => Math.min(1, shown[i] / (i === 0 ? state.kcal : plan[i] || 1))
   const when = nutWeek
     ? weekName(monday(sel))
     : fmt(sel, { weekday: 'long', day: 'numeric', month: 'long' })
   const nav = nutWeek
     ? `<div class="nutWeekNav">${icon('ChevronLeft', 'dayweek:-7', 'Previous week')}<b>${when}</b>${icon('ChevronRight', 'dayweek:7', 'Next week')}</div>`
     : calendar()
-  const total = `<section class="nutTotal"><div class="row"><div><div class="tag">${nutWeek ? 'Daily average' : 'Calories logged'}</div><div class="nutBig">${num(logged[0])}<span> / ${num(plan[0])} kcal</span></div><div class="nutRest">${roundedAmount(left[0])} kcal left${nutWeek ? ' per day' : ''}</div></div><div class="nutGauge"><svg viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="39" stroke="#ffffff30"/><circle cx="45" cy="45" r="39" stroke="var(--lime)" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 - frac(0) * 100}"/></svg><b>${Math.floor(frac(0) * 100)}%</b></div></div></section>
+  const total = `<section class="nutTotal"><div class="row"><div><div class="tag">${microPlan ? 'Planned' : 'Logged'}${nutWeek ? ' · daily average' : ''}</div><div class="nutBig">${num(shown[0])}<span> / ${num(state.kcal)} kcal</span></div><div class="nutRest">${energyDifference(shown[0])} · <button data-a="prefs" class="editTarget">Edit</button></div></div><div class="nutGauge"><svg viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="39" stroke="#ffffff30"/><circle cx="45" cy="45" r="39" stroke="var(--lime)" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 - frac(0) * 100}"/></svg><b>${Math.round((shown[0] / state.kcal) * 100)}%</b></div></div></section>
  <div class="nutActions"><button data-a="expandMacros" aria-expanded="${showMacroTable}" aria-controls="macroRows">Macros & fibre ${svg('ChevronDown', 16)}</button><button data-a="jumpMeals">${nutWeek ? 'Days' : 'Meals'} ${svg('ChevronDown', 16)}</button></div><section class="panel macroTable" id="macroRows"><div class="macroLine nutLegend"><span>${nutWeek ? 'Per day' : 'Grams'}</span><span>Logged</span><span>Left</span><span>Planned</span></div>${macros
    .slice(1)
    .map(
@@ -348,7 +346,7 @@ function dailyNutrition() {
    )
    .join(
      '',
-   )}<p class="small nutNote">${nutWeek ? 'Daily averages over all seven days. Meals you haven’t logged are excluded from the total.' : 'Left is the food on your plan that you haven’t logged yet.'}</p></section>`
+   )}<p class="small nutNote">${nutWeek ? 'Daily averages over all seven days. Only checked meals count towards Logged.' : 'Left is the food on your plan that you haven’t logged yet.'}</p></section>`
   const list = nutWeek
     ? days
         .map(({ key: k, items: ms }) => {
@@ -364,6 +362,7 @@ function dailyNutrition() {
         .join('')
   return `<div class="heading nutHead"><div><div class="line"><h1>Nutrition</h1>${(nutWeek ? monday(sel) !== monday(today) : sel !== today) ? textbtn(nutWeek ? 'This week' : 'Today', 'nutNow') : ''}</div><p class="dim">${nutWeek ? 'Plan and food log' : when}</p></div>${nav}</div>
  <div class="row nutSwitch"><div class="timeTabs">${['Day', 'Week'].map((t, i) => `<button aria-pressed="${nutWeek === !!i}" data-a="nutSpan:${i}">${t}</button>`).join('')}</div><span class="meta">${eaten.length} of ${items.length} logged</span></div>
+ <div class="timeTabs microTabs" role="group" aria-label="Nutrition totals"><button data-a="microMode:1" aria-pressed="${microPlan}">Planned</button><button data-a="microMode:0" aria-pressed="${!microPlan}">Logged</button></div>
  <div class="nutLayout"><div class="nutMain">${total}</div><section class="panel nutMinerals">${mineralPanel(info)}</section>
  <section class="panel nutMeals"><h2>${nutWeek ? 'Daily breakdown' : 'Meal breakdown'}</h2>${list}</section></div>`
 }
