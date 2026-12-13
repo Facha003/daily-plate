@@ -1,5 +1,14 @@
 'use strict'
 let fuelEdit = null
+function fuelRows(m) {
+  const split = timedParts(m)
+  const row = (label, v, carbs) =>
+    `<span class="fuelLine"><span>${label}</span><span>${num(v[0])} kcal</span><span>${carbs ? num(v[2]) + ' g carbs' : num(v[1]) + ' g protein'}</span></span>`
+  return `<span class="fuelRows">${row('Before', split?.before || m.v, true)}${split ? row('After', split.later, false) + row('Total', m.v, false) : ''}</span>`
+}
+function timingPhase(when, food, values, kind) {
+  return `<div class="timingPhase"><div><b>${when}</b><span>${num(values[0])} kcal · ${kind === 'carbs' ? num(values[2]) : num(values[1])} g ${kind}</span></div><span>${food}</span></div>`
+}
 function timingNote(m) {
   const guide = timingGuide[m.id]
   if (!guide) return ''
@@ -7,10 +16,12 @@ function timingNote(m) {
   return `<div class="timingNote"><strong>${svg('Clock3', 16)} Pre-workout · ${guide.time}</strong>
  ${
    split
-     ? `<p><b>Before</b> · ${split.nowFood}<br>${num(split.before[0])} kcal · ${num(split.before[2])} g carbs</p>
- <p><b>After</b> · ${split.laterFood}<br>${num(split.later[0])} kcal · ${num(split.later[1])} g protein</p>
- <p>Check off once after both parts.</p>`
-     : ''
+     ? `${timingPhase('Before', split.nowFood, split.before, 'carbs')}
+ ${timingPhase('After', split.laterFood, split.later, 'protein')}
+ <p class="timingLog">Check off once after both parts.</p>`
+     : ['s6', 's4'].includes(m.id)
+       ? timingPhase('Before', 'Whole snack', m.v, 'carbs')
+       : ''
  }<p>${m.q.oldBagel ? 'Logged with the previous homemade bagel estimate.' : m.id === 's11' && m.q.dates <= 50 ? 'Sip water alongside. If the dates feel heavy, try Banana & orange juice.' : guide.tip}</p>${datesButtons(m)}</div>`
 }
 function timingCard(ms) {
@@ -96,7 +107,7 @@ function renderSuggestion() {
   out.innerHTML = `<p class="small">${reason}</p>
  ${
    m
-     ? `<button class="cardbutton suggestion" data-a="prePick:${m.id}">${im(m.id, 'thumb')}<span class="grow"><span class="preCaption">${at} · ${same ? 'Already planned' : 'Suggested snack'}</span><b>${m.name}</b><span class="small">${num((info?.before || m.v)[2])} g carbs before · ${num(m.v[0])} kcal total</span></span>${svg('ChevronRight', 18)}</button>
+     ? `<button class="cardbutton suggestion" data-a="prePick:${m.id}">${im(m.id, 'thumb')}<span class="grow"><span class="preCaption">${at} · ${same ? 'Already planned' : 'Suggested snack'}</span><b>${m.name}</b><span class="small suggestedMacros"><span>${num((info?.before || m.v)[2])} g carbs before</span> <span>${num(m.v[0])} kcal total</span></span></span>${svg('ChevronRight', 18)}</button>
  ${fuelImpact(m)}
  <button class="btn full" data-a="saveSnack:${m.id}">${same ? 'Save snack time' : 'Use snack & save time'}</button>`
      : ''
@@ -131,12 +142,11 @@ function timingMenu(onlyFree, activate = false) {
   function option(id) {
     const { m, slot, planned } = timingChoice(id, ms, free)
     if (free && !dairyFree(m)) return ''
-    const part = timedParts(m)
-    const before = part?.before || m.v
     const label = planned ? 'In plan · ' + slots[slot] : timeLabel(m) + ' prep'
-    return `<button data-a="prePick:${id}" class="cardbutton prePick${planned ? ' included' : ''}">${im(id, 'thumb')}<span class="grow"><b>${m.name}</b><span class="small">${num(before[2])} g carbs · ${num(before[0])} kcal${part ? ' before' : ''}</span>
-   ${part ? `<span class="small">Full snack · ${num(m.v[0])} kcal · ${num(m.v[1])} g protein</span>` : ''}
-   <span class="preCaption">${label}${dairyFree(m) ? ' · Dairy-free' : ''}</span></span>${svg('ChevronRight', 17)}</button>`
+    return `<button data-a="prePick:${id}" class="cardbutton prePick${planned ? ' included' : ''}">
+     <span class="pickHead">${im(id, 'thumb')}<span class="grow"><b>${m.name}</b><span class="preCaption">${label}${dairyFree(m) ? ' · Dairy-free' : ''}</span></span>${svg('ChevronRight', 17)}</span>
+     ${fuelRows(m)}
+    </button>`
   }
   const groups = [
     ['15–30 min', 's13', 's11'],

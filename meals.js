@@ -173,12 +173,18 @@ function day(k, budget, dairy = state.dairy) {
       id = item.id || base
     let old = !!(item.done && !item.swaps && id !== 'plate')
     // Prior logs retain their original quantities, including individual overrides.
-    const historic = item.done && item.portionVersion !== 3
-    const weights = historic
-      ? { ...DATA.r[id], ...DATA.v2Weights[id], ...(!item.portionVersion && DATA.previousWeights[id]) }
-      : DATA.r[id]
+    const logVersion = item.done ? item.portionVersion || 1 : 4
+    const weights =
+      logVersion < 4
+        ? {
+            ...DATA.r[id],
+            ...DATA.v3Weights[id],
+            ...(logVersion < 3 && DATA.v2Weights[id]),
+            ...(logVersion < 2 && DATA.previousWeights[id]),
+          }
+        : DATA.r[id]
     const meal = composeMeal(id, {
-      previousBagel: historic && id === 's12',
+      previousBagel: logVersion < 3 && id === 's12',
       dairy: item.dairy || dairy,
       swaps: item.swaps,
       locked: !!item.done,

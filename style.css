@@ -3417,13 +3417,94 @@ button.sourceLine b {
   line-height: 1.45;
 }
 .timingList .prePick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   text-align: left;
-  line-height: 1.28;
+  line-height: 1.3;
   gap: 10px;
+  padding: 12px;
 }
-.prePick .small {
-  margin-top: 2px;
+.pickHead {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.pickHead .thumb {
+  width: 50px;
+  height: 50px;
+}
+.pickHead .grow,
+.suggestion .grow {
+  min-width: 0;
+  text-wrap: pretty;
+}
+.fuelRows {
+  display: grid;
+  border-top: 1px solid var(--edge);
+  padding-top: 9px;
+  gap: 5px;
+  font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
+}
+.fuelLine {
+  display: grid;
+  align-items: baseline;
+  grid-template-columns: 1fr 1fr 1.35fr;
+  gap: 6px;
+}
+.fuelLine > span:first-child {
+  color: var(--muted);
+}
+.fuelLine:first-child > span:first-child,
+.fuelLine:first-child > span:last-child {
+  font-weight: 700;
+  color: var(--green);
+}
+.fuelLine > span:not(:first-child) {
+  text-align: right;
+}
+.suggestedMacros span {
+  display: inline-block;
+  margin-right: 6px;
+}
+.timingPhase {
+  display: grid;
+  margin-top: 10px;
+  gap: 3px;
+  border-top: 1px solid #d2e2ca;
+  padding-top: 10px;
+  text-wrap: pretty;
+}
+.timingPhase > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 9px;
+}
+.timingPhase > div span {
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.timingNote .timingLog {
+  margin-top: 10px;
+  font-weight: 600;
+}
+@media (max-width: 360px) {
+  .timingList .prePick {
+    padding: 10px;
+  }
+  .pickHead {
+    gap: 9px;
+  }
+  .pickHead .thumb {
+    width: 44px;
+    height: 44px;
+  }
+  .pickHead b {
+    font-size: 0.94rem;
+  }
 }
 .preCaption {
   display: block;
@@ -3456,13 +3537,13 @@ button.sourceLine b {
 }
 .timingNote p,
 .modalbody .timingNote p + p {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   font-size: 0.9rem;
 }
 .preActions {
   justify-content: space-between;
   flex-wrap: wrap;
-  margin: -5px 0 6px;
+  margin: 0 0 8px;
 }
 .preActions .textbtn {
   font-size: 0.83rem;

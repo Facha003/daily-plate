@@ -396,7 +396,7 @@ test('both parts of the toast snack add back to the full serving with swaps and 
           honey +
           "',milk:'milk1'},compactSize(125,{banana:95}));return {m,s:timedParts(m)}})()",
       )
-      assert.equal(s.nowFood, honey === 'none' ? '95 g banana' : '95 g banana + 10 g honey')
+      assert.equal(s.nowFood, honey === 'none' ? '95 g banana' : '95 g banana + 18.8 g honey')
       m.v.forEach((total, i) => near(s.before[i] + s.later[i], total))
     }
 })
@@ -464,8 +464,8 @@ test('dairy-free list checks ingredients and pre-workout servings use standard w
       "recipeList({group:'Dairy-free'}).every(({m})=>!['milk','milk1','cream','yog','skyr'].some(k=>m.q[k]))",
     ),
   )
-  near(run("timedParts(timingChoice('s7',day('2026-12-14')).m).before[2]"), 22.072)
-  assert.equal(run("timingChoice('s6',day('2026-12-14')).m.q.corn"), 25)
+  near(run("timedParts(timingChoice('s7',day('2026-12-14')).m).before[2]"), 35.475)
+  assert.equal(run("timingChoice('s6',day('2026-12-14')).m.q.corn"), 40)
   assert.equal(run("grams('milkSoy',300)"), '300 ml')
   assert.equal(run("weekTotals('2026-12-14').qty.salmon"), 580)
 })
@@ -502,7 +502,7 @@ test('quick bites split all nutrients once, including soy alternatives', () => {
             ').m;return {m,split:timedParts(m),isFree:dairyFree(m)}})()',
         )
         assert.equal(isFree, free || id === 's9')
-        if (free) assert.equal(m.q.milkSoy, 300)
+        if (free) assert.equal(m.q.milkSoy, id === 's9' ? 215 : 300)
         m.v.forEach((x, i) => near(split.before[i] + split.later[i], x))
         if (id === 's13') assert.match(split.nowFood, /250 ml orange juice/)
       }
@@ -673,4 +673,102 @@ test('prefill uses the last saved start time, leaves elapsed times empty and rou
   assert.equal(pref(13, '09:00'), '')
   assert.equal((await run('encodeBackup(state).then(decodeBackup)')).data.lastFuelTime, '10:30')
   assert.throws(() => run("readState({...state,lastFuelTime:'24:10'})"))
+})
+
+// Totals from the preceding release, independently of the live recipe weights.
+// Each dairy column contains full calories, full protein and carbs eaten before.
+const snackCases = {
+  s7: {
+    grams: { bread: 25, banana: 120, honey: 15, yog: 110, milk: 150 },
+    skyr: [325.56, 22.904, 22.072],
+    yog: [332.16, 20.154, 22.072],
+    now: [323.2, 21.04, 35.475],
+  },
+  s6: {
+    grams: { corn: 40, banana: 75, yog: 120, milk: 95 },
+    skyr: [318.75, 22.625, 51.975],
+    yog: [324.75, 20.125, 51.775],
+    now: [317.45, 20.19, 55.56],
+  },
+  s4: {
+    grams: { mango: 90, banana: 120, yog: 150, milk: 155 },
+    skyr: [286.1, 26.26, 39.51],
+    yog: [295.1, 22.51, 39.21],
+    now: [285.65, 23.425, 43.235],
+  },
+  s9: {
+    grams: { cakes: 32, jam: 20, banana: 90, milkSoy: 215 },
+    skyr: [291.6, 14.05, 42.546],
+    yog: [291.6, 14.05, 42.546],
+    now: [291.6, 11.545, 47.978],
+  },
+}
+test('rebalanced snacks add pre-training carbs with both dairy settings and respect unrounded limits', () => {
+  const { run } = runtime()
+  assert.ok(read('sw.js').includes('dailyplate-static-17'))
+  for (const [id, c] of Object.entries(snackCases)) {
+    assert.deepEqual(plain(run('DATA.r.' + id)), c.grams)
+    for (const dairy of ['skyr', 'yog']) {
+      const [energy, protein, carbs] = c[dairy]
+      const [kcal, p, pre] = run(
+        "(()=>{state.dairy='" +
+          dairy +
+          "';const m=timingChoice('" +
+          id +
+          "',day('2026-12-14')).m;return [m.v[0],m.v[1],(timedParts(m)?.before||m.v)[2]]})()",
+      )
+      assert.ok(kcal <= energy + 1e-8 && energy - kcal <= 15, id + ' calories')
+      assert.ok(p >= protein - 3, id + ' protein')
+      assert.ok(pre > carbs, id + ' carbs before')
+      if (dairy === 'skyr') [kcal, p, pre].forEach((x, i) => near(x, c.now[i]))
+    }
+  }
+})
+test('each snack updates one shopping slot, including cereal, milk and soy drink', () => {
+  for (const [id, c] of Object.entries(snackCases)) {
+    const { run } = runtime()
+    const old = run("weekTotals('2026-12-14').qty")
+    const expected = { ...old }
+    const original = run("day('2026-12-14')[2].q")
+    for (const [k, g] of Object.entries(original)) expected[k] -= g
+    for (const [role, g] of Object.entries(c.grams)) {
+      const food = role === 'yog' ? 'skyr' : role
+      expected[food] = (expected[food] || 0) + g
+    }
+    run(
+      "const k='2026-12-14',choice=timingChoice('" +
+        id +
+        "',day(k));const saved=fuelStateFor(k,'18:00',choice.m,k,'10:00');state.dates[k]={2:saved.slot};state.fuelDays[k]=saved.schedule",
+    )
+    assert.equal(run('day(k).length'), 4)
+    const got = run('weekTotals(k).qty')
+    for (const key of new Set([...Object.keys(got), ...Object.keys(expected)]))
+      near(got[key] || 0, expected[key] || 0)
+    near(run('day(k)[2].v[0]'), c.now[0])
+  }
+})
+test('older snack logs retain their recorded servings across backup, newer logs use the new standard', async () => {
+  const { run } = runtime()
+  for (const [id, c] of Object.entries(snackCases))
+    for (const version of [2, 3, 4]) {
+      run(
+        "state.dates['2026-12-14']={2:{id:'" +
+          id +
+          "',portionVersion:" +
+          version +
+          ",done:true,dairy:'skyr',swaps:buildMeal('" +
+          id +
+          "').map}}",
+      )
+      await run('encodeBackup(state).then(decodeBackup).then(result=>{state=result.data})')
+      const numbers = run(
+        "(()=>{const m=day('2026-12-14')[2];return [m.v[0],m.v[1],(timedParts(m)?.before||m.v)[2]]})()",
+      )
+      numbers.forEach((v, i) => near(v, (version < 4 ? c.skyr : c.now)[i]))
+    }
+  run(
+    "state.dates['2026-12-14'][2]={id:'s7',portionVersion:3,done:true,dairy:'skyr',swaps:buildMeal('s7').map,size:compactSize(100,{banana:105})}",
+  )
+  assert.equal(run("day('2026-12-14')[2].q.banana"), 105)
+  assert.equal(run("day('2026-12-14')[2].q.bread"), 50)
 })

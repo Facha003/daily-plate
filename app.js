@@ -105,7 +105,7 @@ function toggle(i) {
     {
       id: m.id,
       size: m.size,
-      portionVersion: 3,
+      portionVersion: 4,
       done: !m.done,
       dairy: m.done ? null : m.dairy,
       swaps: m.done ? (m.old ? {} : m.custom) : m.map,

@@ -155,9 +155,21 @@ async function run() {
     await click('preMenu')
     await click('freeMenu')
     assert.equal(await page.locator('.prePick').count(), 8)
+    const riceCard = page.locator('.prePick[data-a="prePick:s9"]')
+    assert.deepEqual(
+      await riceCard
+        .locator('.fuelLine')
+        .evaluateAll((rows) => rows.map((r) => Array.from(r.children, (c) => c.textContent))),
+      [
+        ['Before', '223 kcal', '48 g carbs'],
+        ['After', '69 kcal', '8 g protein'],
+        ['Total', '292 kcal', '12 g protein'],
+      ],
+    )
     await click('prePick:s9')
+    assert.match(await page.locator('.timingPhase').last().innerText(), /215 ml/)
     await click('choose:2:s9')
-    assert.equal(await page.evaluate(() => weekTotals(monday(sel)).qty.milkSoy), 300)
+    assert.equal(await page.evaluate(() => weekTotals(monday(sel)).qty.milkSoy), 215)
     assert.equal(await page.evaluate(() => state.kcal), 2200)
     await click('undo')
     await click('recipes')
@@ -203,8 +215,19 @@ async function run() {
 
     await click('preMenu')
     assert.equal(await page.locator('.prePick').count(), 12)
+    for (const [id, carbs] of [
+      ['s7', 35],
+      ['s6', 56],
+      ['s4', 43],
+    ]) {
+      const card = page.locator('.prePick[data-a="prePick:' + id + '"]')
+      assert.equal(
+        await card.locator('.fuelLine').first().locator('span').last().textContent(),
+        carbs + ' g carbs',
+      )
+    }
     await click('prePick:s7')
-    assert.match(await page.locator('.timingNote').innerText(), /80 g banana .* 8 g honey/)
+    assert.match(await page.locator('.timingNote').innerText(), /120 g banana .* 15 g honey/)
     await click('alt:honey')
     await click('pick:honey:none')
     assert.doesNotMatch(await page.locator('.timingNote').innerText(), /honey/)
@@ -350,6 +373,18 @@ async function run() {
       assert.ok(
         await page.evaluate(() => sheet.scrollWidth <= sheet.clientWidth + 1),
         'meal picker width ' + width,
+      )
+      assert.ok(
+        await page
+          .locator('.fuelLine')
+          .evaluateAll((rows) =>
+            rows.every((row) =>
+              Array.from(row.children).every(
+                (s) => s.scrollWidth <= s.clientWidth + 1 && s.offsetHeight < 32,
+              ),
+            ),
+          ),
+        'nutrient row fits at ' + width,
       )
       await click('prePick:s7')
       assert.ok(

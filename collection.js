@@ -106,7 +106,7 @@ const collection = {
       'Slice the banana' +
         (a.honey === 'none' ? '.' : ' and drizzle with honey.') +
         ' Have this part before training.',
-      'Afterwards, toast the {bread} and spread the {yog} over it.',
+      'Afterwards, toast the {bread}. Spread a spoonful of {yog} on top and serve the rest alongside.',
       'Dust with cinnamon and serve with the {milk}. If eating the whole snack together, layer the banana on the toast.',
     ],
   },

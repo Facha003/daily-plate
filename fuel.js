@@ -52,7 +52,7 @@ const timingGuide = {
     time: 'About 1 hour',
     lead: 60,
     slot: 2,
-    tip: 'Banana and cereal supply carbs for your session. If the bowl feels too filling, have the milk later.',
+    tip: 'The estimate includes the bowl and milk before training. Give yourself more time if they feel heavy.',
   },
   s10: {
     time: '1–2 hours',

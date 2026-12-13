@@ -290,10 +290,10 @@ const DATA={
    "oil": 2
   },
   "s4": {
-   "mango": 120,
-   "banana": 70,
+   "mango": 90,
+   "banana": 120,
    "yog": 150,
-   "milk": 250
+   "milk": 155
   },
   "s5": {
    "banana": 100,
@@ -303,15 +303,15 @@ const DATA={
    "nut": 10
   },
   "s6": {
-   "corn": 25,
-   "banana": 100,
-   "yog": 100,
-   "milk": 250
+   "corn": 40,
+   "banana": 75,
+   "yog": 120,
+   "milk": 95
   },
   "s7": {
-   "bread": 50,
-   "banana": 80,
-   "honey": 8,
+   "bread": 25,
+   "banana": 120,
+   "honey": 15,
    "yog": 110,
    "milk": 150
   },
@@ -333,10 +333,10 @@ const DATA={
    "lemon": 10
   },
   "s9": {
-   "cakes": 24,
+   "cakes": 32,
    "jam": 20,
    "banana": 90,
-   "milkSoy": 300
+   "milkSoy": 215
   },
   "s10": {
    "mango": 100,
@@ -2773,6 +2773,28 @@ const DATA={
   },
   "s12": {
    "bagel": 90
+  }
+ },
+ "v3Weights": {
+  "s7": {
+   "banana": 80,
+   "honey": 8,
+   "bread": 50
+  },
+  "s6": {
+   "corn": 25,
+   "banana": 100,
+   "milk": 250,
+   "yog": 100
+  },
+  "s4": {
+   "banana": 70,
+   "mango": 120,
+   "milk": 250
+  },
+  "s9": {
+   "cakes": 24,
+   "milkSoy": 300
   }
  }
 };
