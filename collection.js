@@ -259,7 +259,7 @@ const collection = {
       'Loosen a thick nut sauce with a spoonful of hot water at a time. Stop when the sauce will coat the back of your spoon.',
     swaps: {
       thigh: ['breast'],
-      pasta: ['rice', 'white'],
+      pasta: ['white', 'rice'],
       peanut: ['nut'],
       soy: ['none'],
       lemon: ['none'],
@@ -361,7 +361,7 @@ const collection = {
     lesson: 'Stir in the dairy off the heat. A little warm water makes a glossy sauce without cream.',
     swaps: {
       salmon: ['thigh', 'breast'],
-      pasta: ['rice', 'white'],
+      pasta: ['white', 'rice'],
       spinach: ['cabbage'],
       yog: ['skyr'],
       lemon: ['none'],

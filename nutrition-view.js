@@ -33,7 +33,7 @@ const foodIdeas = [
   [
     ['oats', 60],
     ['nut', 25],
-    ['rice', 75],
+    ['pasta', 75],
   ],
   [
     ['egg', 110],
@@ -68,7 +68,7 @@ const foodIdeas = [
   [
     ['oats', 60],
     ['bread', 80],
-    ['rice', 75],
+    ['pasta', 75],
   ],
   [
     ['egg', 110],

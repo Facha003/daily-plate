@@ -2,7 +2,7 @@
 const choices = {
   thigh: ['breast'],
   rice: ['white', 'pasta'],
-  pasta: ['rice', 'white'],
+  pasta: ['white', 'rice'],
   yog: ['skyr'],
   milk: ['milk1'],
   spinach: ['cabbage', 'carrot'],
@@ -19,7 +19,7 @@ const choices = {
   corn: ['oats'],
   wrap: ['bun', 'bread'],
   bun: ['wrap', 'bread'],
-  potato: ['rice', 'pasta'],
+  potato: ['white', 'pasta', 'rice'],
   oil: ['olive'],
   honey: ['none'],
   onion: ['garlic', 'none'],
@@ -70,6 +70,8 @@ function choiceMap(id, dairy, custom = {}, fixed = false, budget = state.budget 
   let map = {}
   for (let k of Object.keys(DATA.r[id])) {
     let to = k
+    // Keep the rice role for saved gram edits. Logged meals use their original food keys.
+    if (!fixed && k === 'rice') to = 'white'
     if (!fixed && k === 'yog' && dairy === 'skyr') to = 'skyr'
     if (!fixed && budget[k] && options(id, k).includes(budget[k])) to = budget[k]
     if (custom[k] === k || options(id, k).includes(custom[k])) to = custom[k]
@@ -142,7 +144,7 @@ function composeMeal(
       name =
         id === 'd7'
           ? 'Loaded chicken bowl'
-          : name.replace(/fries|wedges|potatoes/, map.potato === 'rice' ? 'rice' : 'pasta')
+          : name.replace(/fries|wedges|potatoes/, map.potato === 'pasta' ? 'pasta' : 'rice')
     if (map.bun && map.bun !== 'bun')
       name = name.replace('burger', map.bun === 'wrap' ? 'wrap' : 'sandwich')
     if (map.wrap && map.wrap !== 'wrap') name = 'Toasted chicken sandwich'

@@ -1,4 +1,4 @@
-const current = 'dailyplate-static-17'
+const current = 'dailyplate-static-18'
 const urls = [
   './',
   './index.html',

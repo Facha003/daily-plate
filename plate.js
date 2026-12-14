@@ -3,7 +3,7 @@
 // Keep these weights stable for existing logs. Grains are dry and proteins are raw.
 const plateRoles = {
   thigh: ['Protein', { thigh: 175, breast: 175, salmon: 150, beef: 175 }],
-  rice: ['Carbs', { rice: 70, white: 70, pasta: 70, potato: 300, wrap: 80 }],
+  rice: ['Carbs', { white: 70, rice: 70, pasta: 70, potato: 300, wrap: 80 }],
   cabbage: ['Greens', { cabbage: 120, spinach: 120, cucumber: 120 }],
   pepper: ['Colour', { pepper: 100, carrot: 100 }],
   salsa: ['Finish', { salsa: 45, lemon: 15, soy: 10, skyr: 50, yog: 50 }],
@@ -20,7 +20,7 @@ const plateLabel = {
   salmon: 'Salmon',
   beef: 'Beef mince',
   rice: 'Brown rice',
-  white: 'Jasmine rice',
+  white: 'White jasmine rice',
   pasta: 'Wholewheat pasta',
   potato: 'Potatoes',
   wrap: 'Tortillas',
@@ -239,11 +239,11 @@ function changePlate(field) {
 function pairingFor(protein) {
   const [rice, cabbage, pepper, salsa, reason] = {
     thigh: [
-      'rice',
+      'white',
       'cabbage',
       'carrot',
       'soy',
-      'Juicy chicken pairs well with crisp slaw. Brown rice soaks up the savoury pan juices and carrot adds sweetness.',
+      'Juicy chicken pairs well with crisp slaw. Jasmine rice soaks up the savoury pan juices and carrot adds sweetness.',
     ],
     breast: [
       'pasta',

@@ -27,6 +27,7 @@ function near(a, b) {
 }
 const plain = (x) => JSON.parse(JSON.stringify(x))
 test('all application scripts are included in the offline cache', () => {
+  assert.ok(read('sw.js').includes('dailyplate-static-18'))
   for (const file of scripts) assert.ok(read('sw.js').includes('./' + file), file)
 })
 test('all 45 recipes, two dairy options and 25 nutrient columns match the independent decimal calculation', () => {
@@ -50,7 +51,7 @@ test('weekly quantities and goal totals for both menus use unrounded food weight
       reference[dairy + '/' + id].forEach((n, i) => (totals[i] += n))
     const micros = run(`goalRows(nutritionStats('${monday}',true),true).map(row=>row.value.total)`)
     ;[...w.plan, ...micros].forEach((v, i) => near(v, totals[i] / 7))
-    assert.equal(run(`goalCount(nutritionStats('${monday}',true),true)`), 19)
+    assert.equal(run(`goalCount(nutritionStats('${monday}',true),true)`), dairy === 'skyr' ? 18 : 19)
     const expected = plain(run('DATA.qty'))
     if (dairy === 'skyr') {
       expected.skyr = expected.yog
@@ -135,13 +136,54 @@ test('each allowed substitution and every plate uses the same ingredient quantit
   assert.equal(plates.length, 2400)
   for (const m of plates) check(m)
 })
+test('rice dishes, plate pairings and shopping use dry white jasmine rice by default', () => {
+  const { run } = runtime()
+  for (const [id, dry] of Object.entries({
+    l1: 75,
+    l3: 75,
+    d5: 90,
+    l7: 60,
+    d9: 60,
+    d8: 75,
+    plate: 70,
+    l11: 85,
+  })) {
+    const meal = run("buildMeal('" + id + "')")
+    assert.equal(meal.q.white, dry, id)
+    assert.equal(meal.q.rice, undefined, id)
+    assert.match(run("method(buildMeal('" + id + "')).join(' ')"), /jasmine rice/i)
+  }
+  assert.equal(run("pairingFor('thigh').map.rice"), 'white')
+  const qty = run("weekTotals('2026-12-14').qty")
+  assert.equal(qty.white, 300)
+  assert.equal(qty.rice, undefined)
+  const swapped = run("changedFood(buildMeal('d1'),'potato','white')")
+  assert.match(swapped.name, /rice/)
+  assert.equal(swapped.q.white, 60)
+})
+test('brown rice logs and explicit swaps survive restore alongside new white rice servings', async () => {
+  const { run } = runtime()
+  run(`state.dates['2026-12-14']={1:{id:'l1',done:true,portionVersion:4,dairy:'skyr',swaps:buildMeal('l1','skyr',{rice:'rice'}).map}}
+    state.dates['2026-12-16']={1:{id:'l3',done:false,swaps:{rice:'rice'}}}
+    state.dates['2026-12-18']={3:{id:'d5',done:true,portionVersion:4,dairy:'skyr',swaps:buildMeal('d5').map}}`)
+  await run('encodeBackup(state).then(decodeBackup).then(x=>state=x.data)')
+  const old = run("day('2026-12-14')[1]")
+  assert.equal(old.q.rice, 75)
+  near(old.v[0], 690.5)
+  assert.match(run("method(day('2026-12-14')[1]).join(' ')"), /brown rice/)
+  assert.equal(run("day('2026-12-16')[1].q.rice"), 75)
+  assert.equal(run("day('2026-12-18')[3].q.white"), 90)
+  const qty = run("weekTotals('2026-12-14').qty")
+  assert.equal(qty.rice, 150)
+  assert.equal(qty.white, 150)
+})
 test('an edited meal updates the daily rollup, shop, log and remainder exactly once', () => {
   const { run } = runtime()
   const before = run(`nutritionStats('${monday}')`)
   run(`state.dates['${monday}']={1:{done:false,id:'l1',size:compactSize(100,{rice:60}),swaps:{}}}`)
   const after = run(`nutritionStats('${monday}')`)
-  near(before.plan[0] - after.plan[0], 54.6)
-  assert.equal(run(`weekTotals('${monday}').qty.rice`), 285)
+  near(before.plan[0] - after.plan[0], 53.25)
+  assert.equal(run(`weekTotals('${monday}').qty.white`), 285)
   assert.equal(after.logged[0], 0)
   run(
     `Object.assign(state.dates['${monday}'][1],{done:true,dairy:'skyr',portionVersion:2,swaps:day('${monday}')[1].map}); state.dairy='yog';state.budget.thigh='breast'`,
@@ -149,7 +191,7 @@ test('an edited meal updates the daily rollup, shop, log and remainder exactly o
   const logged = run(`nutritionStats('${monday}')`)
   assert.equal(logged.l.thigh, 200)
   assert.equal(logged.l.skyr, 40)
-  assert.equal(logged.l.rice, 60)
+  assert.equal(logged.l.white, 60)
   logged.plan.forEach((v, i) => near(v, logged.left[i] + logged.logged[i]))
 })
 test('swap resets only the affected role, scales alternatives and sums duplicate foods', () => {
@@ -318,7 +360,7 @@ test('combined filters, Norwegian search, personal prices and saved portions', (
   )
   assert.equal(run(filtered + '.length'), 0)
   assert.equal(run("recipeList({group:'Saved'}).length"), 2)
-  assert.equal(run("recipeList({group:'Saved'})[0].m.q.rice"), 52.5)
+  assert.equal(run("recipeList({group:'Saved'})[0].m.q.white"), 52.5)
   assert.equal(run("recipeList({group:'Saved',text:'blåbær'})[0].m.id"), 'b5')
 })
 test('all nutrient sorts use actual amounts and sodium sorts low to high', () => {
@@ -338,9 +380,9 @@ test('weekly preview agrees with the actual swap without editing the schedule', 
   const start = run('JSON.stringify(state)')
   const projection = run("projectWeek(buildMeal('b4'),0,'2026-12-14')")
   assert.equal(run('JSON.stringify(state)'), start)
-  assert.equal(run("goalCount(projectWeek(buildMeal('b4'),0,'2026-12-14'),true)"), 19)
-  assert.equal(Math.round(projection.plan[0]), 2204)
-  assert.equal(Math.round(projection.plan[1]), 152)
+  assert.equal(run("goalCount(projectWeek(buildMeal('b4'),0,'2026-12-14'),true)"), 18)
+  assert.equal(Math.round(projection.plan[0]), 2200)
+  assert.equal(Math.round(projection.plan[1]), 151)
   run("state.dates['2026-12-14']={0:{id:'b4',done:false,swaps:{}}}")
   const actual = run("nutritionStats('2026-12-14',true)")
   assert.deepEqual(plain(projection.plan), plain(actual.plan))
@@ -405,18 +447,18 @@ test('standard portions with both dairy settings agree with the independent week
   const { run } = runtime()
   const totals = [
     [
-      2199.7799999999997, 151.35442857142857, 219.03071428571428, 72.88071428571429, 34.847857142857144,
-      188.13214285714284, 12.015714285714285, 1173.892857142857, 15.450714285714286, 435.7,
-      11.355714285714285, 519.7714285714286, 92.01428571428572, 232.06428571428572, 5077.592857142858,
-      15.421428571428573, 1681.7714285714285, 20.399857142857144, 1.7349285714285716, 2.0785,
-      52.32857142857143, 2.971214285714286, 2159.1785714285716, 1739.2857142857142, 1297.6928571428573,
+      2195.922857142857, 150.54014285714285, 221.945, 71.895, 33.13357142857143, 188.13214285714284,
+      12.015714285714285, 1169.1785714285713, 14.893571428571429, 434.4142857142857, 11.355714285714285,
+      474.7714285714286, 86.01428571428572, 232.06428571428572, 5018.878571428571, 15.207142857142857,
+      1681.7714285714285, 20.399857142857144, 1.6020714285714284, 2.0785, 50.18571428571429,
+      3.052642857142857, 2067.464285714286, 1679.2857142857142, 1296.8357142857144,
     ],
     [
-      2215.2942857142857, 144.89014285714285, 218.51357142857142, 77.535, 34.847857142857144,
-      194.59642857142856, 12.274285714285714, 1254.05, 15.450714285714286, 435.7, 10.58, 550.8,
-      102.35714285714286, 232.06428571428572, 5473.207142857143, 16.972857142857144, 1728.314285714286,
-      20.658428571428573, 1.8383571428571428, 2.2336428571428573, 58.01714285714286, 3.1005,
-      2528.9357142857143, 1791, 1297.6928571428573,
+      2211.4371428571426, 144.07585714285713, 221.42785714285714, 76.54928571428572, 33.13357142857143,
+      194.59642857142856, 12.274285714285714, 1249.3357142857144, 14.893571428571429, 434.4142857142857,
+      10.58, 505.8, 96.35714285714286, 232.06428571428572, 5414.492857142856, 16.75857142857143,
+      1728.314285714286, 20.658428571428573, 1.7055, 2.2336428571428573, 55.87428571428571,
+      3.181928571428571, 2437.2214285714285, 1731, 1296.8357142857144,
     ],
   ]
   for (const dairy of ['skyr', 'yog']) {
@@ -426,21 +468,21 @@ test('standard portions with both dairy settings agree with the independent week
       "(()=>{const w=nutritionStats('2026-12-14',true);return [...w.plan,...goalRows(w,true).map(r=>r.value.total)]})()",
     )
     actual.forEach((v, i) => near(v, expected[i]))
-    assert.equal(run("goalCount(nutritionStats('2026-12-14',true),true)"), 19)
+    assert.equal(run("goalCount(nutritionStats('2026-12-14',true),true)"), dairy === 'skyr' ? 18 : 19)
     run('state.lowSun=true')
-    assert.equal(run("goalCount(nutritionStats('2026-12-14',true),true)"), 18)
+    assert.equal(run("goalCount(nutritionStats('2026-12-14',true),true)"), dairy === 'skyr' ? 17 : 18)
     run('state.lowSun=false')
   }
 })
 test('the default target is 2200 and custom targets preserve logs and edits', async () => {
   const { run } = runtime()
   assert.equal(run('state.kcal'), 2200)
-  assert.equal(run("day('2026-12-14')[1].q.rice"), 75)
+  assert.equal(run("day('2026-12-14')[1].q.white"), 75)
   run(
     "state.dates['2026-12-14']={0:{id:'b1',size:compactSize(100,{oats:67}),swaps:{},done:false},1:{id:'l1',done:true,dairy:'skyr',portionVersion:2,swaps:buildMeal('l1').map}}",
   )
   const logged = run("nutritionStats('2026-12-14').logged")
-  assert.equal(run("day('2026-12-14')[1].q.rice"), 75)
+  assert.equal(run("day('2026-12-14')[1].q.white"), 75)
   run('state.kcal=2125')
   assert.equal(run("day('2026-12-14')[0].q.oats"), 67)
   assert.deepEqual(plain(run("nutritionStats('2026-12-14').logged")), plain(logged))
@@ -619,11 +661,11 @@ test('a verified older backup switches the retired default and preserves all 25 
     const exportOld =
       "(async()=>{const id='" +
       id +
-      "',data={...defaults(),larger:true,kcal:2350,dates:{'2026-12-14':{2:{id,done:true,portionVersion:2,dairy:'skyr',swaps:buildMeal(id).map}}}},payload={version:2,exportedAt:'2026-12-13T19:00:00Z',data}; const restored=await decodeBackup(JSON.stringify({...payload,sha256:await checksum(payload)}));state=(await decodeBackup(await encodeBackup(restored.data))).data;const meal=day('2026-12-14')[2];return [...meal.v,...microLabels.map((_,i)=>microData(meal.q,i).total)]})()"
+      "',data={...defaults(),larger:true,kcal:2350,dates:{'2026-12-14':{2:{id,done:true,portionVersion:2,dairy:'skyr',swaps:buildMeal(id,'skyr',{rice:'rice'}).map}}}},payload={version:2,exportedAt:'2026-12-13T19:00:00Z',data}; const restored=await decodeBackup(JSON.stringify({...payload,sha256:await checksum(payload)}));state=(await decodeBackup(await encodeBackup(restored.data))).data;const meal=day('2026-12-14')[2];return [...meal.v,...microLabels.map((_,i)=>microData(meal.q,i).total)]})()"
     const got = await run(exportOld)
     values.forEach((v, i) => near(got[i], v))
     assert.equal(run('state.kcal'), 2200)
-    assert.equal(run("day('2026-12-14')[1].q.rice"), 75)
+    assert.equal(run("day('2026-12-14')[1].q.white"), 75)
   }
   run("state.dates['2026-12-14'][2].size=compactSize(125,{bagel:100})")
   near(run("day('2026-12-14')[2].v[0]"), 293 + 3.17 * 18.8 + 125 * 0.58)
@@ -705,7 +747,6 @@ const snackCases = {
 }
 test('rebalanced snacks add pre-training carbs with both dairy settings and respect unrounded limits', () => {
   const { run } = runtime()
-  assert.ok(read('sw.js').includes('dailyplate-static-17'))
   for (const [id, c] of Object.entries(snackCases)) {
     assert.deepEqual(plain(run('DATA.r.' + id)), c.grams)
     for (const dairy of ['skyr', 'yog']) {

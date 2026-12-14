@@ -1,38 +1,38 @@
 # Daily Plate nutrition audit
 
-Checked 13 December 2026. The results below use the default seven days, four meals a day, with no personal edits or extra food. The default calorie target is 2,200 kcal. Actual totals vary by day and dairy choice.
+Checked 14 December 2026. The results below use the default seven days, four meals a day, with no personal edits or extra food. The default calorie target is 2,200 kcal. Actual totals vary by day and dairy choice.
 
 ## What the weekly plan provides
 
 | Estimated daily average | Skyr | Lactose-free Greek yoghurt |
 | --- | ---: | ---: |
-| Energy | 2,200 kcal | 2,215 kcal |
-| Protein | 151.4 g | 144.9 g |
-| Carbohydrate | 219.0 g | 218.5 g |
-| Fat | 72.9 g | 77.5 g |
-| Fibre | 34.8 g | 34.8 g |
+| Energy | 2,196 kcal | 2,211 kcal |
+| Protein | 150.5 g | 144.1 g |
+| Carbohydrate | 221.9 g | 221.4 g |
+| Fat | 71.9 g | 76.5 g |
+| Fibre | 33.1 g | 33.1 g |
 | Iodine | 188 µg | 195 µg |
 | Vitamin D | 12.0 µg | 12.3 µg |
-| Calcium | 1,174 mg | 1,254 mg |
-| Iron | 15.5 mg | 15.5 mg |
-| Folate | 436 µg | 436 µg |
+| Calcium | 1,169 mg | 1,249 mg |
+| Iron | 14.9 mg | 14.9 mg |
+| Folate | 434 µg | 434 µg |
 | Vitamin B12 | 11.4 µg | 10.6 µg |
-| Magnesium | 520 mg | 551 mg |
-| Selenium | 92.0 µg | 102.4 µg |
+| Magnesium | 475 mg | 506 mg |
+| Selenium | 86.0 µg | 96.4 µg |
 | Vitamin C | 232 mg | 232 mg |
-| Potassium | 5,078 mg | 5,473 mg |
-| Zinc | 15.4 mg | 17.0 mg |
+| Potassium | 5,019 mg | 5,414 mg |
+| Zinc | 15.2 mg | 16.8 mg |
 | Vitamin A | 1,682 µg RE | 1,728 µg RE |
 | Vitamin E | 20.4 mg | 20.7 mg |
-| Thiamin | 1.73 mg | 1.84 mg |
+| Thiamin | 1.60 mg | 1.71 mg |
 | Riboflavin | 2.08 mg | 2.23 mg |
-| Niacin | 52.3 mg NE | 58.0 mg NE |
-| Vitamin B6 | 2.97 mg | 3.10 mg |
-| Phosphorus | 2,159 mg | 2,529 mg |
-| Copper | 1,739 µg | 1,791 µg |
-| Sodium before extra salt | 1,298 mg | 1,298 mg |
+| Niacin | 50.2 mg NE | 55.9 mg NE |
+| Vitamin B6 | 3.05 mg | 3.18 mg |
+| Phosphorus | 2,067 mg | 2,437 mg |
+| Copper | 1,679 µg | 1,731 µg |
+| Sodium before extra salt | 1,297 mg | 1,297 mg |
 
-**How to read this table.** These are estimates from the available food values. Both menus meet the 19 tracked references on a weekly average with the usual sun setting. At the 20 µg vitamin D reference for little or no sun, 18 are met. These estimates include incomplete data, particularly selenium in Skyr. A small difference across a threshold is not proof of a deficiency or adequate status. The optional vitamin D comparison converts 40 IU to 1 µg and adds the label amount to the displayed estimate for illustration. It never changes food totals. See [NIH vitamin D guidance](https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/).
+**How to read this table.** These are estimates from the available food values. With the usual sun setting, the Skyr menu meets 18 of the 19 references on a weekly average. Estimated selenium is 86 µg against a reference of 90 µg. The Greek yoghurt menu meets all 19. With the 20 µg vitamin D reference for little or no sun, the menus meet 17 and 18 respectively. These estimates include incomplete data, particularly selenium in Skyr. A small difference across a threshold is not proof of a deficiency or adequate status. The optional vitamin D comparison converts 40 IU to 1 µg and adds the label amount to the displayed estimate for illustration. It never changes food totals. See [NIH vitamin D guidance](https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/).
 
 The figures use Norwegian [recommended and adequate intakes](https://www.helsedirektoratet.no/rapporter/referanseverdier-for-energi-og-naeringsstoffer/anbefalinger-om-energi-og-naeringsstoffer-ved-planlegging-av-kosthold/vitaminer-og-mineraler) for men aged 18–24 and selected [upper levels](https://www.helsedirektoratet.no/rapporter/referanseverdier-for-energi-og-naeringsstoffer/vurdering-av-inntak-av-naeringsstoffer-i-kostholdsundersokelser/vitaminer-og-mineraler). These population references describe usual intake over time. The app does not estimate individual energy requirements.
 
@@ -41,6 +41,8 @@ The figures use Norwegian [recommended and adequate intakes](https://www.helsedi
 The menu uses a single set of standard portions. The 2,200 kcal goal can be edited separately. Earlier logs keep their original serving weights and nutritional estimates. The two-week review uses completed days for food averages and requires at least three weigh-ins per seven-day interval for weight comparisons.
 
 ## What changed
+
+The four rice meals use 300 g of [dry white jasmine rice](https://www.matvaretabellen.no/ris-polert-jasminris-torr/) per week. Choosing [brown rice](https://www.matvaretabellen.no/ris-upolert-naturris-langkornet-torr/) manually keeps the dry serving weight for a standard portion. Logged meals keep their original rice type.
 
 - Corrected iodine per 100 g for pasta, honey, carrots, cucumber, broccoli, lemon juice, burger buns, chicken breast and bread. Corrected phosphorus for 1% milk and added sodium for cream used in earlier recipes.
 - Vitamin A from carotenoids contributes to the intake goal. A separate upper-level check now compares available preformed vitamin A with 3,000 µg per day. A missing retinol value can make that comparison incomplete.
@@ -59,7 +61,7 @@ The dairy-free additions use [rice cakes](https://www.matvaretabellen.no/riskake
 
 The extra ingredients use values for [fresh mango](https://www.matvaretabellen.no/mango-ra/), [peeled orange](https://www.matvaretabellen.no/appelsin-ra/) and [peanut butter](https://www.matvaretabellen.no/peanottsmor/). Weigh fruit after discarding the skin and stone. Prices are editable estimates for the amount used. A whole pack can cost more. Chilli peanut noodles use wholewheat spaghetti. The alternative made with almonds also contains nuts.
 
-A swap preview recalculates the selected day and the Monday–Sunday average. It replaces exactly one serving in the calculation and leaves the actual plan alone until you confirm. Changing only Monday breakfast from raspberry almond crunch to Turkish chilli eggs in the default Skyr plan raises the estimated weekly daily average from 92.0 to 95.5 µg of selenium. Both estimates have missing data.
+A swap preview recalculates the selected day and the Monday–Sunday average. It replaces exactly one serving in the calculation and leaves the actual plan alone until you confirm. Changing only Monday breakfast from raspberry almond crunch to Turkish chilli eggs in the default Skyr plan raises the estimated weekly daily average from 86.0 to 89.5 µg of selenium. Both estimates have missing data.
 
 ## How portions are calculated
 

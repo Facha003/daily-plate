@@ -206,7 +206,9 @@ function compareBase(m, editable) {
   const active = m.map[role],
     all = [role, ...options(m.id, role)]
   const other =
-    active === 'rice' && all.includes('white') ? 'white' : all.find((k) => k !== active && k !== 'none')
+    active === 'rice' && all.includes('white')
+      ? 'white'
+      : all.find((k) => k !== active && k !== 'none' && k !== 'rice')
   if (!other || active === 'none') return ''
   const next = changedFood(m, role, other),
     g = next.parts[role]

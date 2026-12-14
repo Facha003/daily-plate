@@ -143,7 +143,7 @@ Object.assign(norsk, {
   breast: 'Kyllingfilet uten skinn',
   spinach: 'Fryst spinat',
   bread: 'Grovt brød',
-  white: 'Jasminris',
+  white: 'Jasminris (hvit ris)',
   blue: 'Blåbær',
   olive: 'Olivenolje',
   milk1: 'Laktosefri lettmelk 1 %',
