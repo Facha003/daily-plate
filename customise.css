@@ -1,0 +1,218 @@
+.customTools {
+  margin: 4px 0 12px;
+}
+.customOpen,
+.customTop,
+.customSlot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.customOpen {
+  width: 100%;
+  min-height: 49px;
+  border: 1px solid var(--edge);
+  background: var(--surface);
+  color: var(--green);
+  padding: 11px 13px;
+  font-weight: 680;
+  border-radius: 15px;
+}
+.customTools .textbtn {
+  margin-top: 6px;
+}
+.customTop {
+  justify-content: space-between;
+  margin: 0 0 10px;
+  line-height: 1.2;
+}
+.customTop .textbtn {
+  font-size: 0.8rem;
+  flex: none;
+  gap: 4px;
+}
+.customForm .impStats {
+  padding: 12px;
+  margin: 5px 0 13px;
+}
+.customMacros {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  text-align: center;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.customMacros b,
+.customMacros span,
+.customMacros small {
+  display: block;
+}
+.customMacros b {
+  font-size: 1.12rem;
+}
+.customMacros span,
+.customMacros small {
+  font-size: 0.76rem;
+}
+.customMacros span {
+  color: var(--secondary, var(--muted));
+}
+.customMacros small {
+  font-weight: 650;
+}
+.customForm .impStats > p {
+  font-size: 0.81rem;
+  text-align: center;
+  margin-top: 9px;
+}
+.customDiff {
+  margin-top: 10px;
+  border-top: 1px solid var(--fine, #ccddbd);
+}
+.customDiff summary {
+  font-weight: 650;
+  cursor: pointer;
+  font-size: 0.89rem;
+  padding: 12px 0 1px;
+  color: var(--green);
+}
+.customDiff table {
+  width: 100%;
+  font-size: 0.82rem;
+  margin: 12px 0;
+  text-align: right;
+  line-height: 1.35;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.customDiff tr {
+  border-bottom: 1px solid var(--fine, #ccddbd);
+}
+.customDiff th,
+.customDiff td {
+  padding: 7px 2px;
+}
+.customDiff th:first-child {
+  text-align: left;
+  width: 35%;
+}
+.customDiff td:nth-child(3) {
+  font-weight: 700;
+}
+.customDiff small {
+  display: block;
+  color: var(--secondary, var(--muted));
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.customSlot {
+  align-items: flex-end;
+  margin: 12px 0;
+}
+.customSlot label {
+  flex: 1;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+.customSlot .btn {
+  font-size: 0.9rem;
+  padding: 9px 12px;
+  min-height: 45px;
+  margin-bottom: 0;
+}
+.customForm .impBetween h3 {
+  margin: 0;
+}
+.customForm .impRow {
+  padding: 12px;
+}
+.customForm .impRaw .icon {
+  width: 39px;
+  height: 39px;
+}
+.customForm .impRaw {
+  margin-bottom: 2px;
+}
+.customForm .impMatch button {
+  min-height: 44px;
+}
+.customForm .impMass input:invalid {
+  outline: 2px solid var(--warning, #ae440d);
+}
+.customForm .impField,
+.saveChoices .impField {
+  margin-top: 15px;
+}
+.saveChoices .btn {
+  width: 100%;
+}
+.saveChoices h3 {
+  font-size: 1.03rem;
+  margin-top: 20px;
+}
+.saveChoices p {
+  margin: 8px 0 12px;
+  color: var(--muted);
+}
+.saveChoices p b {
+  color: var(--green);
+}
+.saveChoices .btn + h3 {
+  border-top: 1px solid var(--edge);
+  padding-top: 18px;
+}
+@media (max-width: 360px) {
+  .customSlot .btn {
+    font-size: 0.82rem;
+    padding: 9px;
+  }
+  .customSlot .btn svg,
+  .customTop .textbtn svg {
+    display: none;
+  }
+  .customDiff table,
+  .customMacros small,
+  .customMacros span {
+    font-size: 0.72rem;
+  }
+  .customForm .impStats {
+    padding: 9px;
+  }
+  .customTop .textbtn {
+    max-width: 94px;
+  }
+}
+
+#liveServing:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  line-height: 1.24;
+  font-size: 0.8rem;
+  color: var(--muted);
+  padding: 2px;
+}
+#liveServing[hidden] {
+  display: none;
+}
+#liveServing b {
+  color: var(--green);
+  font-size: 1rem;
+}
+.customForm .impRow {
+  scroll-margin: 84px 0;
+}
+.customForm .impMass input {
+  min-width: 0;
+}
+.customForm .impCheck,
+#impWarning {
+  scroll-margin-bottom: 92px;
+}
+@media (max-width: 360px) {
+  #liveServing + .btn {
+    font-size: 0.86rem;
+    padding: 8px 5px;
+  }
+}

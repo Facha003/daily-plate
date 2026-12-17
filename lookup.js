@@ -143,11 +143,11 @@ function searchFoods(s, limit = 18) {
     .map((x) => x.f)
 }
 const meatTerm =
-  /chicken|turkey|beef|lamb|meat|duck|sausage|burger patty|salami|veal|steak|kylling|kalkun|storfe|kjott|lamme|biff|polse|kalv|halal|poultry|gelatin|broth|chicken stock/
+  /chicken|turkey|beef|lamb|meat|duck|sausage|burger patty|salami|veal|steak|kylling|kalkun|storfe|kjott|lam|biff|polse|leverpostei|leverpate|kebab|pepperoni|chorizo|medister|ribbe\b|okse|\bsau(eskrott|ekjott)?\b|hjort|elg|reinsdyr|andekjott|kalv|halal|poultry|gelatin|broth|chicken stock/
 const milkTerm =
-  /yog[h]?urt|yoghurt|skyr|milk|cream|cheese|butter|dairy|whey|melk|mjølk|flote|ost\b|romme|smor|kefir|myse|kvarg/
+  /yog[h]?urt|yoghurt|skyr|milk|cream|cheese|butter|dairy|whey|melk|mjolk|flote|ost\b|romme|smor|kefir|myse|kvarg/
 const avoidTerm =
-  /\b(pork|pancetta|baconpostei|svin\w*|grise\w*|speke?skinke|lard|prosciutto|bacon|ham|skinke|vin|wine|vodka|rum|ol|beer|brandy|alcohol|whisk[e]?y)\b/
+  /\b(pork|pancetta|baconpostei|svinekjott|spekk|svin\w*|grise\w*|speke?skinke|lard|prosciutto|bacon\w*|ham|\w*skinke|flesk\w*|vin|rodvin|hvitvin|dessertvin|portvin|rosevin|wine|vodka|rum|ol|pils|likor|gin|cognac|beer|brandy|alcohol|alkohol|brennevin|whisk[e]?y)\b/
 function foodFlags(s) {
   const t = foodTerm(s).replace(
     /\b(peanut butter|peanottsmor|cocoa butter|apple cider vinegar|rice wine vinegar|wine vinegar|eggplant|alcohol free|butter beans|butternut|coconut milk|coconut cream|soy milk|almond milk|oat milk|soyabasert drikke|kokosmelk|melkefri|dairy free|havremelk|soyamelk)\b/g,

@@ -122,6 +122,19 @@ function readBook(v) {
       estimated: r.estimated.slice(),
     }
   }
+  // Resolve parents after all user recipes have passed ordinary validation.
+  for (const [id, r] of pairs(v.imports || {})) {
+    if (r.origin === undefined) {
+      requireData(r.once === undefined)
+      continue
+    }
+    const origin = readMeal(r.origin, { foods, imports })
+    requireData(
+      origin.id && !origin.done && !v.imports[origin.id]?.origin && typeof r.once === 'boolean',
+    )
+    imports[id].origin = origin
+    imports[id].once = r.once
+  }
   return { foods, imports }
 }
 function installBook() {
@@ -225,7 +238,7 @@ function productFor(k) {
   if (productID(k)) return { ...state.foods[k], key: k }
   const path = DATA.urls[k] || '',
     mt = path.startsWith(foodSlug)
-  const row = mtList.find((f) => f.key === k)
+  const row = mtList.find((f) => f.key === k || (mt && foodSlug + f.ref + '/' === path))
   return {
     name: label(k),
     key: k,
@@ -274,9 +287,11 @@ function importedNotes(m) {
     est.length ? 'Estimated quantities for ' + est.map(label).join(', ') + '.' : '',
     partialFibre(m.q) ? 'Fibre is incomplete. Only known values count.' : '',
     partialCost(m.q) ? 'Some prices are missing. Set them in Shopping.' : '',
-    Object.entries(m.map).some(([a, b]) => a !== b) || m.size
-      ? 'Steps describe the original recipe. Use the ingredients and weights below for this serving.'
-      : '',
+    r.origin
+      ? 'Check the steps against your edited ingredients and weights.'
+      : Object.entries(m.map).some(([a, b]) => a !== b) || m.size
+        ? 'Steps describe the original recipe. Use the ingredients and weights below for this serving.'
+        : '',
   ]
   return notes
     .filter(Boolean)

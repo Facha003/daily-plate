@@ -1,5 +1,5 @@
 .libBuild.importAdd {
-  background: var(--green);
+  background: var(--action);
   color: white;
   min-height: 42px;
   padding: 9px 15px;
@@ -49,7 +49,7 @@
   gap: 14px;
 }
 .impLead > span {
-  background: var(--green);
+  background: var(--action);
   color: var(--lime);
   display: grid;
   place-items: center;
@@ -65,7 +65,7 @@
 .impStats p {
   font-size: 0.86rem;
   margin: 4px 0 0;
-  color: #43614e;
+  color: var(--secondary, #43614e);
 }
 .impModes {
   flex-wrap: wrap;
@@ -87,9 +87,9 @@
 .importer select,
 .importer textarea {
   box-sizing: border-box;
-  background: white;
+  background: var(--surface);
   color: var(--ink);
-  border: 1px solid #cedbcb;
+  border: 1px solid var(--fine, #cedbcb);
   border-radius: 12px;
   padding: 10px 11px;
   font-family: inherit;
@@ -107,7 +107,7 @@
   line-height: 1.6;
 }
 .importer textarea::placeholder {
-  color: #647367;
+  color: var(--secondary, #647367);
 }
 .impGrid,
 .labelFields,
@@ -133,7 +133,7 @@
   font-size: 0.84rem;
   border-radius: 13px;
   padding: 7px;
-  background: white;
+  background: var(--surface);
   min-height: 44px;
   border: 1px solid var(--edge);
   font-weight: 600;
@@ -141,7 +141,7 @@
 }
 .impSources button[aria-pressed='true'],
 .impGoals button[aria-pressed='true'] {
-  background: var(--green);
+  background: var(--action);
   color: white;
 }
 .impStats {
@@ -169,7 +169,7 @@
 .impRow,
 .impResult {
   border: 1px solid var(--edge);
-  background: white;
+  background: var(--surface);
   border-radius: 18px;
   padding: 13px;
   margin: 10px 0;
@@ -227,7 +227,7 @@
 }
 .impQty.estimated,
 .impCaution {
-  color: #945000;
+  color: var(--warning, #945000);
   font-weight: 650;
 }
 .impCaution {
@@ -280,8 +280,8 @@
   margin-top: 14px;
 }
 #impWarning:not(:empty) {
-  background: #ffe7d8;
-  color: #793c20;
+  background: var(--notice, #ffe7d8);
+  color: var(--warning, #793c20);
   padding: 12px;
   border-radius: 13px;
   font-weight: 600;
@@ -290,7 +290,7 @@
 #impVideo {
   width: 100%;
   max-height: 35vh;
-  background: var(--green);
+  background: var(--action);
   border-radius: 15px;
   object-fit: cover;
 }

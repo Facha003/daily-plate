@@ -244,7 +244,19 @@ function weekTotals(w, budget, gross = false) {
     days.push(d)
     d.forEach((m) => {
       const used = state.dates[shift(w, j)]?.[m.i]?.used
-      const buy = used && !gross ? neededFood(m.q, used) : m.q
+      // A customised branded food uses only its label's nutrients. Keep its
+      // existing shopping row, prices and leftover credit under the original key.
+      function shoppingKeys(q) {
+        if (!state.imports[m.id]?.origin) return q
+        const out = {}
+        for (const [k, g] of Object.entries(q)) {
+          const f = state.foods[k]
+          addQty(out, { [f?.source === 'brand' ? f.ref : k]: g })
+        }
+        return out
+      }
+      const groceries = shoppingKeys(m.q)
+      const buy = used && !gross ? neededFood(groceries, shoppingKeys(used)) : groceries
       addQty(qty, buy)
       costs += cost(buy)
     })

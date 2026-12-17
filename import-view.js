@@ -75,7 +75,9 @@ function updateImport(e) {
   }
   if (el.dataset.check !== undefined) imp.rows[Number(el.dataset.check)].confirmed = el.checked
   if (el.dataset.approve) imp[el.dataset.approve] = el.checked
-  if ($('#impStats')) refreshStats()
+  if (imp.edit && (el.dataset.mass !== undefined || el.dataset.imp === 'kind')) imp.fitNote = ''
+  if ($('#impStats') && (!imp.edit || el.dataset.mass !== undefined || el.dataset.imp === 'kind'))
+    refreshStats()
 }
 function ruleChecks(rows) {
   const items = rows.map((r) => r.food).filter(Boolean)
@@ -98,10 +100,10 @@ const approvalText = {
 function showRow(r, i) {
   const f = r.food,
     issue = productIssues(f)
-  const hint = !f || issue ? dietaryIdea(r.query) : dietaryIdea(f.name)
+  const hint = r.inherited ? '' : !f || issue ? dietaryIdea(r.query) : dietaryIdea(f.name)
   return `<article class="impRow ${issue ? 'missingFood' : ''}" id="impRow${i}">
- <div class="impRaw"><span>${esc(r.raw || 'Ingredient ' + (i + 1))}</span>${icon('X', 'imp:remove:' + i, 'Remove ingredient ' + (i + 1))}</div>
- <div class="impMatch"><button data-a="imp:find:${i}"><b>${esc(f?.name || 'Not found')}</b><span>${f ? 'Change match' : 'Find ingredient'} ${svg('ChevronRight', 14)}</span></button>
+ <div class="impRaw"><span>${esc(imp.edit ? 'Ingredient ' + (i + 1) : r.raw || 'Ingredient ' + (i + 1))}</span>${icon('X', 'imp:remove:' + i, 'Remove ingredient ' + (i + 1))}</div>
+ <div class="impMatch"><button data-a="imp:find:${i}"><b>${esc(f?.name || 'Not found')}</b><span>${imp.edit ? 'Swap ingredient' : f ? 'Change match' : 'Find ingredient'} ${svg('ChevronRight', 14)}</span></button>
  <label><span class="impQty ${r.estimated ? 'estimated' : ''}">${r.estimated ? 'Estimated' : 'Grams'}</span><span class="impMass"><input aria-label="Grams for ${esc(r.query)}" inputmode="decimal" data-mass="${i}" value="${Number.isFinite(r.grams) ? r.grams : ''}"> g</span></label></div>
  ${issue ? `<p class="impCaution">${esc(issue === 'Not found' ? 'Pick a match or enter values from the label.' : issue)}</p>` : ''}
  ${hint ? importLink('Use ' + (hint === 'thigh' ? 'halal chicken thigh' : hint === 'vann-drikkevann' ? 'water' : label(hint)), 'swap:' + i, 'ArrowLeftRight') : ''}
@@ -109,6 +111,7 @@ function showRow(r, i) {
  ${f ? perHundred(f) : ''}</article>`
 }
 function reviewImport(focus) {
+  if (imp.edit) return customReview(focus)
   const checks = ruleChecks(imp.rows)
   importPanel(
     'Review recipe',
@@ -136,6 +139,20 @@ function reviewImport(focus) {
   if (focus != null) $('#impRow' + focus)?.scrollIntoView({ block: 'center' })
 }
 function refreshStats() {
+  if (imp.edit) {
+    const stats = $('#impStats')
+    $('#impWarning').textContent = ''
+    if (stats.querySelector('.customDiff')) imp.expand = stats.querySelector('.customDiff').open
+    stats.innerHTML = customStats()
+    const live = $('#liveServing')
+    const cells = stats.querySelectorAll('.customMacros b')
+    if (live) {
+      live.hidden = !cells.length
+      if (cells.length)
+        live.innerHTML = `<b>${cells[0].textContent} kcal</b>${cells[1].textContent} g protein`
+    }
+    return
+  }
   const bad = imp.rows.filter((r) => productIssues(r.food) || !parseGrams(String(r.grams))).length
   let stats = 'Add ingredients to see nutrition per serving.'
   if (bad)
@@ -153,6 +170,10 @@ function refreshStats() {
 }
 function editSearch(i, barcode = false) {
   imp.selected = i
+  if (imp.edit) {
+    imp.query = ''
+    return customSearch()
+  }
   imp.query = barcode ? '' : imp.rows[i]?.query || ''
   importPanel(
     'Find ingredient',
@@ -177,13 +198,28 @@ function showMatches(rows, source) {
           return `<div class="impResult"><div class="impBetween"><b>${esc(f.name)}</b>${issue ? '' : importLink('Choose', 'select:' + j, 'Plus')}</div><p class="meta">${issue ? esc(issue) : f.n[0] + ' kcal · ' + f.n[1] + ' g protein per 100 g'}</p>${perHundred(f)}</div>`
         })
         .join('')
-    : `<div class="impBlank"><b>${imp.query ? 'Not found' : 'Search your saved foods and the Norwegian table'}</b><p class="small">Try a shorter name, search Open Food Facts for a brand or use USDA for another ingredient.</p>${importLink('Enter product label', 'label', 'Plus')}</div>`
+    : imp.edit
+      ? `<div class="impBlank"><b>${imp.query ? 'No offline match' : 'Search in Norwegian or English'}</b><p class="small">Try “onion”, “løk” or a shorter food name. Check raw and cooked weights.</p></div>`
+      : `<div class="impBlank"><b>${imp.query ? 'Not found' : 'Search your saved foods and the Norwegian table'}</b><p class="small">Try a shorter name, search Open Food Facts for a brand or use USDA for another ingredient.</p>${importLink('Enter product label', 'label', 'Plus')}</div>`
 }
 function searchSource(j) {
   for (const [n, el] of Array.from(document.querySelectorAll('.impSources button')).entries())
     el.setAttribute('aria-pressed', String(n === j))
 }
-function localSearch() {
+function localSearch(limit = 20) {
+  if (imp.edit) {
+    const matches = customFoods(imp.query, limit + 1)
+    showMatches(
+      matches.slice(0, limit),
+      'Matvaretabellen · ' + mtList.length.toLocaleString('en-GB') + ' foods and local product labels',
+    )
+    if (matches.length > limit)
+      $('#foodResults').insertAdjacentHTML(
+        'beforeend',
+        importLink('Show more foods', 'moreFoods', 'Plus'),
+      )
+    return
+  }
   $('#impWarning').textContent = ''
   imp.request = (imp.request || 0) + 1
   searchSource(0)
@@ -254,7 +290,7 @@ function selectFood(f) {
     prev = imp.rows[i]
   if (!prev && imp.rows.length >= 80) throw Error('Use up to 80 ingredients per recipe.')
   // Keep selected online and label records locally even before the recipe is finished.
-  if (!f.key) {
+  if (!f.key && !imp.edit) {
     const previous = Object.keys(state.foods).length
     const key = rememberFood(f)
     installBook()
@@ -266,12 +302,13 @@ function selectFood(f) {
     f = productFor(key)
   }
   imp.rows[i] = {
-    raw: prev?.raw || f.name,
+    raw: imp.edit ? f.name : prev?.raw || f.name,
     query: f.name,
-    grams: prev?.grams ?? 100,
-    estimated: prev?.estimated ?? true,
+    grams: prev?.grams ?? (imp.edit ? NaN : 100),
+    estimated: prev?.estimated ?? !imp.edit,
     food: f,
   }
+  if (imp.edit) imp.fitNote = ''
   imp.meat = imp.label = imp.dairy = false
   reviewImport(i)
 }
@@ -284,6 +321,7 @@ function validateImport(final) {
   for (const r of imp.rows) {
     if (productIssues(r.food) || !parseGrams(String(r.grams)))
       throw Error('Check the match and weight for ' + r.raw + '.')
+    if (imp.edit && r.estimated) throw Error('Enter the actual grams for ' + r.raw + '.')
     if (r.ambiguous && !r.confirmed)
       throw Error('Confirm the match for ' + r.raw + ' or choose a different food.')
   }
@@ -292,7 +330,9 @@ function validateImport(final) {
     throw Error('Each ingredient must weigh 0.1–5,000 g per serving.')
   if (final) {
     if (!cleanText(cleanFoodText(imp.title), 90)) throw Error('Give your recipe a name.')
-    for (const [k, v] of Object.entries(ruleChecks(imp.rows)))
+    for (const [k, v] of Object.entries(
+      ruleChecks(imp.edit ? imp.rows.filter((r) => !r.inherited) : imp.rows),
+    ))
       if (v && !imp[k]) throw Error(approvalText[k])
   }
   return parts
@@ -466,8 +506,33 @@ function optimiseImport(goal = 0) {
 async function importAction(action, x) {
   const i = Number(x)
   if (action === 'start' || (action === 'quick' && !imp)) startImport()
+  if (action === 'custom') return startCustom()
+  if (action === 'original') return restoreSource()
   if (!imp) return
   switch (action) {
+    case 'cancelCustom':
+      leaveImport()
+      return showMeal()
+    case 'moreFoods':
+      return localSearch(imp.results.length + 20)
+    case 'compare': {
+      const details = $('.customDiff')
+      if (details) {
+        details.open = true
+        sheet.scrollTop = 0
+      }
+      return
+    }
+    case 'resetCustom':
+      return resetCustom()
+    case 'fit':
+      return fitCustom()
+    case 'saveOptions':
+      return saveOptions()
+    case 'todayOnly':
+      return saveCustom(true)
+    case 'version':
+      return saveCustom(false)
     case 'paste':
       return pasteView()
     case 'parse': {
@@ -507,6 +572,7 @@ async function importAction(action, x) {
       return reviewImport()
     case 'remove':
       imp.rows.splice(i, 1)
+      if (imp.edit) imp.fitNote = ''
       return reviewImport(Math.min(i, imp.rows.length - 1))
     case 'swap': {
       const target = dietaryIdea(imp.rows[i].food?.name || imp.rows[i].query)

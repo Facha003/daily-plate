@@ -28,7 +28,7 @@
 }
 .packIntro {
   margin: 14px 0;
-  background: white;
+  background: var(--surface);
   border-radius: 16px;
   border: 1px solid var(--edge);
   overflow: hidden;
@@ -38,7 +38,7 @@
   margin: 0;
 }
 .packLink {
-  background: white;
+  background: var(--surface);
   font-size: 15px;
 }
 .packLink .meta {
@@ -71,7 +71,7 @@
   display: block;
   background: var(--paper);
   border-radius: 13px;
-  border: 1px solid #c8d5cb;
+  border: 1px solid var(--fine, #c8d5cb);
   padding: 13px;
   font-size: 16px;
   margin: 7px 0 12px;
@@ -101,7 +101,7 @@
   padding: 8px 11px;
 }
 .leftDays {
-  background: #eff3eb;
+  background: var(--soft, #eff3eb);
   border-radius: 14px;
   padding: 4px;
   gap: 4px;
@@ -117,7 +117,7 @@
   font-weight: 600;
 }
 .leftDays [aria-pressed='true'] {
-  background: var(--green);
+  background: var(--action);
   color: #fff;
 }
 .packMath {
@@ -133,7 +133,7 @@
   padding: 14px;
   margin: 12px 0 18px;
   border-radius: 20px;
-  background: white;
+  background: var(--surface);
 }
 .matchHead .thumb {
   height: 72px;
@@ -206,7 +206,7 @@
 }
 #leftError,
 .matchCard .deviation {
-  color: #914018;
+  color: var(--warning, #914018);
 }
 #leftError:empty {
   display: none;

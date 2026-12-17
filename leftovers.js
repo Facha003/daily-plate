@@ -226,7 +226,7 @@ function matchServing(base, have, i) {
 function leftoverMatches(have, k, slot = -1) {
   const meals = day(k),
     result = []
-  for (const id of [...ids, ...Object.keys(state.imports)]) {
+  for (const id of [...ids, ...libraryCopies()]) {
     if (id === 'plate') continue
     const i = id === 'quick' ? 1 : slots.indexOf(types(id))
     if (i < 0 || (slot !== -1 && i !== slot)) continue
@@ -282,9 +282,7 @@ function packBalances(w) {
 function packIdeas(w, pack, from) {
   if (!pack?.left) return []
   const { key, left } = pack
-  const bases = [...ids, ...Object.keys(state.imports)]
-    .filter((id) => id !== 'plate')
-    .map((id) => buildMeal(id))
+  const bases = [...ids, ...libraryCopies()].filter((id) => id !== 'plate').map((id) => buildMeal(id))
   const best = new Map()
   for (let d = 6; d >= 0; d--) {
     const k = shift(w, d)

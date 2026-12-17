@@ -2,6 +2,27 @@
 const $ = (selector) => document.querySelector(selector),
   page = $('#page'),
   sheet = $('#sheet')
+// Appearance is local to this display and independent of food backups.
+const appearance = $('#appearance')
+function showTheme(theme) {
+  const dark = theme === 'dark'
+  document.documentElement.dataset.theme = theme
+  appearance.setAttribute('aria-checked', String(dark))
+  appearance.title = dark ? 'Switch to light mode' : 'Switch to dark mode'
+  $('meta[name="theme-color"]').content = getComputedStyle(document.documentElement)
+    .getPropertyValue('--paper')
+    .trim()
+}
+showTheme(document.documentElement.dataset.theme)
+appearance.addEventListener('click', () => {
+  const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'
+  showTheme(theme)
+  try {
+    localStorage.setItem('dailyplate.theme', theme)
+  } catch {
+    notify('Theme changed for this session only')
+  }
+})
 let today = now(),
   sel = today,
   shoppingWeek = monday(sel),
@@ -24,11 +45,13 @@ const textbtn = (txt, a, n = '') =>
   `<button data-a="${a}" class="textbtn">${n ? svg(n, 17) : ''}${txt}</button>`
 const tick = (done) => `<span class="tick ${done ? 'marked' : ''}">${svg('Check', 16)}</span>`
 const im = (id, cls = '', lazy = false) =>
-  id === 'plate' || importedID(id)
-    ? plateArt(cls)
-    : collection[id]
-      ? collectionPhoto(id, cls)
-      : `<img class="${cls}" src="./images/${id === 's3' ? 's2' : id}.webp" alt="" ${lazy ? 'loading="lazy"' : ''}>`
+  state.imports[id]?.origin
+    ? im(state.imports[id].origin.id, cls, lazy)
+    : id === 'plate' || importedID(id)
+      ? plateArt(cls)
+      : collection[id]
+        ? collectionPhoto(id, cls)
+        : `<img class="${cls}" src="./images/${id === 's3' ? 's2' : id}.webp" alt="" ${lazy ? 'loading="lazy"' : ''}>`
 function removeExtraFood() {
   const k = sel,
     previous = state.extraFood[k]
@@ -46,12 +69,14 @@ function removeExtraFood() {
 
 const summary = (v) => `${num(v[0])} kcal · ${num(v[1])} g protein`
 const fav = (id) =>
-  icon(
-    'Heart',
-    'like:' + id,
-    state.likes.includes(id) ? 'Remove from favourites' : 'Save to favourites',
-    'heart ' + (state.likes.includes(id) ? 'liked' : ''),
-  )
+  state.imports[id]?.once
+    ? ''
+    : icon(
+        'Heart',
+        'like:' + id,
+        state.likes.includes(id) ? 'Remove from favourites' : 'Save to favourites',
+        'heart ' + (state.likes.includes(id) ? 'liked' : ''),
+      )
 function focusIndex(ms) {
   const ordered = eatingOrder(sel, ms)
   let undone = ordered.filter((m) => !m.done)
@@ -285,7 +310,7 @@ function chart(w) {
   let min = Math.min(...points.map((x) => x[1])),
     max = Math.max(...points.map((x) => x[1])),
     coords = points.map(([i, v]) => [12 + i * (376 / 27), 90 - 70 * ((v - min) / (max - min || 1))])
-  return `<svg viewBox="0 0 400 128" role="img" aria-label="Four weeks of logged weight, ${min} to ${max} kilograms">${[20, 55, 90].map((y) => `<path d="M10 ${y}H390" stroke="#dde6dc"/>`).join('')}<polyline points="${coords.map((p) => p.join(',')).join(' ')}" fill="none" stroke="#458257" stroke-width="2.6"/>${coords.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="#1a5137"/>`).join('')}<g font-size="14" fill="#536757"><text x="9" y="118">${fmt(shift(w, -21))}</text><text x="390" y="118" text-anchor="end">${fmt(shift(w, 6))}</text></g></svg>`
+  return `<svg viewBox="0 0 400 128" role="img" aria-label="Four weeks of logged weight, ${min} to ${max} kilograms">${[20, 55, 90].map((y) => `<path d="M10 ${y}H390" stroke="var(--edge)"/>`).join('')}<polyline points="${coords.map((p) => p.join(',')).join(' ')}" fill="none" stroke="var(--green)" stroke-width="2.6"/>${coords.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="var(--green)"/>`).join('')}<g font-size="14" fill="var(--muted)"><text x="9" y="118">${fmt(shift(w, -21))}</text><text x="390" y="118" text-anchor="end">${fmt(shift(w, 6))}</text></g></svg>`
 }
 function progressPage() {
   let w = progressWeek,
@@ -493,7 +518,7 @@ document.addEventListener('keydown', (e) => {
   }
   if (e.target.id === 'impQuery') {
     e.preventDefault()
-    if (/^\d{8,14}$/.test(e.target.value)) barcodeLookup(e.target.value).catch(importError)
+    if (!imp.edit && /^\d{8,14}$/.test(e.target.value)) barcodeLookup(e.target.value).catch(importError)
     else localSearch()
   }
 })

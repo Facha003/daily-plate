@@ -27,7 +27,7 @@ function near(a, b) {
 }
 const plain = (x) => JSON.parse(JSON.stringify(x))
 test('all application scripts are included in the offline cache', () => {
-  assert.ok(read('sw.js').includes('dailyplate-static-20'))
+  assert.ok(read('sw.js').includes('dailyplate-static-21'))
   for (const file of scripts) assert.ok(read('sw.js').includes('./' + file), file)
 })
 test('all 81 recipes, two dairy options and 25 nutrient columns match the independent decimal calculation', () => {
@@ -1080,4 +1080,199 @@ test('pack suggestions count only net extra food, skip logged slots and keep the
   assert.equal(run('packBalances(w).find(p=>p.key==="thigh").left'), 0)
   run('Object.assign(state.dates[r.k][r.i],{done:true,portionVersion:4,dairy:state.dairy})')
   assert.ok(run("packIdeas(w,{...pack,left:50},'2026-12-17').every(x=>x.k!==r.k||x.i!==r.i)"))
+})
+
+test('every built-in recipe can start a custom serving without changing the catalogue', () => {
+  const { run } = importRuntime()
+  const saved = plain(run('DATA.r'))
+  for (const id of Object.keys(reference)
+    .filter((k) => k.startsWith('skyr/'))
+    .map((k) => k.slice(5))) {
+    const result = run(`(()=>{
+     const m=buildMeal('${id}')
+     imp=customDraft(m,null)
+     const parts=validateImport(true)
+     const compare=customCompare(imp.edit.before,parts)
+     return [compare.slice(0,5).map(r=>r.after),compare.every(r=>r.diff===null||r.diff===0),readMeal(imp.edit.origin).id]
+   })()`)
+    result[0].forEach((v, i) => near(v, reference['skyr/' + id][i]))
+    assert.equal(result[1], true, id)
+    assert.equal(result[2], id)
+  }
+  assert.deepEqual(plain(run('DATA.r')), saved)
+})
+test('custom swaps, grams, removal and additions use the offline rows for all 30 nutrient changes', () => {
+  const { run } = importRuntime()
+  run(`reviewImport=()=>{}
+ imp=customDraft(buildMeal('b9'),0)
+ imp.selected=2; selectFood(customFoods('onion')[0])
+ imp.rows[0].grams=124.5
+ imp.rows.splice(3,1)
+ imp.selected=imp.rows.length;selectFood(customFoods('squash')[0])
+ `)
+  assert.equal(run('imp.rows[2].grams'), 80)
+  assert.equal(run('imp.rows[2].food.key'), 'yellow')
+  assert.ok(run('Number.isNaN(imp.rows.at(-1).grams)'))
+  assert.throws(() => run('validateImport(true)'), /weight/)
+  run('imp.rows.at(-1).grams=46')
+  const lookup = new Map(JSON.parse(read('foods-nb.json')).map(([, ref, n]) => [ref, n]))
+  const expected = (rows) =>
+    Array.from({ length: 30 }, (_, i) => {
+      let total = 0
+      for (const { grams, food } of rows) {
+        const amount = lookup.get(food.ref)[i]
+        if (amount == null) return null
+        total += (grams * amount) / 100
+      }
+      return total
+    })
+  const a = expected(run('imp.edit.before')),
+    b = expected(run('imp.rows'))
+  const result = run('customCompare(imp.edit.before,imp.rows)')
+  assert.equal(result.length, 30)
+  result.forEach(({ before, after, diff, percent }, i) => {
+    if (a[i] === null || b[i] === null) {
+      assert.equal(diff, null)
+      assert.equal(percent, null)
+      return
+    }
+    near(before, a[i])
+    near(after, b[i])
+    near(diff, b[i] - a[i])
+    if (a[i]) near(percent, (100 * (b[i] - a[i])) / a[i])
+    else assert.equal(percent, null)
+  })
+  assert.ok(result.some((x) => x.diff > 0))
+  assert.ok(result.some((x) => x.diff < 0))
+  assert.equal(run('Object.keys(state.foods).length'), 0)
+  run('resetCustom()')
+  assert.deepEqual(plain(run('imp.rows')), plain(run('imp.edit.before')))
+  assert.deepEqual(plain(run("buildMeal('b9').q")), plain(run('DATA.r.b9')))
+})
+test('fit meets both slot targets or declines an impossible combination, with no implicit save', () => {
+  const { run } = importRuntime()
+  run(
+    `const foods=[{food:productFor('breast'),grams:85},{food:productFor('white'),grams:120},{food:productFor('oil'),grams:3}]`,
+  )
+  for (let slot = 0; slot < 4; slot++) {
+    const ranges = run('slotRanges[' + slot + ']')
+    const fit = run('fitServing(foods,' + slot + ')')
+    assert.ok(fit)
+    const sum = (i) => fit.reduce((acc, r) => acc + (r.grams * r.food.n[i]) / 100, 0)
+    assert.ok(sum(0) >= ranges[0] && sum(0) <= ranges[1])
+    assert.ok(sum(1) >= ranges[2])
+    assert.equal(fit[2].grams, 3)
+  }
+  assert.equal(run('fitServing([foods[1]],0)'), null)
+  assert.equal(run('foods[0].grams'), 85)
+  assert.equal(run('Object.keys(state.imports).length'), 0)
+})
+test('editing enforces halal, dairy and gram checks even when automatic fitting merges duplicate rows', () => {
+  const { run } = importRuntime()
+  run(`reviewImport=()=>{};imp=customDraft(buildMeal('b9'),0)
+ const addFood=(query,g)=>{imp.selected=imp.rows.length;selectFood(customFoods(query)[0]);imp.rows.at(-1).grams=g}
+ addFood('chicken',85);fitCustom()`)
+  assert.throws(() => run('validateImport(true)'), /halal/)
+  run("addFood('melk',100);imp.meat=true")
+  assert.throws(() => run('validateImport(true)'), /lactose-free/)
+  run('imp.dairy=true;validateImport(true)')
+  assert.match(run("productIssues(customFoods('pork')[0])"), /halal/)
+  assert.equal(run("foodFlags('Tomato sauce').meat"), false)
+  assert.equal(run("foodFlags('Hvitvin, musserende').reject"), true)
+  assert.equal(run("foodFlags('Bogskinke, hermetisk').reject"), true)
+  assert.equal(run("ruleChecks([{food:customFoods('skyr')[0]}]).dairy"), false)
+  run('imp.rows[0].estimated=true')
+  assert.throws(() => run('validateImport(true)'), /actual grams/)
+})
+test('today-only updates shopping, day and weekly totals and respects existing food and logs', async () => {
+  const { run } = importRuntime()
+  run(`const k='2026-12-14'
+ state.dates[k]={0:{id:'b9',swaps:{},done:false,used:{breast:70}},1:{id:'l1',swaps:buildMeal('l1').map,done:true,portionVersion:4}}
+ const previous=day(k),previousShop=weekTotals(k).qty,weekly=nutritionStats(k,true),daily=nutritionStats(k)
+ imp=customDraft(previous[0],0)
+ imp.rows[2]={food:customFoods('onion')[0],grams:63}
+ imp.rows[0].grams=123
+ const id=commitCustom(true,k)
+ loadLocal()
+ `)
+  const before = run('previous[0]'),
+    after = run('day(k)[0]')
+  assert.equal(run('day(k)[0].id===id&&state.imports[id].once'), true)
+  assert.equal(run('libraryCopies().includes(id)'), false)
+  assert.equal(run("recipeList({group:'My versions'}).length"), 0)
+  assert.deepEqual(plain(run('day(k).slice(1)')), plain(run('previous.slice(1)')))
+  assert.deepEqual(plain(run('daily.logged')), plain(run('nutritionStats(k).logged')))
+  near(run('weekTotals(k).qty.breast'), run('previousShop.breast') + 33)
+  near(run('weekTotals(k).qty.spinach||0'), run('previousShop.spinach') - 80)
+  near(run('weekTotals(k).qty.yellow'), (run('previousShop.yellow') || 0) + 63)
+  const updated = run('nutritionStats(k,true)'),
+    was = run('weekly'),
+    current = run('nutritionStats(k)')
+  const today = run('daily')
+  after.v.forEach((v, i) => {
+    near(updated.plan[i], was.plan[i] + (v - before.v[i]) / 7)
+    near(current.plan[i], today.plan[i] + v - before.v[i])
+  })
+  const changes = run('customCompare(imp.edit.before,imp.rows)')
+  for (let i = 0; i < 20; i++) {
+    near(
+      run(`microData(nutritionStats(k,true).p,${i},7).total-microData(weekly.p,${i},7).total`),
+      changes[5 + i].diff / 7,
+    )
+  }
+  const copy = await run('encodeBackup(state).then(decodeBackup)')
+  assert.equal(copy.data.imports[after.id].origin.id, 'b9')
+  run('imp=customDraft(day(k)[1],1)')
+  assert.throws(() => run('commitCustom(true,k)'), /logged/)
+  assert.equal(run('day(k)[1].done'), true)
+})
+test('saved versions of imports can be edited repeatedly, backed up and reset to the source', async () => {
+  const { run } = importRuntime()
+  run(`const k='2026-12-14',base=importKey('r')
+ state.imports[base]={name:'Original',kind:'Lunch',minutes:18,steps:['Stir.'],parts:{egg:110,white:60},estimated:[]}
+ state.likes=[base];state.lowSun=true;installBook()
+ const start=day(k)
+ imp=customDraft(buildMeal(base),1)
+ imp.rows[1].grams=88;imp.title='Bigger portion'
+ const mine=commitCustom(false,k)
+ imp=customDraft(buildMeal(mine),1)
+ imp.rows.push({food:customFoods('squash')[0],grams:90})
+ const newer=commitCustom(false,k)
+ loadLocal()`)
+  assert.deepEqual(plain(run('day(k)')), plain(run('start')))
+  assert.equal(run("recipeList({group:'My versions'}).length"), 2)
+  assert.equal(run("recipeList({group:'Imported'}).length"), 1)
+  assert.equal(run('state.imports[newer].origin.id===base'), true)
+  assert.equal(run('buildMeal(mine).q.white'), 88)
+  assert.equal(run('buildMeal(base).q.white'), 60)
+  assert.equal(run('state.likes[0]===base&&state.lowSun'), true)
+  await run('encodeBackup(state).then(decodeBackup).then(x=>{state=x.data; installBook()})')
+  assert.deepEqual(plain(run('originalServing(state.imports[newer].origin).q')), { egg: 110, white: 60 })
+  assert.throws(() =>
+    run('const bad=JSON.parse(JSON.stringify(state));bad.imports[mine].origin.id=mine;readState(bad)'),
+  )
+})
+test('custom label data excludes undeclared micros and keeps the grocery key. A failed save rolls back', () => {
+  const { run, localStorage } = importRuntime()
+  run(`const k='2026-12-14'
+ state.dates[k]={2:{id:'s6',done:false,swaps:{}}}
+ const q=weekTotals(k).qty
+ imp=customDraft(day(k)[2],2)
+ const milkRow=imp.rows.find(r=>r.food.ref==='milk')
+ imp.rows.find(r=>r.food.key==='banana').grams+=20`)
+  assert.equal(run('customCompare(imp.edit.before,imp.rows)[5].before'), null)
+  near(run('customCompare(imp.edit.before,imp.rows)[5].diff'), run('DATA.micros.banana[0]/5'))
+  run(`milkRow.grams+=25
+ commitCustom(true,k)`)
+  assert.equal(run('milkRow.food.n[5]'), null)
+  assert.equal(run('customCompare(imp.edit.before,imp.rows)[5].diff'), null)
+  near(run('weekTotals(k).qty.milk'), run('q.milk') + 25)
+  localStorage.setItem = () => {
+    throw Error('quota')
+  }
+  const old = plain(run('state'))
+  run(`imp=customDraft(buildMeal('b9'),0);imp.rows.push({food:customFoods('squash')[0],grams:65})`)
+  assert.throws(() => run('commitCustom(true,k)'), /Could not save/)
+  assert.deepEqual(plain(run('state')), old)
+  assert.equal(run('libraryCopies().length'), 0)
 })

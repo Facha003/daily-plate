@@ -2,6 +2,9 @@
   box-sizing: border-box;
 }
 :root {
+  color-scheme: light;
+  --surface: white;
+  --action: #174c35;
   --paper: #fafbf7;
   --ink: #182e23;
   --muted: #58695f;
@@ -126,7 +129,7 @@ nav,
   width: 43px;
   height: 43px;
   border-radius: 50%;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--edge);
 }
 .icon.flat {
@@ -139,7 +142,7 @@ nav,
   border-radius: 14px;
   min-height: 46px;
   justify-content: center;
-  background: var(--green);
+  background: var(--action);
   color: white;
   padding: 10px 18px;
   font-weight: 650;
@@ -153,7 +156,7 @@ nav,
 .btn.ghost,
 .pill {
   color: var(--ink);
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--edge);
 }
 .pill {
@@ -165,9 +168,9 @@ nav,
 }
 .pill.on,
 .tabs button.on {
-  background: var(--green);
+  background: var(--action);
   color: white;
-  border-color: var(--green);
+  border-color: var(--action);
 }
 .textbtn {
   display: inline-flex;
@@ -282,7 +285,7 @@ main {
 }
 .days .on,
 .days .on b {
-  background: var(--green);
+  background: var(--action);
   color: white;
 }
 .days .now:not(.on) {
@@ -314,7 +317,7 @@ main {
 .panel,
 .meals,
 .catalog article {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--edge);
   border-radius: var(--round);
 }
@@ -332,7 +335,7 @@ main {
   display: flex;
   border-radius: 27px;
   isolation: isolate;
-  background: #e5f3cd;
+  background: var(--highlight, #e5f3cd);
   overflow: hidden;
   min-height: 262px;
   position: relative;
@@ -372,20 +375,20 @@ main {
 }
 .hero .meta {
   font-size: 0.93rem;
-  color: #344c37;
+  color: var(--secondary, #344c37);
 }
 .hero .heart,
 .food .heart {
   position: absolute;
   top: 14px;
   right: 14px;
-  background: #fffffff2;
+  background: var(--overlay, #fffffff2);
   border: 0;
   width: 40px;
   height: 40px;
 }
 .heart.liked {
-  color: #b63c25;
+  color: var(--warning, #b63c25);
 }
 .heart.liked svg {
   fill: #f67455;
@@ -460,8 +463,8 @@ main {
 .done .tick,
 .tick.marked {
   color: white;
-  background: var(--green);
-  border-color: var(--green);
+  background: var(--action);
+  border-color: var(--action);
 }
 .done .open {
   opacity: 0.66;
@@ -471,7 +474,7 @@ main {
   border-radius: 17px;
   gap: 12px;
   margin-top: 14px;
-  background: #eff2eb;
+  background: var(--soft, #eff2eb);
   width: 100%;
   display: flex;
   align-items: center;
@@ -487,9 +490,9 @@ main {
   margin-top: 2px;
 }
 .nutrition {
-  background: var(--green);
+  background: var(--action);
   color: white;
-  border-color: var(--green);
+  border-color: var(--action);
   padding: 24px;
 }
 .nutrition .row > span {
@@ -585,8 +588,8 @@ select {
   width: 100%;
   font-size: 1rem;
   border-radius: 12px;
-  background: #f9fbf8;
-  border: 1px solid #d8e2da;
+  background: var(--field, #f9fbf8);
+  border: 1px solid var(--fine, #d8e2da);
   height: 48px;
   padding: 0 12px;
 }
@@ -625,7 +628,7 @@ select {
 }
 .complete {
   padding: 23px;
-  background: #e6f3d3;
+  background: var(--highlight, #e6f3d3);
   border-radius: 22px;
 }
 .complete h2 {
@@ -650,7 +653,7 @@ select {
 }
 .search input {
   padding-left: 43px;
-  background: white;
+  background: var(--surface);
   border-radius: 20px;
 }
 .tabs {
@@ -718,10 +721,10 @@ select {
 }
 .item.done .grow {
   text-decoration: line-through;
-  color: #64756a;
+  color: var(--secondary, #64756a);
 }
 .item.done strong {
-  color: #64756a;
+  color: var(--secondary, #64756a);
 }
 .shopping {
   columns: 2;
@@ -767,11 +770,11 @@ select {
   font-size: 1.26rem;
 }
 .hint {
-  background: #f0f5e9;
+  background: var(--soft, #f0f5e9);
   border-radius: 14px;
   padding: 15px;
   font-size: 0.94rem;
-  color: #34503d;
+  color: var(--secondary, #34503d);
   line-height: 1.45;
 }
 .hint strong {
@@ -913,7 +916,7 @@ dialog::backdrop {
 }
 .cardbutton {
   border-radius: 15px;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--edge);
   display: flex;
   gap: 12px;
@@ -974,7 +977,7 @@ summary {
   padding: 10px 0;
 }
 .warn {
-  color: #984018;
+  color: var(--warning, #984018);
   margin: 10px 0;
 }
 .pill .ico {
@@ -989,11 +992,11 @@ summary {
   .open:hover h3,
   .plainrow:hover,
   .textbtn:hover {
-    color: #398557;
+    color: var(--success, #398557);
   }
   .days button:not(.on):hover,
   nav button:not(.on):hover {
-    background: #eef3e9;
+    background: var(--soft, #eef3e9);
   }
   .food:hover {
     box-shadow: 0 4px 16px #204e2a10;
@@ -1061,7 +1064,7 @@ summary {
     left: 0;
     right: 0;
     border-top: 1px solid var(--edge);
-    background: #fff;
+    background: var(--surface);
     justify-content: space-around;
     gap: 0;
     z-index: 6;
@@ -1460,7 +1463,7 @@ summary {
   margin-top: 3px;
 }
 .quick .icon {
-  background: #fff;
+  background: var(--surface);
 }
 .hero .meta {
   font-variant-numeric: tabular-nums;
@@ -1571,7 +1574,7 @@ summary {
     align-items: center;
     gap: 6px;
     border: 1px solid var(--edge);
-    background: white;
+    background: var(--surface);
     min-height: 43px;
     padding: 0 14px;
     border-radius: 24px;
@@ -1605,7 +1608,7 @@ summary {
 .costPanel,
 .altOption {
   border: 1px solid var(--edge);
-  background: white;
+  background: var(--surface);
   padding: 16px;
   border-radius: 19px;
   width: 100%;
@@ -1628,7 +1631,7 @@ summary {
 }
 .costPanel .tag {
   font-size: 0.75rem;
-  color: #426641;
+  color: var(--secondary, #426641);
   text-transform: uppercase;
   font-weight: 700;
   letter-spacing: 0.045em;
@@ -1662,7 +1665,7 @@ summary {
   min-width: 0;
   padding: 10px;
   text-align: right;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--edge);
   border-radius: 10px;
   font-size: 1rem;
@@ -1723,7 +1726,7 @@ summary {
   margin: 0;
 }
 .costPanel {
-  background: #eef4e5;
+  background: var(--soft, #eef4e5);
   margin-bottom: 18px;
   padding: 18px 20px 8px;
 }
@@ -1834,7 +1837,7 @@ nav button {
 .timeTabs {
   gap: 3px;
   padding: 4px;
-  background: #e9eee6;
+  background: var(--soft, #e9eee6);
   border-radius: 16px;
 }
 .timeTabs button {
@@ -1847,7 +1850,7 @@ nav button {
   color: var(--muted);
 }
 .timeTabs button[aria-pressed='true'] {
-  background: #fff;
+  background: var(--surface);
   box-shadow: 0 1px 5px #0d462016;
   color: var(--green);
 }
@@ -1874,7 +1877,7 @@ nav button {
 .nutTotal {
   padding: 22px 25px;
   color: white;
-  background: var(--green);
+  background: var(--action);
   border-radius: 22px 22px 0 0;
 }
 .nutTotal .tag {
@@ -1937,7 +1940,7 @@ nav button {
 }
 .nutRail {
   grid-column: 1/-1;
-  background: #ecf0e8;
+  background: var(--soft, #ecf0e8);
   border-radius: 10px;
   height: 6px;
   overflow: hidden;
@@ -1946,7 +1949,7 @@ nav button {
   display: block;
   height: 100%;
   border-radius: 10px;
-  background: #508259;
+  background: var(--meter, #508259);
 }
 .macroLine > :first-child,
 .nutDataLine > :first-child {
@@ -2010,7 +2013,7 @@ nav button {
 .nutSources {
   display: grid;
   gap: 9px;
-  background: #f2f6ee;
+  background: var(--soft, #f2f6ee);
   border-radius: 13px;
   padding: 14px;
   margin-bottom: 12px;
@@ -2060,7 +2063,7 @@ nav button {
 .nutContrib {
   justify-content: space-around;
   gap: 6px;
-  background: #f0f5ea;
+  background: var(--soft, #f0f5ea);
   padding: 12px 7px;
   border-radius: 12px;
   margin-bottom: 10px;
@@ -2238,8 +2241,8 @@ nav button {
 }
 .nutMinerals,
 .weekGoals {
-  --fill: #1c9256;
-  --textfill: #12673d;
+  --fill: var(--meter, #1c9256);
+  --textfill: var(--success, #12673d);
 }
 .nutMinerals h2,
 .weekGoals h2 {
@@ -2256,7 +2259,7 @@ nav button {
   min-height: 39px;
 }
 .microTabs button[aria-pressed='true'] {
-  background: var(--green);
+  background: var(--action);
   color: white;
 }
 .goalSummary,
@@ -2290,8 +2293,8 @@ nav button {
   letter-spacing: -0.02em;
 }
 .focusGaps {
-  border: 1px solid #bfcebf;
-  background: #fbfdf9;
+  border: 1px solid var(--fine, #bfcebf);
+  background: var(--field, #fbfdf9);
   border-radius: 99px;
   padding: 6px 13px;
   font-size: 0.85rem;
@@ -2358,7 +2361,7 @@ nav button {
   grid-column: 1/-1;
 }
 .goalTrack {
-  background: #e7ede6;
+  background: var(--soft, #e7ede6);
   border-radius: 99px;
   height: 10px;
   overflow: hidden;
@@ -2377,17 +2380,17 @@ nav button {
   row-gap: 3px;
 }
 .goalStats span:first-child {
-  color: #334b3e;
+  color: var(--secondary, #334b3e);
   font-weight: 550;
 }
 .goalRow.ceiling {
   --fill: #5785a7;
-  --textfill: #315977;
+  --textfill: var(--sky, #315977);
   border-top: 0;
 }
 .goalRow.caution {
   --fill: #c2761a;
-  --textfill: #8b4b05;
+  --textfill: var(--amber, #8b4b05);
 }
 .goalRow.caution .goalStats span:last-child {
   color: var(--textfill);
@@ -2398,7 +2401,7 @@ nav button {
   font-size: 1.1rem;
   font-weight: 680;
   padding-top: 21px;
-  border-top: 1px solid #cedace;
+  border-top: 1px solid var(--fine, #cedace);
 }
 .nutSources.goalDetail {
   color: var(--ink);
@@ -2418,7 +2421,7 @@ nav button {
   color: var(--green);
   margin: 6px 0 1px;
   padding-top: 11px;
-  border-top: 1px solid #d6e1d1;
+  border-top: 1px solid var(--fine, #d6e1d1);
 }
 .sourceLine {
   width: 100%;
@@ -2457,7 +2460,7 @@ button.sourceLine b {
 }
 .nutSources .goalRef {
   margin: 4px 0 0;
-  border-top: 1px solid #d6e1d1;
+  border-top: 1px solid var(--fine, #d6e1d1);
   padding-top: 9px;
   font-size: 0.82rem;
 }
@@ -2508,7 +2511,7 @@ button.sourceLine b {
     justify-content: space-between;
     border-radius: 0 0 19px 19px;
     border: 1px solid var(--edge);
-    background: #fff;
+    background: var(--surface);
     padding: 0 14px;
   }
   .nutActions button {
@@ -2597,7 +2600,7 @@ button.sourceLine b {
 }
 .plateKey {
   padding: 12px 18px;
-  background: #e6f3d3;
+  background: var(--highlight, #e6f3d3);
   border-radius: 20px;
   color: var(--green);
 }
@@ -2627,7 +2630,7 @@ button.sourceLine b {
   font-size: 0.92rem;
 }
 .plateFields select {
-  background-color: #fff;
+  background-color: var(--surface);
   font-weight: 450;
   min-height: 44px;
   height: 44px;
@@ -2637,7 +2640,7 @@ button.sourceLine b {
   font-size: 0.82rem;
 }
 #plateResult {
-  background: white;
+  background: var(--surface);
   padding: 16px;
   border: 1px solid var(--edge);
   border-radius: 18px;
@@ -2671,13 +2674,13 @@ button.sourceLine b {
   width: 100%;
   height: 100%;
   padding: 9%;
-  background: #d8ebbd;
+  background: var(--highlight, #d8ebbd);
 }
 .myFood .plateArt {
   aspect-ratio: 1.4;
   height: auto;
   padding: 4%;
-  background: #e5f3cd;
+  background: var(--highlight, #e5f3cd);
 }
 .myFood .copy b {
   display: block;
@@ -2689,8 +2692,8 @@ button.sourceLine b {
 }
 .why {
   margin: 0 0 9px;
-  border: 1px solid #d7e5cb;
-  background: white;
+  border: 1px solid var(--fine, #d7e5cb);
+  background: var(--surface);
   border-radius: 15px;
   overflow: hidden;
 }
@@ -2710,7 +2713,7 @@ button.sourceLine b {
   transform: rotate(180deg);
 }
 .why[open] > summary {
-  background: #edf5e2;
+  background: var(--soft, #edf5e2);
 }
 .why > summary:focus-visible {
   outline: 3px solid #80b952;
@@ -2743,7 +2746,7 @@ button.sourceLine b {
 .timing p {
   font-size: 0.94rem;
   line-height: 1.48;
-  color: #394e40;
+  color: var(--secondary, #394e40);
   margin-top: 4px;
 }
 .timing {
@@ -2756,7 +2759,7 @@ button.sourceLine b {
 }
 .guideSwap {
   border-radius: 13px;
-  background: #f8f2e2;
+  background: var(--notice, #f8f2e2);
   padding: 13px;
   margin: 1px 0 14px;
 }
@@ -2765,7 +2768,7 @@ button.sourceLine b {
   margin-top: 6px;
   font-weight: 650;
   font-size: 0.87rem;
-  color: #624623;
+  color: var(--warning, #624623);
 }
 .hero .learnLink {
   margin-top: 5px;
@@ -2777,10 +2780,10 @@ button.sourceLine b {
   opacity: 1;
 }
 .meal.done .when {
-  color: #547261;
+  color: var(--secondary, #547261);
 }
 .meal.done h3 {
-  color: #41564a;
+  color: var(--secondary, #41564a);
 }
 
 /* Measurements and weekly review */
@@ -2906,7 +2909,7 @@ button.sourceLine b {
 .pairIdea p {
   font-size: 0.92rem;
   line-height: 1.45;
-  color: #405544;
+  color: var(--secondary, #405544);
   margin-top: 4px;
 }
 .pairIdea .textbtn {
@@ -2957,7 +2960,7 @@ button.sourceLine b {
 }
 .portionBox {
   padding: 14px;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--edge);
   border-radius: 17px;
 }
@@ -2981,12 +2984,12 @@ button.sourceLine b {
   min-height: 42px;
   text-align: center;
   border-radius: 10px;
-  background: #f0f5ec;
+  background: var(--soft, #f0f5ec);
   font-size: 0.88rem;
   font-weight: 650;
 }
 .portionChoices button[aria-pressed='true'] {
-  background: var(--green);
+  background: var(--action);
   color: white;
 }
 #portionResult .facts {
@@ -3006,7 +3009,7 @@ button.sourceLine b {
 .gramRow .control {
   width: 108px;
   margin-top: 0;
-  background: white;
+  background: var(--surface);
 }
 .gramRow .control input {
   text-align: right;
@@ -3018,7 +3021,7 @@ button.sourceLine b {
   margin-top: 4px;
 }
 .gramRow input[aria-invalid='true'] {
-  outline: 2px solid #a13d12;
+  outline: 2px solid var(--warning, #a13d12);
 }
 #portionForm .small {
   margin-bottom: 6px;
@@ -3083,16 +3086,16 @@ button.sourceLine b {
   white-space: nowrap;
 }
 .libBuild {
-  background: #e6f3d3;
+  background: var(--highlight, #e6f3d3);
 }
 .libFilter {
   height: 46px;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--edge);
   border-radius: 16px;
 }
 .libFilter.selected {
-  background: var(--green);
+  background: var(--action);
   color: #fff;
 }
 .libTabs {
@@ -3229,7 +3232,7 @@ button.sourceLine b {
 }
 .libMacros {
   font-size: 0.88rem;
-  color: #3c5546;
+  color: var(--secondary, #3c5546);
   flex-wrap: wrap;
   row-gap: 1px;
   line-height: 1.3;
@@ -3243,10 +3246,10 @@ button.sourceLine b {
 }
 .foodBadge {
   font-size: 0.85rem;
-  color: #23563a;
+  color: var(--secondary, #23563a);
   display: block;
   padding-top: 7px;
-  border-top: 1px solid #e5ece2;
+  border-top: 1px solid var(--fine, #e5ece2);
   line-height: 1.3;
 }
 .foodBadge strong {
@@ -3268,7 +3271,7 @@ button.sourceLine b {
 }
 .newDay {
   margin: 0 0 10px;
-  background: #eaf4db;
+  background: var(--highlight, #eaf4db);
 }
 .newDay summary {
   list-style: none;
@@ -3471,7 +3474,7 @@ button.sourceLine b {
   display: grid;
   margin-top: 10px;
   gap: 3px;
-  border-top: 1px solid #d2e2ca;
+  border-top: 1px solid var(--fine, #d2e2ca);
   padding-top: 10px;
   text-wrap: pretty;
 }
@@ -3514,14 +3517,14 @@ button.sourceLine b {
 }
 .prePick.included {
   background: var(--pale);
-  border-color: #bad4af;
+  border-color: var(--fine, #bad4af);
 }
 .included .preCaption {
   color: var(--green);
   font-weight: 700;
 }
 .timingNote {
-  background: #edf5e5;
+  background: var(--soft, #edf5e5);
   color: var(--green);
   border-radius: 15px;
   padding: 12px 14px;
@@ -3586,7 +3589,7 @@ button.sourceLine b {
 }
 .fuelTabs button[aria-pressed='true'] {
   color: white;
-  background: var(--green);
+  background: var(--action);
 }
 .microTabs {
   margin: 0 0 15px;
@@ -3710,8 +3713,8 @@ button.sourceLine b {
 }
 .fuelCard {
   padding: 9px 11px;
-  background: #eaf4db;
-  border: 1px solid #d9e8c7;
+  background: var(--highlight, #eaf4db);
+  border: 1px solid var(--fine, #d9e8c7);
   border-radius: 17px;
   justify-content: space-between;
   color: var(--green);
@@ -3725,14 +3728,14 @@ button.sourceLine b {
 .fuelMain .icon {
   width: 36px;
   height: 36px;
-  background: white;
+  background: var(--surface);
   border-radius: 50%;
   color: var(--green);
   flex: none;
 }
 .fuelMain .meta {
   display: block;
-  color: #3d5d43;
+  color: var(--secondary, #3d5d43);
   line-height: 1.35;
   font-size: 0.81rem;
   margin-top: 3px;
@@ -3762,11 +3765,11 @@ button.sourceLine b {
   display: block;
   width: 19px;
   height: 19px;
-  background: white;
+  background: var(--surface);
   border-radius: 50%;
 }
 .dayToggle[aria-checked='true'] i {
-  background: var(--green);
+  background: var(--action);
   justify-content: flex-end;
 }
 .dayToggle[aria-checked='true'] i:after {
@@ -3803,7 +3806,7 @@ button.sourceLine b {
   width: 145px;
   min-height: 44px;
   min-width: 0;
-  background: white;
+  background: var(--surface);
 }
 .fuelImpact {
   display: block;
@@ -3875,11 +3878,98 @@ button.sourceLine b {
   min-height: 44px;
   font-weight: 650;
   border-radius: 12px;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--edge);
 }
 .datesChoice button[aria-pressed='true'] {
   color: white;
-  background: var(--green);
-  border-color: var(--green);
+  background: var(--action);
+  border-color: var(--action);
+}
+
+/* Photos keep their natural colours. Paper, surfaces and signals change together. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #101713;
+  --surface: #1a241f;
+  --overlay: #14231eef;
+  --ink: #f0f5ef;
+  --muted: #afc2b6;
+  --secondary: #c3d4c7;
+  --green: #adeda8;
+  --action: #226446;
+  --lime: #c3f879;
+  --pale: #263e2e;
+  --edge: #35483e;
+  --fine: #42584b;
+  --soft: #21322a;
+  --field: #151e19;
+  --highlight: #2c4631;
+  --notice: #452d1f;
+  --warning: #ffb691;
+  --success: #90e39e;
+  --meter: #68ce85;
+  --sky: #afd8ff;
+  --amber: #ffc683;
+}
+#appearance {
+  color: var(--green);
+}
+#appearance .daylight,
+[data-theme='dark'] #appearance .night {
+  display: none;
+}
+[data-theme='dark'] #appearance .daylight {
+  display: block;
+}
+[data-theme='dark'] :is(.btn.lime, nav button.on .navicon) {
+  color: #133924;
+}
+[data-theme='dark'] :is(.nutrition, .nutTotal) {
+  background: #194b36;
+  border-color: #327651;
+}
+[data-theme='dark'] .foodTime {
+  background: #14231eea;
+  color: var(--ink);
+}
+[data-theme='dark'] .dayToggle i:after {
+  background: white;
+}
+[data-theme='dark'] #toast {
+  background: #284134;
+  border: 1px solid #50725d;
+}
+[data-theme='dark'] dialog::backdrop {
+  background: #0009;
+}
+[data-theme='dark'] input::placeholder,
+[data-theme='dark'] textarea::placeholder {
+  color: #a4b6aa;
+}
+@media (min-width: 821px) and (max-width: 1150px) {
+  .bar .phone {
+    display: none;
+  }
+  .bar nav {
+    margin-right: 0;
+  }
+  .bar > .line {
+    gap: 6px;
+  }
+}
+@media (max-width: 365px) {
+  .bar > .line {
+    gap: 3px;
+  }
+  .bar .brand {
+    font-size: 1.15rem;
+  }
+  .bar .brand img {
+    width: 30px;
+    height: 30px;
+  }
+  .bar > .line .icon {
+    width: 40px;
+  }
 }

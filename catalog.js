@@ -98,6 +98,7 @@ const tags = [
   'All',
   'Pre-workout',
   'New',
+  'My versions',
   'Imported',
   'Saved',
   'Mains',
@@ -178,7 +179,8 @@ function inCategory(m, group) {
   if (group === 'Dairy-free') return dairyFree(m)
   if ((group === 'Mains' || group === 'Lunch') && m.id === 'b7') return true
   if (group === 'Pre-workout') return !!timingGuide[m.id]
-  if (group === 'Imported') return importedID(m.id)
+  if (group === 'My versions') return !!state.imports[m.id]?.origin
+  if (group === 'Imported') return importedID(m.id) && !state.imports[m.id]?.origin
   if (group === 'All') return true
   if (group === 'New') return !!collection[m.id]
   if (group === 'Saved') return m.id === 'plate' || state.likes.includes(m.id)
@@ -198,7 +200,7 @@ function recipeList({
     index,
   }))
   const menu = [
-    ...Object.keys(state.imports).reverse(),
+    ...libraryCopies().reverse(),
     ...quickPhotos,
     ...optionPhotos,
     ...photoOrder.filter((id) => !optionPhotos.includes(id) && !quickPhotos.includes(id)),
@@ -338,6 +340,12 @@ function cardBadge(m, focus) {
 }
 function catalogCards(rows) {
   const focus = byNutrient(sortMode)
+  if (
+    !rows.length &&
+    category === 'My versions' &&
+    !libraryCopies().some((id) => state.imports[id].origin)
+  )
+    return '<div class="empty libEmpty"><b>Make a recipe your own</b>Open any recipe, tap Customise recipe, then save your version here.</div>'
   if (!rows.length)
     return `<div class="empty libEmpty"><b>${category === 'Saved' && !state.likes.length && !state.plates.length ? 'Tap a heart to save a recipe.' : 'No matches with these filters.'}</b>${textbtn('Show all recipes', 'libClear', 'RotateCcw')}</div>`
   const cards = rows
