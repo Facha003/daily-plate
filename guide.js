@@ -217,6 +217,7 @@ function compareBase(m, editable) {
  <span>${signed(next.v[0] - m.v[0], ' kcal')} · ${fibre > 0 ? '+' : ''}${fibre} g fibre · ${signed(next.price - m.price, ' kr')}</span>${editable ? textbtn('Compare swaps', 'alt:' + role, 'ArrowLeftRight') : ''}</div>`
 }
 function explainMeal(m, opened = false, editable = false) {
+  if (importedID(m.id)) return importedWhy(m, opened)
   if (m.id === 'fuel') return ''
   const p = leading(m.q, 1),
     c = leading(m.q, 2),

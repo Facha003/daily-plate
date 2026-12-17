@@ -27,7 +27,7 @@ function near(a, b) {
 }
 const plain = (x) => JSON.parse(JSON.stringify(x))
 test('all application scripts are included in the offline cache', () => {
-  assert.ok(read('sw.js').includes('dailyplate-static-18'))
+  assert.ok(read('sw.js').includes('dailyplate-static-19'))
   for (const file of scripts) assert.ok(read('sw.js').includes('./' + file), file)
 })
 test('all 45 recipes, two dairy options and 25 nutrient columns match the independent decimal calculation', () => {
@@ -812,4 +812,127 @@ test('older snack logs retain their recorded servings across backup, newer logs 
   )
   assert.equal(run("day('2026-12-14')[2].q.banana"), 105)
   assert.equal(run("day('2026-12-14')[2].q.bread"), 50)
+})
+
+function importRuntime() {
+  const runtimeWithFoods = runtime()
+  runtimeWithFoods.run('useNorway(' + read('foods-nb.json') + ')')
+  return runtimeWithFoods
+}
+test('local lookup distinguishes raw, cooked, decimal commas, ambiguous amounts, and named ingredients', () => {
+  const { run } = importRuntime()
+  const parsed = run(
+    `parseRecipe("Chicken bowl (2 servings)\\n0,5 kg chicken breast\\nRice 75g\\n150 g cooked jasmine rice\\n2 cloves garlic\\nA drizzle of olive oil\\n1.5 tbsp soy sauce\\nMethod: Mix the sauce.\\n2. Cook the rice.")`,
+  )
+  assert.equal(parsed.title, 'Chicken bowl')
+  assert.equal(parsed.count, 2)
+  assert.equal(parsed.steps, 'Mix the sauce.\nCook the rice.')
+  assert.deepEqual(plain(parsed.rows.map((r) => r.grams)), [500, 75, 150, 10, 5, 22.5])
+  assert.equal(parsed.rows[1].ambiguous, true)
+  assert.equal(parsed.rows[4].estimated, true)
+  assert.equal(parsed.rows[1].food.n[0], 355)
+  assert.equal(parsed.rows[2].food.n[0], 115)
+  assert.equal(run("ingredientRow('1 chicken breast (200g)').food.key"), 'breast')
+  assert.equal(run("ingredientRow('1 banana').estimated"), true)
+  assert.equal(run("ingredientRow('0,75 kg kyllingfilet').grams"), 750)
+  assert.equal(run("ingredientRow('100 g kokt ris').food.n[0]"), 115)
+  assert.equal(run("ingredientRow('100 g unlisted product XYZ').food"), undefined)
+  assert.equal(run('mtList.length'), 2121)
+  assert.ok(
+    run('mtList.filter(f=>supportedRecord(f)).every(f=>validProduct({...f,dairy:false,meat:false}))'),
+  )
+})
+test('dietary conflicts require a new match and meat confirmation does not come from a generic name', () => {
+  const { run } = importRuntime()
+  for (const name of ['bacon', 'pork', 'cream', 'skinke', 'milk', 'butter', 'wine']) {
+    assert.equal(run(`ingredientRow('100 g ${name}').food`), undefined)
+    assert.ok(run(`dietaryIdea('${name}')`))
+  }
+  assert.equal(run("autoFood('Skyr').key"), 'skyr')
+  assert.equal(run("autoFood('lactose-free milk').n[12]"), null)
+  run(`imp=parseRecipe("150 g chicken breast\\n100 g white rice");imp.title="Chicken bowl"`)
+  assert.throws(() => run('validateImport(true)'), /Confirm/)
+  run('imp.rows[1].confirmed=true')
+  assert.throws(() => run('validateImport(true)'), /halal/)
+  run('imp.meat=true')
+  assert.equal(run('validateImport(true).length'), 2)
+})
+test('online adapters keep missing nutrients unknown, normalize mass units and reject incomplete data', () => {
+  const { run } = runtime()
+  const off = run(
+    `fromOFF({code:'4006381333931',product_name:'Sample',nutriments:{'energy-kcal_100g':180,proteins_100g:9,carbohydrates_100g:24,fat_100g:5,salt_100g:0.8,calcium_100g:0.12,'vitamin-b12_100g':0.000001,selenium_100g:0}})`,
+  )
+  assert.deepEqual(plain(off.n.slice(0, 8)), [180, 9, 24, 5, null, null, null, 120])
+  assert.equal(off.n[10], 1)
+  assert.equal(off.n[12], 0)
+  assert.equal(off.n[24], 320)
+  assert.ok(
+    run("productIssues(fromOFF({code:'4006381333931',product_name:'Sample',nutriments:{fat_100g:2}}))"),
+  )
+  const fdc = run(
+    `fromUS({fdcId:42,description:'Example',foodNutrients:[[1008,165,'KCAL'],[1003,25,'G'],[1004,3,'G'],[1005,12,'G'],[1079,3,'G'],[1098,0.45,'MG'],[1103,19,'UG']].map(([nutrientId,value,unitName])=>({nutrientId,value,unitName}))})`,
+  )
+  assert.deepEqual(plain(fdc.n.slice(0, 5)), [165, 25, 9, 3, 3])
+  assert.equal(fdc.n[23], 450)
+  assert.equal(fdc.n[12], 19)
+  assert.equal(fdc.n[20], null)
+})
+test('offline imported recipe survives a fresh backup restore with price, weighed amounts and logged swap', async () => {
+  const { run } = importRuntime()
+  run(`const recordKey=rememberFood(autoFood('cooked rice')), recipeKey=importKey('r')
+ state.imports[recipeKey]={name:'Rice bowl',kind:'Lunch',minutes:20,steps:['Cook'],parts:{[recordKey]:150,thigh:170},estimated:['thigh']}
+ state.likes=[recipeKey];state.prices[recordKey]=24;state.basket['2026-12-14']={[recordKey]:true}
+ installBook()
+ state.dates['2026-12-14']={1:{id:recipeKey,done:true,dairy:'skyr',swaps:buildMeal(recipeKey,'skyr',{thigh:'breast'}).map,portionVersion:4,size:compactSize(100,{[recordKey]:200})}}`)
+  const value = await run('encodeBackup(state)')
+  const uneaten = runtime()
+  const b = uneaten.run
+  await b('decodeBackup(' + JSON.stringify(value) + ').then(x=>commitRestore(x.data))')
+  const m = b("day('2026-12-14')[1]")
+  assert.equal(m.q.breast, 170)
+  near(m.v[0], 230 + 1.7 * run('DATA.db.breast[0]'))
+  assert.equal(b("recipeList({group:'Imported'}).length"), 1)
+  assert.equal(b("recipeList({group:'Saved'})[0].m.name"), 'Rice bowl')
+  assert.equal(b("weekTotals('2026-12-14').qty[Object.keys(state.foods)[0]]"), 200)
+  assert.throws(() => b('readState({...state,foods:{}})'))
+  assert.throws(() => b('readState({...state,imports:{}})'))
+  assert.throws(() => b('readState({...state,foods:{bad:{}}})'))
+  assert.throws(() =>
+    b(
+      "readState({...state,imports:{...state.imports,[state.likes[0]]:{...state.imports[state.likes[0]],name:'<script>bad</script>'}}})",
+    ),
+  )
+  assert.equal(b("recipeList({group:'Imported'}).length"), 1)
+})
+test('quantity optimiser previews six objectives without touching the plan', () => {
+  const { run } = importRuntime()
+  run(`imp=parseRecipe('175 g chicken breast, 75 g dry jasmine rice, 20 g olive oil, 80 g red bell pepper')
+ const ctx={kcal:2200,rest:[1600],micros:Array(19).fill(0)}`)
+  const original = run('JSON.stringify([state,imp])')
+  for (let i = 0; i <= 5; i++) {
+    const opt = run(`suggestRecipe(imp.rows,1,${i},ctx)`)
+    assert.ok(opt, String(i))
+    assert.ok(opt.n[1] >= opt.initial[1] - 3)
+    if (i === 0) assert.ok(Math.abs(opt.n[0] - 600) < Math.abs(opt.initial[0] - 600))
+    if (i === 1) assert.ok(opt.n[1] > opt.initial[1])
+    if (i === 3) assert.ok(opt.n[0] < opt.initial[0])
+    if (i === 4) assert.ok(opt.price[1] < opt.price[0])
+    if (i === 5) assert.ok(opt.n[2] > opt.initial[2])
+  }
+  assert.equal(run('JSON.stringify([state,imp])'), original)
+})
+test('offline camera decoder checks real EAN guard patterns, parity and check digit', () => {
+  const { run } = runtime()
+  const code = '4006381333931'
+  const digits = ['3211', '2221', '2122', '1411', '1132', '1231', '1114', '1312', '1213', '3112']
+  const pattern =
+    '111' +
+    [...'006381']
+      .map((n, i) => ('LGLLGG'[i] === 'L' ? digits[n] : [...digits[n]].reverse().join('')))
+      .join('') +
+    '11111' +
+    [...'333931'].map((n) => digits[n]).join('') +
+    '111'
+  assert.equal(run('decodeRuns(' + JSON.stringify([...pattern].map((n) => n * 3)) + ')'), code)
+  assert.equal(run("validEAN('4006381333930')"), false)
 })

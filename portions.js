@@ -24,7 +24,7 @@ function openPortion(reset = false) {
   const fields = Object.keys(m.parts)
     .map((role) => {
       const k = m.map[role],
-        unit = isDrink(k) ? 'ml' : 'g'
+        unit = !importedID(m.id) && isDrink(k) ? 'ml' : 'g'
       return `<label class="gramRow"><span class="grow">${ingredientName(k, label(k))}</span><span class="control"><input data-grams="${role}" inputmode="decimal" autocomplete="off" maxlength="6" aria-label="${esc(label(k))} in ${unit}">${unit}</span></label>`
     })
     .join('')
@@ -103,7 +103,7 @@ function previewPortion() {
     v = next.v
   const slot = draft.i ?? selecting
   const dayV = slot === null ? null : projectMeal(next, slot).plan
-  output.innerHTML = `${factbar(v)}<div class="portionDelta">${signed(v[0] - m.v[0], ' kcal')} · ${signed(v[1] - m.v[1], ' g protein')} · ~${money(next.price)} total</div>${dayV ? `<p class="small">Day with this portion · ${summary(dayV)}</p>` : ''}`
+  output.innerHTML = `${factbar(v, partialFibre(next.q))}<div class="portionDelta">${signed(v[0] - m.v[0], ' kcal')} · ${signed(v[1] - m.v[1], ' g protein')} · ${costText(next)}</div>${dayV ? `<p class="small">Day with this portion · ${summary(dayV)}</p>` : ''}`
   return true
 }
 function applyPortion() {

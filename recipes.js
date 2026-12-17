@@ -2,6 +2,12 @@
 // Recipe preview, ingredient substitutions and meal assignment.
 let draft = null
 function method(m) {
+  if (importedID(m.id)) {
+    const steps = state.imports[m.id].steps
+    return steps.length
+      ? steps.map(esc)
+      : ['No method supplied. Follow your original recipe and the instructions on each package.']
+  }
   if (collection[m.id]) return specialSteps(m)
   if (m.id === 'plate') return plateMethod(m)
   if (m.old)
@@ -180,7 +186,11 @@ function ingredientRows(m, locked) {
       const k = m.old ? role : m.map[role],
         skip = k === 'none',
         title = skip ? label(role) + ' omitted' : label(k),
-        amount = skip ? '' : grams(k, m.old ? g : m.parts[role])
+        amount = skip
+          ? ''
+          : importedID(m.id)
+            ? m.parts[role] + ' g'
+            : grams(k, m.old ? g : m.parts[role])
       return `<div class="ingLine"><button class="item ingredient" data-a="mark" aria-pressed="false">${tick(false)}<span class="grow">${skip ? title : ingredientName(k, title)}</span><strong>${amount}</strong></button>${locked || !options(m.id, role).length ? '' : icon('ArrowLeftRight', 'alt:' + role, 'Swap ' + title, 'miniSwap')}</div>`
     })
     .join('')
@@ -216,6 +226,8 @@ function showMeal() {
           'Check',
         )
   if (id === 'plate' && !inDay) acts = icon('SlidersHorizontal', 'revisePlate', 'Edit my plate') + acts
+  if (importedID(id) && !inDay && !preview)
+    acts = icon('NotebookPen', 'imp:copy:' + id, 'Edit a copy') + acts
   if (preview) acts = btn('Close recipe', 'close')
   const info = locked
     ? preview
@@ -228,7 +240,7 @@ function showMeal() {
       : 'Try swaps, then add the recipe to your plan.'
   modal(
     preview ? 'Prep for ' + fmt(shift(sel, 1)) : inDay ? slots[i] + ' · ' + fmt(sel) : types(id),
-    `<div class="recipehead">${im(id)}<div><h2>${m.name}</h2><p class="small">${sizeName(m.size)} · ${m.old ? 'Original recipe' : '~' + money(m.price)}${inDay ? ' · ' + mealTime(sel, original) : ''}${m.old ? '' : ' · ' + timeLabel(m)}</p></div></div>${factbar(m.v)}${timingNote(m)}${timingActions(m, inDay)}${inDay || preview || selecting === null ? '' : swapPreview(m, selecting)}${locked ? '' : sizeButton(m)}${explainMeal(m, draft.learning, !locked)}${expandRecipeNutrition(m)}<div class="row ingHead"><h3>Ingredients</h3>${!locked && Object.keys(draft.custom).length && id !== 'plate' ? textbtn('Reset swaps', 'clearSwaps', 'RotateCcw') : ''}</div><p class="small">${info}</p>${m.q.thigh || m.q.beef || m.q.breast || m.q.steak || m.q.salmon || m.q.potato || m.q.rice || m.q.white || m.q.pasta ? '<p class="small">Raw meat, fish and potatoes. Dry grains and pasta.</p>' : ''}${m.id === 'l10' ? '<p class="small">' + (m.q.peanut ? 'Contains peanuts. Choose wholewheat spaghetti if using pasta.' : 'Contains almonds.') + '</p>' : ''}${m.q.milkSoy ? `<p class="small">Contains soy. Choose an unsweetened soy drink fortified with calcium, B2, B12 and vitamin D. Check the label, as amounts vary.</p>` : ''}${ingredientRows(m, locked)}<h3>Method</h3>${method(
+    `<div class="recipehead">${im(id)}<div><h2>${m.name}</h2><p class="small">${sizeName(m.size)} · ${m.old ? 'Original recipe' : costText(m)}${inDay ? ' · ' + mealTime(sel, original) : ''}${m.old ? '' : ' · ' + timeLabel(m)}</p></div></div>${factbar(m.v, partialFibre(m.q))}${importedNotes(m)}${timingNote(m)}${timingActions(m, inDay)}${inDay || preview || selecting === null ? '' : swapPreview(m, selecting)}${locked ? '' : sizeButton(m)}${explainMeal(m, draft.learning, !locked)}${expandRecipeNutrition(m)}<div class="row ingHead"><h3>Ingredients</h3>${!locked && Object.keys(draft.custom).length && id !== 'plate' ? textbtn('Reset swaps', 'clearSwaps', 'RotateCcw') : ''}</div><p class="small">${info}</p>${importedID(id) ? '' : m.q.thigh || m.q.beef || m.q.breast || m.q.steak || m.q.salmon || m.q.potato || m.q.rice || m.q.white || m.q.pasta ? '<p class="small">Raw meat, fish and potatoes. Dry grains and pasta.</p>' : ''}${m.id === 'l10' ? '<p class="small">' + (m.q.peanut ? 'Contains peanuts. Choose wholewheat spaghetti if using pasta.' : 'Contains almonds.') + '</p>' : ''}${m.q.milkSoy ? `<p class="small">Contains soy. Choose an unsweetened soy drink fortified with calcium, B2, B12 and vitamin D. Check the label, as amounts vary.</p>` : ''}${ingredientRows(m, locked)}<h3>Method</h3>${method(
       m,
     )
       .map(
@@ -274,7 +286,7 @@ function swapView(k) {
           note += ' This removes a source of omega-3 and vitamin D.'
         if (k === 'egg' && alt === 'yog')
           note = 'Use lactose-free Greek yoghurt. This changes the egg-based method.'
-        return `<button class="altOption" data-a="pick:${k}:${alt}"><span class="row"><b class="grow">${alt === 'none' ? 'Leave out ' + label(k).toLowerCase() : ingredientName(alt, label(alt))}</b><b>${alt === 'none' ? '' : grams(alt, next.parts[k])}</b></span><span class="impact">${signed(v[0] - m.v[0], ' kcal')} · ${signed(v[1] - m.v[1], ' g protein')} · ${signed(v[4] - m.v[4], ' g fibre')} · ${signed(next.price - m.price, ' kr')}</span><span class="meta">New meal · ${summary(v)} · ~${money(next.price)}</span>${note ? `<span class="meta">${note}</span>` : ''}</button>`
+        return `<button class="altOption" data-a="pick:${k}:${alt}"><span class="row"><b class="grow">${alt === 'none' ? 'Leave out ' + label(k).toLowerCase() : ingredientName(alt, label(alt))}</b><b>${alt === 'none' ? '' : grams(alt, next.parts[k])}</b></span><span class="impact">${signed(v[0] - m.v[0], ' kcal')} · ${signed(v[1] - m.v[1], ' g protein')} · ${signed(v[4] - m.v[4], ' g fibre')} · ${signed(next.price - m.price, ' kr')}</span><span class="meta">New meal · ${summary(v)} · ${costText(next)}</span>${note ? `<span class="meta">${note}</span>` : ''}</button>`
       })
       .join(
         '',

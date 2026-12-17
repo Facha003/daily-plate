@@ -98,6 +98,7 @@ const tags = [
   'All',
   'Pre-workout',
   'New',
+  'Imported',
   'Saved',
   'Mains',
   'Breakfast',
@@ -117,6 +118,7 @@ function resetCatalog() {
   sortMode = selecting === null ? 'featured' : 'closest'
 }
 function prepTime(m) {
+  if (importedID(m.id)) return state.imports[m.id].minutes
   if (m.id === 'plate') return m.q.rice ? 35 : m.q.potato ? 30 : 20
   if (m.id === 'b2' && m.q.oats) return Infinity
   return Math.max(prepMinutes[m.id] || 20, m.q.rice ? 35 : 0)
@@ -153,12 +155,14 @@ const keywords = {
 }
 const byNutrient = (mode) => (mode.startsWith('micro-') ? Number(mode.slice(6)) : null)
 function dairyFree(m) {
+  if (Object.keys(m.q).some((k) => state.foods[k]?.dairy)) return false
   return !['skyr', 'yog', 'milk', 'milk1', 'cream'].some((k) => m.q[k])
 }
 function inCategory(m, group) {
   if (group === 'Dairy-free') return dairyFree(m)
   if ((group === 'Mains' || group === 'Lunch') && m.id === 'b7') return true
   if (group === 'Pre-workout') return !!timingGuide[m.id]
+  if (group === 'Imported') return importedID(m.id)
   if (group === 'All') return true
   if (group === 'New') return !!collection[m.id]
   if (group === 'Saved') return m.id === 'plate' || state.likes.includes(m.id)
@@ -178,6 +182,7 @@ function recipeList({
     index,
   }))
   const menu = [
+    ...Object.keys(state.imports).reverse(),
     ...quickPhotos,
     ...optionPhotos,
     ...photoOrder.filter((id) => !optionPhotos.includes(id) && !quickPhotos.includes(id)),
@@ -188,7 +193,7 @@ function recipeList({
   const list = [...saved, ...menu.map((id) => ({ m: buildMeal(id) }))].filter(({ m }) => {
     if (!inCategory(m, group)) return false
     if (
-      (limits.cost && m.price > limits.cost) ||
+      (limits.cost && (partialCost(m.q) || m.price > limits.cost)) ||
       (limits.protein && m.v[1] < limits.protein) ||
       (limits.time && prepTime(m) > limits.time) ||
       (limits.kcal && m.v[0] > limits.kcal)
@@ -219,7 +224,7 @@ function recipeList({
       if (n.empty) return Infinity
       return focus === sodiumIndex ? n.total : -n.total
     }
-    if (sort === 'price') return m.price
+    if (sort === 'price') return partialCost(m.q) ? Infinity : m.price
     if (sort === 'time') return prepTime(m)
     if (sort === 'protein') return -m.v[1]
     if (sort === 'fibre') return -m.v[4]
@@ -280,7 +285,7 @@ function swapPreview(m, i) {
     (r) => r.i === focus || r.high !== old[r.i].high || met(r) !== met(old[r.i]),
   )
   return `<details class="newDay"><summary><span><b>Day with this swap</b><span class="small">${summary(after.plan)}</span></span>${svg('ChevronDown', 17)}</summary>
- <p>${signed(after.plan[0] - before.plan[0], ' kcal')} · ${signed(after.plan[1] - before.plan[1], ' g protein')} · ${signed(m.price - ms[i].price, ' kr')}</p>
+ <p>${signed(after.plan[0] - before.plan[0], ' kcal')} · ${signed(after.plan[1] - before.plan[1], ' g protein')} · ${partialCost(m.q) || partialCost(ms[i].q) ? 'Price incomplete' : signed(m.price - ms[i].price, ' kr')}</p>
  <p>Daily goals · ${count(old)} → ${count(rows)} of 19</p>
  ${changes.map(({ i, value, high }) => `<div class="dayShift"><b>${microLabels[i]}</b><span>${measureMicro(old[i].value.total, i)}${old[i].value.missing.length ? '*' : ''} → ${measureMicro(value.total, i)}${value.missing.length ? '*' : ''}${high ? ' · Review' : ''}</span></div>`).join('')}
  <p>Weekly average · ${count(weekBefore)} → ${count(weekAfter)} of 19 goals</p>
@@ -316,7 +321,7 @@ function catalogCards(rows) {
       return `<article class="food${m.id === 'plate' ? ' myFood' : ''}">
    <button data-a="${action}" class="main">${im(m.id, '', true)}
    <div class="copy">
-    <span class="libCaption"><span>${types(m.id)}</span><span>~${money(m.price)}</span></span>
+    <span class="libCaption"><span>${types(m.id)}</span><span>${costText(m)}</span></span>
     <h3>${m.name}</h3><span class="libMacros"><span>${num(m.v[0])} kcal</span><span>${num(m.v[1])} g protein</span></span>
     ${cardBadge(m, focus)}</div><span class="foodTime">${svg('Clock3', 13)}${timeLabel(m)}</span>
    </button>${m.id === 'plate' ? '' : fav(m.id)}</article>`
@@ -364,7 +369,8 @@ function recipesPage() {
   const selected = selecting !== null ? day(sel)[selecting] : null
   return `<div class="heading libHead">
  <div class="row"><h1>${selected ? 'Swap ' + slots[selecting].toLowerCase() : 'Recipes'}</h1>
- ${selected ? textbtn('Cancel', 'cancel') : `<button class="libBuild" data-a="build">${svg('Plus', 17)} Build a plate</button>`}</div>
+ ${selected ? textbtn('Cancel', 'cancel') : `<button class="libBuild importAdd" data-a="imp:start">${svg('Plus', 17)} Import recipe</button>`}</div>
+ ${selected ? '' : `<div class="importShort">${textbtn('Build a plate', 'build', 'Salad')}${textbtn('Scan barcode', 'imp:quick', 'Smartphone')}</div>`}
  <div class="libSearch"><div class="search">${svg('Search', 19)}<input id="search" type="search" placeholder="Chicken, laks, taco…" aria-label="Search recipes in English or Norwegian" value="${esc(search)}"></div>
  <button class="libFilter ${active ? 'selected' : ''}" data-a="filters">${svg('SlidersHorizontal', 18)} Filters${active ? ' · ' + active : ''}</button></div></div>
  ${selected ? `<p class="currentSwap">${fmt(sel)} · Replacing <b>${selected.name}</b> · ${summary(selected.v)}</p>` : ''}

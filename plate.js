@@ -36,7 +36,7 @@ const plateLabel = {
   yog: 'Lactose-free Greek yoghurt',
 }
 function serving(id, k, to, g) {
-  return id === 'plate' ? plateRoles[k][1][to] : portion(k, to, g)
+  return importedID(id) ? g : id === 'plate' ? plateRoles[k][1][to] : portion(k, to, g)
 }
 function plateName(a) {
   const protein = { thigh: 'Chicken thigh', breast: 'Chicken breast', beef: 'Beef', salmon: 'Salmon' }[

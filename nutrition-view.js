@@ -281,7 +281,7 @@ function weeklyNutrition(w) {
   const info = nutritionStats(w, true)
   modal(
     'Nutrition · ' + weekName(w),
-    `<h3>Daily average for this week</h3>${factbar(info.plan)}<div class="weekGoals">${mineralPanel(info, true)}</div>`,
+    `<h3>Daily average for this week</h3>${factbar(info.plan, partialFibre(info.p))}<div class="weekGoals">${mineralPanel(info, true)}</div>`,
   )
 }
 
@@ -318,8 +318,11 @@ function perIngredient(m) {
       let v = calculate({ [k]: g })
       return `<details class="nutFood"><summary><span class="row"><span class="grow">${label(k)}<span class="meta">${grams(k, g)}</span></span><b>${num(v[0])} kcal</b>${svg('ChevronDown', 16)}</span></summary><div class="nutContrib">${macros
         .slice(1)
-        .map((t, j) => `<span>${t}<b>${showValue(v[j + 1])} g</b></span>`)
-        .join('')}</div>${foodMicros(k, g)}</details>`
+        .map(
+          (t, j) =>
+            `<span>${t}<b>${DATA.db[k][j + 1] == null ? '—' : showValue(v[j + 1]) + ' g'}</b></span>`,
+        )
+        .join('')}</div>${foodMicros(k, g)}${perHundred(productFor(k))}</details>`
     })
     .join('')}</div>`
 }
@@ -346,7 +349,7 @@ function dailyNutrition() {
    )
    .join(
      '',
-   )}<p class="small nutNote">${nutWeek ? 'Daily averages over all seven days. Only checked meals count towards Logged.' : 'Left is the food on your plan that you haven’t logged yet.'}</p></section>`
+   )}<p class="small nutNote">${partialFibre(info.p) ? 'Fibre totals exclude products with no fibre value. ' : ''}${nutWeek ? 'Daily averages over all seven days. Only checked meals count towards Logged.' : 'Left is the food on your plan that you haven’t logged yet.'}</p></section>`
   const list = nutWeek
     ? days
         .map(({ key: k, items: ms }) => {
@@ -376,7 +379,7 @@ function mealNutrition(i) {
         btn(m.done ? 'Undo log' : 'Log food', 'log:' + i, m.done ? 'RotateCcw' : 'Check')
   modal(
     (slots[i] || 'Extra snack') + ' · ' + fmt(sel),
-    `<div class="recipehead">${im(m.id)}<div><h2>${m.name}</h2><p class="small">${m.done ? 'Logged' : 'Planned'} · ${sizeName(m.size)}</p></div></div>${factbar(m.v)}${explainMeal(m)}<h3>Nutrition by ingredient</h3><p class="small">Tap an ingredient for macros, vitamins and minerals.</p>${perIngredient(m)}<h3>Vitamins & minerals</h3>${mineralTable(m.q)}`,
+    `<div class="recipehead">${im(m.id)}<div><h2>${m.name}</h2><p class="small">${m.done ? 'Logged' : 'Planned'} · ${sizeName(m.size)}</p></div></div>${factbar(m.v, partialFibre(m.q))}${importedNotes(m)}${explainMeal(m)}<h3>Nutrition by ingredient</h3><p class="small">Tap an ingredient for macros, vitamins and minerals.</p>${perIngredient(m)}<h3>Vitamins & minerals</h3>${mineralTable(m.q)}`,
     controls,
   )
 }

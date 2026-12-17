@@ -26,9 +26,11 @@ const num = (x) => Math.round(x).toLocaleString('en-GB'),
 const ids = Object.keys(DATA.r),
   slots = ['Breakfast', 'Lunch', 'Snack', 'Dinner']
 const types = (id) =>
-  id === 'plate'
-    ? 'My recipe'
-    : { b: 'Breakfast', s: 'Snack', l: 'Lunch', d: 'Dinner', q: 'No cook' }[id[0]]
+  importedID(id)
+    ? state.imports[id].kind
+    : id === 'plate'
+      ? 'My recipe'
+      : { b: 'Breakfast', s: 'Snack', l: 'Lunch', d: 'Dinner', q: 'No cook' }[id[0]]
 const title = (id) => DATA.meals[id][0],
   names = {
     ...DATA.names,

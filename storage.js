@@ -11,6 +11,8 @@ const defaults = () => ({
   prices: {},
   budget: {},
   plates: [],
+  imports: {},
+  foods: {},
   likes: [],
   entries: {},
   times: ['08:00', '12:30', '16:00', '19:00'],
@@ -31,7 +33,7 @@ function pairs(x) {
   requireData(record(x))
   return Object.entries(x)
 }
-function validSize(id, size, swaps) {
+function validSize(id, size, swaps, book = state) {
   if (size === undefined) return
   requireData(
     record(size) &&
@@ -43,7 +45,7 @@ function validSize(id, size, swaps) {
   const grams = {}
   for (const [k, v] of pairs(size.grams)) {
     requireData(
-      Object.hasOwn(DATA.r[id], k) &&
+      Object.hasOwn(book.imports[id]?.parts || DATA.r[id], k) &&
         swaps?.[k] !== 'none' &&
         typeof v === 'number' &&
         parseGrams(String(v)) === v,
@@ -52,19 +54,21 @@ function validSize(id, size, swaps) {
   }
   return compactSize(size.pct, grams)
 }
-function checkedSwaps(id, map) {
+function checkedSwaps(id, map, book = state) {
   const result = {}
   for (const [k, to] of pairs(map)) {
-    requireData(Object.hasOwn(DATA.r[id], k) && [k, ...options(id, k)].includes(to))
+    requireData(
+      Object.hasOwn(book.imports[id]?.parts || DATA.r[id], k) && [k, ...options(id, k)].includes(to),
+    )
     result[k] = to
   }
   if (id === 'plate') requireData(Object.keys(result).length === Object.keys(plateRoles).length)
   return result
 }
-function readMeal(x) {
+function readMeal(x, book = state) {
   requireData(record(x))
   if (!Object.keys(x).length) return {} // Empty slot written by Undo in older versions.
-  requireData(ids.includes(x.id) && typeof x.done === 'boolean')
+  requireData(typeof x.id === 'string' && knownMeal(x.id, book) && typeof x.done === 'boolean')
   const meal = { id: x.id, done: x.done }
   if (Object.hasOwn(x, 'dairy')) {
     requireData([null, 'skyr', 'yog'].includes(x.dairy))
@@ -74,7 +78,7 @@ function readMeal(x) {
     requireData([1, 2, 3, 4].includes(x.portionVersion))
     if (x.portionVersion >= 2) meal.portionVersion = x.portionVersion
   }
-  if (x.swaps !== undefined) meal.swaps = checkedSwaps(x.id, x.swaps)
+  if (x.swaps !== undefined) meal.swaps = checkedSwaps(x.id, x.swaps, book)
   else
     requireData(
       x.id !== 'plate' &&
@@ -82,8 +86,11 @@ function readMeal(x) {
         (!x.done || (!x.portionVersion && Object.hasOwn(DATA.legacy, x.id))),
     )
   if (x.done && x.portionVersion >= 2)
-    requireData(Object.keys(meal.swaps || {}).length === Object.keys(DATA.r[x.id]).length)
-  if (x.size !== undefined) meal.size = validSize(x.id, x.size, meal.swaps)
+    requireData(
+      Object.keys(meal.swaps || {}).length ===
+        Object.keys(book.imports[x.id]?.parts || DATA.r[x.id]).length,
+    )
+  if (x.size !== undefined) meal.size = validSize(x.id, x.size, meal.swaps, book)
   // Hidden legacy fields remain round-trippable.
   for (const [k, values] of Object.entries({
     hunger: ['Hungry', 'Satisfied', 'Too full'],
@@ -103,8 +110,11 @@ function readState(v) {
       v.times.length === 4 &&
       v.times.every((t, i) => validTime(t) && (!i || t > v.times[i - 1])),
   )
-  requireData(Array.isArray(v.likes) && v.likes.every((id) => ids.includes(id)))
-  const out = { ...defaults(), times: [...v.times], likes: [...v.likes], dairy: v.dairy }
+  const book = readBook(v)
+  requireData(
+    Array.isArray(v.likes) && v.likes.every((id) => typeof id === 'string' && knownMeal(id, book)),
+  )
+  const out = { ...defaults(), ...book, times: [...v.times], likes: [...v.likes], dairy: v.dairy }
   if (v.kcal !== undefined) {
     requireData(validTarget(v.kcal))
     out.kcal = v.kcal
@@ -149,7 +159,7 @@ function readState(v) {
     out.dates[k] = {}
     for (const [i, x] of pairs(items)) {
       requireData(/^[0-3]$/.test(i))
-      out.dates[k][i] = readMeal(x)
+      out.dates[k][i] = readMeal(x, book)
     }
   }
   for (const [k, items] of pairs(v.basket)) {
@@ -157,7 +167,7 @@ function readState(v) {
     out.basket[k] = {}
     for (const [food, checked] of pairs(items)) {
       requireData(
-        (Object.hasOwn(DATA.db, food) || extras.some((_, i) => food === 'extra' + i)) &&
+        (knownKey(food, book) || extras.some((_, i) => food === 'extra' + i)) &&
           typeof checked === 'boolean',
       )
       out.basket[k][food] = checked
@@ -172,7 +182,7 @@ function readState(v) {
         value.from = f.from
       }
       if (f.rest !== undefined) {
-        value.rest = readMeal(f.rest)
+        value.rest = readMeal(f.rest, book)
         requireData(!value.rest.done)
       }
       out.fuelDays[k] = value
@@ -201,7 +211,7 @@ function readState(v) {
   }
   if (v.prices !== undefined)
     for (const [k, n] of pairs(v.prices)) {
-      requireData(Object.hasOwn(baseRates, k) && Number.isFinite(n) && n >= 0 && n < 100000)
+      requireData(knownKey(k, book) && Number.isFinite(n) && n >= 0 && n < 100000)
       out.prices[k] = n
     }
   if (v.budget !== undefined)
@@ -219,6 +229,7 @@ function loadLocal() {
   try {
     lastRead = localStorage.getItem(ns)
     if (lastRead !== null) state = readState(JSON.parse(lastRead))
+    installBook()
     persistent = true
     storageError = ''
   } catch {
@@ -337,7 +348,7 @@ function previewRestore(copy, source) {
     .filter((m) => m.done).length
   modal(
     'Restore progress?',
-    `<p><b>${source}</b>${copy.at ? ' · ' + stamp(copy.at) : ''}</p><p>${meals} logged meals · ${days} measurement days · ${pending.plates.length} saved plates</p>
+    `<p><b>${source}</b>${copy.at ? ' · ' + stamp(copy.at) : ''}</p><p>${meals} logged meals · ${days} measurement days · ${pending.plates.length} saved plates · ${Object.keys(pending.imports).length} imports</p>
  <p>This replaces your current plan and progress on this device. You can recover the previous version in Preferences.</p>`,
     btn('Cancel', 'close', '', 'ghost') + btn('Restore', 'applyrestore'),
   )
@@ -390,6 +401,7 @@ function commitRestore(next) {
   }
   lastRead = raw
   state = JSON.parse(raw)
+  installBook()
   pending = null
   storageError = ''
   persistent = true

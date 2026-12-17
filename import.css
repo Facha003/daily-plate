@@ -1,0 +1,335 @@
+.libBuild.importAdd {
+  background: var(--green);
+  color: white;
+  min-height: 42px;
+  padding: 9px 15px;
+}
+.importShort,
+.impModes,
+.impBetween,
+.impRaw,
+.impLead,
+.impMatch,
+.impCheck {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.importShort {
+  margin: 4px 0 7px;
+  flex-wrap: wrap;
+}
+.importShort .textbtn,
+.importer .textbtn {
+  padding: 7px 1px;
+  min-height: 36px;
+  white-space: normal;
+}
+.importer,
+.importer *,
+.hundred {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.importer {
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.impLead,
+.impStats,
+.impBlank {
+  background: var(--pale);
+  border-radius: 19px;
+  padding: 15px;
+  margin: 0 0 15px;
+}
+.impLead {
+  justify-content: start;
+  gap: 14px;
+}
+.impLead > span {
+  background: var(--green);
+  color: var(--lime);
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  flex: none;
+  border-radius: 13px;
+}
+.impLead b {
+  font-size: 1.03rem;
+}
+.impLead p,
+.impStats p {
+  font-size: 0.86rem;
+  margin: 4px 0 0;
+  color: #43614e;
+}
+.impModes {
+  flex-wrap: wrap;
+  margin: 5px 0 12px;
+  gap: 5px;
+}
+.impModes .textbtn {
+  font-size: 0.87rem;
+}
+.impField,
+.impGrid label,
+.labelFields label {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 650;
+  margin-bottom: 12px;
+}
+.importer input:not([type='checkbox']),
+.importer select,
+.importer textarea {
+  box-sizing: border-box;
+  background: white;
+  color: var(--ink);
+  border: 1px solid #cedbcb;
+  border-radius: 12px;
+  padding: 10px 11px;
+  font-family: inherit;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.4;
+  min-height: 45px;
+  width: 100%;
+  margin-top: 5px;
+  display: block;
+}
+.importer textarea {
+  resize: vertical;
+  min-height: 110px;
+  line-height: 1.6;
+}
+.importer textarea::placeholder {
+  color: #647367;
+}
+.impGrid,
+.labelFields,
+.impGoals,
+.impSources {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 8px;
+}
+.labelFields,
+.impGoals {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.impSources {
+  grid-template-columns: 1fr 1.65fr 0.85fr;
+}
+.impSources,
+.impGoals {
+  margin: 12px 0;
+}
+.impSources button,
+.impGoals button {
+  font-size: 0.84rem;
+  border-radius: 13px;
+  padding: 7px;
+  background: white;
+  min-height: 44px;
+  border: 1px solid var(--edge);
+  font-weight: 600;
+  text-align: center;
+}
+.impSources button[aria-pressed='true'],
+.impGoals button[aria-pressed='true'] {
+  background: var(--green);
+  color: white;
+}
+.impStats {
+  margin-top: 5px;
+  padding: 14px;
+}
+.impStats .facts {
+  margin: 9px 0 4px;
+  padding: 10px 0;
+  background: transparent;
+  gap: 3px;
+}
+.impStats .facts b {
+  font-size: 0.98rem;
+}
+.impStats .facts span {
+  font-size: 0.76rem;
+}
+.impBetween h3 {
+  margin: 0;
+}
+.impBetween .textbtn {
+  flex: none;
+}
+.impRow,
+.impResult {
+  border: 1px solid var(--edge);
+  background: white;
+  border-radius: 18px;
+  padding: 13px;
+  margin: 10px 0;
+}
+.impRow,
+.impCheck,
+#impWarning {
+  scroll-margin-block: 88px;
+}
+.impRaw {
+  color: var(--muted);
+  font-size: 0.83rem;
+}
+.impRaw .icon {
+  height: 34px;
+  width: 34px;
+  margin: -6px -5px 0 0;
+  border: 0;
+}
+.impRaw .icon svg {
+  width: 17px;
+}
+.impMatch > button {
+  flex: 1;
+  text-align: left;
+}
+.impMatch > button > span {
+  color: var(--green);
+  font-size: 0.82rem;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 3px;
+  font-weight: 600;
+}
+.impMatch > label {
+  width: 96px;
+  flex: none;
+  text-align: right;
+}
+.impMass {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.importer .impMass input:not([type='checkbox']) {
+  text-align: right;
+  padding: 7px;
+  margin-top: 2px;
+  background: var(--paper);
+}
+.impQty {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.impQty.estimated,
+.impCaution {
+  color: #945000;
+  font-weight: 650;
+}
+.impCaution {
+  font-size: 0.85rem;
+  margin: 8px 0;
+}
+.impRow.missingFood {
+  border-color: #d4a176;
+}
+.impCheck {
+  font-size: 0.9rem;
+  justify-content: flex-start;
+  align-items: flex-start;
+  padding: 10px 0;
+}
+.importer input[type='checkbox'] {
+  width: 21px;
+  height: 21px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--green);
+}
+.hundred {
+  border-top: 1px solid var(--edge);
+  margin-top: 10px;
+  font-size: 0.85rem;
+}
+.hundred > summary,
+.impOptional summary {
+  font-weight: 650;
+  cursor: pointer;
+  color: var(--green);
+  padding: 12px 0 5px;
+  display: list-item;
+}
+.hundred .sourceLine,
+.importer .sourceLine {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.86rem;
+  margin: 0;
+  padding: 6px 0;
+}
+.hundred .sourceLine b,
+.importer .sourceLine b {
+  flex-shrink: 0;
+}
+.impBlank {
+  margin-top: 14px;
+}
+#impWarning:not(:empty) {
+  background: #ffe7d8;
+  color: #793c20;
+  padding: 12px;
+  border-radius: 13px;
+  font-weight: 600;
+  margin-top: 10px;
+}
+#impVideo {
+  width: 100%;
+  max-height: 35vh;
+  background: var(--green);
+  border-radius: 15px;
+  object-fit: cover;
+}
+#sheet:has(.importer) .modalfoot .btn {
+  min-width: 0;
+  padding: 10px 6px;
+}
+#sheet:has(.importer) .modalhead h3 {
+  overflow-wrap: anywhere;
+}
+.recipehead h2,
+.ingLine .grow,
+.food .copy,
+.shopping .grow,
+.meal .grow,
+.nutFood,
+.hero h2,
+.step .grow {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 365px) {
+  .impModes .ico,
+  .impStats .facts span + .ico,
+  #sheet:has(.importer) .modalfoot .ico {
+    display: none;
+  }
+  .impStats {
+    padding: 10px;
+  }
+  .impStats .facts b {
+    font-size: 0.87rem;
+  }
+  .impStats .facts span {
+    font-size: 0.69rem;
+  }
+  .impGrid {
+    gap: 5px;
+  }
+  .libBuild.importAdd {
+    padding-inline: 9px;
+  }
+}

@@ -25,6 +25,25 @@ Open **Recipes → New** for the 24 illustrated additions in the 45-recipe libra
 
 Open the meal you want to replace, tap the swap arrows and choose a recipe. Expand **Day with this swap** to see the effect on the day and on weekly averages. You can try different ingredient amounts before committing.
 
+## Importing a recipe
+
+Go to **Recipes → Import recipe**. Paste a title, serving count, ingredients and method, or start with **Manual**. One ingredient per line works best. For a screenshot use the image picker. Live Text in Photos can also copy text into the paste box. Direct video links are unsupported.
+
+- Enter weights for the whole recipe in grams. Check how many people it serves, the meal type and time. The editor starts with one serving, dinner and 20 minutes if these are unspecified. Confirm ambiguous foods, especially cooked and dry grains. Counts, household measures and volumes use editable weight estimates.
+- Tap **Change match** or **Find ingredient**. Search the Norwegian table locally, look up a branded product by name or barcode with Open Food Facts, try USDA or enter a product label per 100 g. Tap the source under a food to inspect its data. Choose your own match when the text is unclear. Check the product for halal and lactose-free suitability. The app cannot certify it.
+- **Optimise** previews adjustments to the existing ingredients for one serving. Choose **Apply to draft** only if you like them. A goal can have no suitable adjustment. Set prices for unfamiliar products under Shopping. Checks use available nutrient data and cannot guarantee a complete diet.
+- **Save recipe** puts the recipe under **Imported**. Add it to any meal slot, favourite it, adjust quantities or use supported swaps. The edit icon opens a copy so previous logs keep their recipe. Read the method against the final ingredient list. The app preserves supplied steps, including any original quantities.
+- Saved imports, selected products and labels live on this device and are included in progress backups. Back up before clearing browser storage. The full Norwegian table is cached with the app and excluded from personal backups.
+
+### Food sources and privacy
+
+The local [Norwegian food composition table](https://www.matvaretabellen.no/en/api/) contains 2,121 records. Rebuild the compact snapshot with `node scripts/build-foods.js /path/to/foods.json` using its Norwegian JSON export. Three records without energy values cannot be used as complete ingredients. The database is in Norwegian, supplemented with English aliases for common foods. Nutrient calculations use available per-100-g data and weights rounded to 0.1 g per serving. Missing nutrients stay unknown. A partial total adds only known contributions.
+
+Online queries send the search term or barcode to the chosen service. [Open Food Facts](https://world.openfoodfacts.org/) product data is available under [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Check the actual product against the printed label. [USDA FoodData Central](https://fdc.nal.usda.gov/api-guide/) uses its public, rate-limited demo access. Where reported, US dietary fibre is subtracted from total carbohydrates for comparison with Norwegian carbohydrate values. The original total remains visible. The app never embeds a personal API key. Remote services and camera access depend on the device and network.
+
+Camera barcode detection runs locally. Screenshot text recognition loads Tesseract.js and its English and Norwegian language models from jsDelivr in a sandboxed frame. Images are processed locally. Check extracted quantities carefully. For offline use, paste text instead.
+
+
 ## Backup and recovery
 
 Use **Preferences → Back up progress** and keep the downloaded JSON somewhere private outside the app. A browser and a Home Screen installation may have separate data. Clearing site data can erase the log and its recovery copies. There is no cloud sync.

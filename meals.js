@@ -33,6 +33,7 @@ const choices = {
   egg: ['yog'],
 }
 function options(id, k) {
+  if (importedID(id)) return importedSwaps(k)
   if (collection[id]) return collection[id].swaps[k] || []
   if (id === 'plate') return Object.keys(plateRoles[k][1]).filter((to) => to !== k)
   if (k === 'beef' && id === 'd6') return ['steak', 'thigh', 'breast']
@@ -69,6 +70,10 @@ const cost = (q) => Object.entries(q).reduce((p, [k, g]) => p + unitCost(k, g), 
 function choiceMap(id, dairy, custom = {}, fixed = false, budget = state.budget || {}) {
   let map = {}
   for (let k of Object.keys(DATA.r[id])) {
+    if (importedID(id)) {
+      map[k] = importedSwaps(k).includes(custom[k]) ? custom[k] : k
+      continue
+    }
     let to = k
     // Keep the rice role for saved gram edits. Logged meals use their original food keys.
     if (!fixed && k === 'rice') to = 'white'
@@ -115,6 +120,8 @@ function composeMeal(
       addQty(q, { [food]: parts[role] })
     }
   let name = old ? DATA.origMethods[id][0] : title(id)
+  if (importedID(id))
+    return { id, dairy, map, q, weights, parts, size, old, name, v: calculate(q), price: cost(q) }
   if (!old && collection[id]) name = specialName(id, map)
   else if (!old) {
     if (map.salmon && map.salmon !== 'salmon') name = name.replace(/salmon/i, 'chicken')

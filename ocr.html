@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src blob:; connect-src https://cdn.jsdelivr.net blob:; img-src blob: data:"
+    />
+    <title>Read recipe screenshot</title>
+  </head>
+  <body>
+    <script
+      src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js"
+      crossorigin="anonymous"
+    ></script>
+    <script>
+      window.addEventListener(
+        'message',
+        async (e) => {
+          if (e.source !== parent || !(e.data?.photo instanceof Blob)) return
+          let worker
+          try {
+            worker = await Tesseract.createWorker(['eng', 'nor'], 1, {
+              cacheMethod: 'none',
+              workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/worker.min.js',
+              corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@6.0.0',
+              gzip: true,
+            })
+            const result = await worker.recognize(e.data.photo)
+            parent.postMessage({ text: result.data.text }, '*')
+          } catch {
+            parent.postMessage({ failed: true }, '*')
+          } finally {
+            worker?.terminate()
+          }
+        },
+        { once: true },
+      )
+      parent.postMessage({ ready: true }, '*')
+    </script>
+  </body>
+</html>

@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "test": "node --test tests/daily.test.js",
-    "test:browser": "node scripts/browser.js",
+    "test:browser": "node scripts/browser.js && node scripts/import-browser.js",
     "audit:foods": "node scripts/verify-foods.js"
   }
 }

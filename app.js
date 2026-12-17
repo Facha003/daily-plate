@@ -24,7 +24,7 @@ const textbtn = (txt, a, n = '') =>
   `<button data-a="${a}" class="textbtn">${n ? svg(n, 17) : ''}${txt}</button>`
 const tick = (done) => `<span class="tick ${done ? 'marked' : ''}">${svg('Check', 16)}</span>`
 const im = (id, cls = '', lazy = false) =>
-  id === 'plate'
+  id === 'plate' || importedID(id)
     ? plateArt(cls)
     : collection[id]
       ? collectionPhoto(id, cls)
@@ -204,7 +204,7 @@ function nutrition(ms) {
     target = sum(items),
     done = items.filter((m) => m.done),
     ate = sum(done),
-    ratio = (j) => Math.min(1, ate[j] / (j === 0 ? state.kcal : target[j]))
+    ratio = (j) => Math.min(1, ate[j] / (j === 0 ? state.kcal : target[j] || 1))
   return `<section class="panel nutrition"><div class="row"><h2>Daily nutrition</h2><span>${done.length} of ${items.length} logged</span></div><div class="summary"><div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="none" stroke="#ffffff30" stroke-width="9"/><circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 * (1 - ratio(0))}"/></svg>${svg('Flame', 33)}</div><div class="energy"><strong>${num(ate[0])}</strong><span class="sub"> / ${num(state.kcal)} kcal</span><p>Logged / goal</p></div></div><div class="macros">${['Protein', 'Carbs', 'Fat'].map((t, i) => `<div class="macro"><b>${t}</b><div class="track"><i style="width:${ratio(i + 1) * 100}%"></i></div><span>${num(ate[i + 1])} / ${num(target[i + 1])} g</span></div>`).join('')}</div><button class="goalJump" data-a="prefs">${svg('SlidersHorizontal', 15)} ${num(target[0])} kcal planned · Edit target</button><button class="nutJump" data-a="nutrition">Nutrition · ${goalCount(nutritionStats(sel), true)}/19 in plan ${svg('ChevronRight', 16)}</button></section>`
 }
 function plain(a, n, t) {
@@ -234,15 +234,17 @@ function homePage() {
 
 function groceries(w) {
   const list = weekTotals(w).qty
-  return groups.map(([g, v]) => [
-    g,
-    v === 'extras'
-      ? extras.map((s, i) => ['extra' + i, s, ''])
-      : v
-          .split(' ')
-          .filter((k) => list[k])
-          .map((k) => [k, label(k), grams(k, list[k])]),
-  ])
+  return [...groups, ['Imported ingredients', Object.keys(list).filter(productID).join(' ')]].map(
+    ([g, v]) => [
+      g,
+      v === 'extras'
+        ? extras.map((s, i) => ['extra' + i, s, ''])
+        : v
+            .split(' ')
+            .filter((k) => list[k])
+            .map((k) => [k, label(k), grams(k, list[k])]),
+    ],
+  )
 }
 function weeks(w) {
   return `<div class="navweeks">${icon('ChevronLeft', 'week:-7', 'Previous week')}<b>${weekName(w)}</b>${icon('ChevronRight', 'week:7', 'Next week')}</div>`
@@ -292,6 +294,7 @@ function modal(t, body, actions = '', head = '') {
   sheet.scrollTop = 0
 }
 function closeSheet() {
+  leaveImport()
   fuelEdit = null
   if (view === 'home') selecting = null
   draft = null
@@ -301,12 +304,12 @@ function closeSheet() {
   recipeCtx = null
 }
 
-const factbar = (v) =>
-  `<div class="facts">${['kcal', 'Protein', 'Carbs', 'Fat', 'Fibre'].map((t, j) => `<div><b>${num(v[j])}${j ? ' g' : ''}</b><span>${t}</span></div>`).join('')}</div>`
+const factbar = (v, incomplete = false) =>
+  `<div class="facts">${['kcal', 'Protein', 'Carbs', 'Fat', 'Fibre'].map((t, j) => `<div><b>${incomplete && j === 4 ? (v[j] > 0 ? num(v[j]) + ' g*' : '—') : num(v[j]) + (j ? ' g' : '')}</b><span>${t}</span></div>`).join('')}</div>`
 
 function costsCard(w) {
-  const { costs } = weekTotals(w)
-  return `<section class="costPanel"><div class="row"><div><span class="tag">Estimated food used</span><h2>~${money(costs)} <span class="meta">· ${money(costs / 7)} / day</span></h2></div>${icon('SlidersHorizontal', 'prices', 'Edit food prices')}</div><p class="meta">Portions only. Whole packs, pantry extras and local halal prices can change the bill.</p><div class="line">${textbtn('Compare cheaper swaps', 'deals', 'ArrowLeftRight')}${textbtn('Prices', 'prices')}</div></section>`
+  const { costs, qty } = weekTotals(w)
+  return `<section class="costPanel"><div class="row"><div><span class="tag">${partialCost(qty) ? 'Partial cost · add missing prices' : 'Estimated food used'}</span><h2>~${money(costs)} <span class="meta">· ${money(costs / 7)} / day</span></h2></div>${icon('SlidersHorizontal', 'prices', 'Edit food prices')}</div><p class="meta">Portions only. Whole packs, pantry extras and local halal prices can change the bill.</p><div class="line">${textbtn('Compare cheaper swaps', 'deals', 'ArrowLeftRight')}${textbtn('Prices', 'prices')}</div></section>`
 }
 function comparison() {
   const w = shoppingWeek,
@@ -352,7 +355,7 @@ function editPrices() {
     )
       .map(([k, u]) => `<a class="item" href="${u}" target="_blank" rel="noopener">${label(k)}</a>`)
       .join('')}</details>
- ${items.map((k) => `<label class="rate"><span class="grow">${ingredientName(k, label(k), true)}</span><span>kr / ${rateUnit(k)}</span><input aria-label="Price for ${label(k)}" name="${k}" inputmode="decimal" placeholder="${baseRates[k]}" value="${state.prices?.[k] ?? ''}"></label>`).join('')}
+ ${items.map((k) => `<label class="rate"><span class="grow">${ingredientName(k, label(k), true)}</span><span>kr / ${rateUnit(k)}</span><input aria-label="Price for ${esc(label(k))}" name="${k}" inputmode="decimal" placeholder="${baseRates[k] || '—'}" value="${state.prices?.[k] ?? ''}"></label>`).join('')}
  <p class="warn" role="alert"></p><button type="submit" class="btn full savePrices">Save prices</button></form>`,
   )
 }
@@ -459,7 +462,23 @@ document.addEventListener('submit', (e) => {
   }
   if (f.matches('.checkForm')) saveEntry(f, data)
 })
+document.addEventListener('keydown', (e) => {
+  if (!imp || e.key !== 'Enter') return
+  if (e.target.id === 'impCode') {
+    e.preventDefault()
+    barcodeLookup(e.target.value).catch(importError)
+  }
+  if (e.target.id === 'impQuery') {
+    e.preventDefault()
+    if (/^\d{8,14}$/.test(e.target.value)) barcodeLookup(e.target.value).catch(importError)
+    else localSearch()
+  }
+})
 document.addEventListener('input', (e) => {
+  if (imp && e.target.closest('.importer')) {
+    updateImport(e)
+    return
+  }
   if (e.target.id === 'fuelTime' && fuelEdit) {
     fuelEdit.time = e.target.value
     renderSuggestion()
@@ -474,6 +493,10 @@ document.addEventListener('input', (e) => {
   }
 })
 document.addEventListener('change', (e) => {
+  if (e.target.id === 'impPhoto' && imp) {
+    updateImport(e)
+    return
+  }
   if (e.target.id === 'fuelTime' && fuelEdit) {
     fuelEdit.time = e.target.value
     renderSuggestion()
@@ -504,6 +527,10 @@ document.addEventListener('click', (e) => {
   if (!b) return
   const [a, p, x] = b.dataset.a.split(':'),
     i = Number(p)
+  if (a === 'imp') {
+    importAction(p, x).catch(importError)
+    return
+  }
   if (a === 'undo') {
     undoAction?.()
     $('#toast').classList.remove('show')
