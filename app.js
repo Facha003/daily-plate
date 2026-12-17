@@ -105,6 +105,7 @@ function toggle(i) {
     {
       id: m.id,
       size: m.size,
+      used: state.dates[sel]?.[i]?.used,
       portionVersion: 4,
       done: !m.done,
       dairy: m.done ? null : m.dairy,
@@ -229,16 +230,24 @@ function homePage() {
     .map(rowMeal)
     .join(
       '',
-    )}</div>${day(shift(sel, 1))[0].id === 'b2' && day(shift(sel, 1))[0].map.oats === 'oats' && !day(shift(sel, 1))[0].done ? `<button data-a="overnight" class="quick"><span class="icon">${svg('CookingPot', 22)}</span><span class="grow"><b>Prep tonight</b><span class="meta">${day(shift(sel, 1))[0].name} · tomorrow</span></span>${svg('ChevronRight')}</button>` : ''}<button data-a="fast" class="quick"><span class="icon">${svg('Timer', 22)}</span><span class="grow"><b>${buildMeal('quick').name} · 2 min</b><span class="meta">No-cook swap · ${summary(metrics('quick'))}</span></span>${svg('ChevronRight')}</button></section></div><div class="col">${nutrition(ms)}<div class="panel shortcuts">${plain('micro', 'Leaf', 'Weekly nutrition')}${plain('prep', 'CookingPot', 'Prep for the week')}${plain('shop', 'ShoppingBasket', 'Weekly shopping list')}${plain('prefs', 'SlidersHorizontal', 'Meal times & preferences')}</div></div></div>`
+    )}</div>${day(shift(sel, 1))[0].id === 'b2' && day(shift(sel, 1))[0].map.oats === 'oats' && !day(shift(sel, 1))[0].done ? `<button data-a="overnight" class="quick"><span class="icon">${svg('CookingPot', 22)}</span><span class="grow"><b>Prep tonight</b><span class="meta">${day(shift(sel, 1))[0].name} · tomorrow</span></span>${svg('ChevronRight')}</button>` : ''}<button data-a="fast" class="quick"><span class="icon">${svg('Timer', 22)}</span><span class="grow"><b>${buildMeal('quick').name} · 2 min</b><span class="meta">No-cook swap · ${summary(metrics('quick'))}</span></span>${svg('ChevronRight')}</button></section></div><div class="col">${nutrition(ms)}<div class="panel shortcuts">${plain('micro', 'Leaf', 'Weekly nutrition')}${plain('left:open', 'Salad', 'Use leftovers')}${plain('prep', 'CookingPot', 'Prep for the week')}${plain('shop', 'ShoppingBasket', 'Weekly shopping list')}${plain('prefs', 'SlidersHorizontal', 'Meal times & preferences')}</div></div></div>`
 }
 
 function groceries(w) {
-  const list = weekTotals(w).qty
+  const { qty: list, days } = weekTotals(w)
+  const cinnamon = days
+    .flat()
+    .filter((m) => m.id === 'd21')
+    .reduce((s, m) => s + scaledGrams(2, m.size?.pct), 0)
   return [...groups, ['Imported ingredients', Object.keys(list).filter(productID).join(' ')]].map(
     ([g, v]) => [
       g,
       v === 'extras'
-        ? extras.map((s, i) => ['extra' + i, s, ''])
+        ? extras.map((s, i) => [
+            'extra' + i,
+            i === 4 && cinnamon ? 'Cinnamon stick' : s,
+            i === 4 && cinnamon ? grams('stick', Math.round(cinnamon * 10) / 10) : '',
+          ])
         : v
             .split(' ')
             .filter((k) => list[k])
@@ -255,11 +264,11 @@ function shopPage() {
     checked = state.basket[w] || {},
     all = gs.flatMap((g) => g[1]),
     ct = all.filter(([k]) => checked[k]).length
-  return `<div class="heading"><div><h1>Shopping list</h1><p class="dim">One week · Norwegian grocery names</p></div>${weeks(w)}</div>${costsCard(w)}<div class="row"><button class="pill ${hideBought ? 'on' : ''}" data-a="hide">${hideBought ? 'Show all' : 'Hide checked'}</button>${w !== monday(today) ? textbtn('This week', 'thisweek') : ''}${textbtn('Reset list', 'reset', 'RotateCcw')}</div><div class="row shophead"><div class="grow"><div class="track"><i style="width:${(ct / all.length) * 100}%"></i></div></div><b>${ct} / ${all.length}</b></div>${hideBought && ct === all.length ? '<p class="hint">All items checked for this week.</p>' : ''}<p class="small shopnote">Look for halal labels on chicken and beef. Check dairy packaging for <b lang="nb">laktosefri</b>. Stock varies by store.</p><div class="shopping">${gs
+  return `<div class="heading"><div><h1>Shopping list</h1><p class="dim">One week · Norwegian grocery names</p></div>${weeks(w)}</div>${shoppingLeftovers(w)}${costsCard(w)}<div class="row"><button class="pill ${hideBought ? 'on' : ''}" data-a="hide">${hideBought ? 'Show all' : 'Hide checked'}</button>${w !== monday(today) ? textbtn('This week', 'thisweek') : ''}${textbtn('Reset list', 'reset', 'RotateCcw')}</div><div class="row shophead"><div class="grow"><div class="track"><i style="width:${(ct / all.length) * 100}%"></i></div></div><b>${ct} / ${all.length}</b></div>${hideBought && ct === all.length ? '<p class="hint">All items checked for this week.</p>' : ''}<p class="small shopnote">Look for halal labels on chicken and beef. Check dairy packaging for <b lang="nb">laktosefri</b>. Stock varies by store.</p><div class="shopping">${gs
     .map(([g, items]) => {
       let shown = items.filter(([k]) => !hideBought || !checked[k])
       return shown.length
-        ? `<section class="panel"><h3>${g}</h3>${shown.map(([k, t, amount]) => `<button data-a="bought:${k}" aria-pressed="${!!checked[k]}" class="item ${checked[k] ? 'done' : ''}">${tick(checked[k])}<span class="grow">${ingredientName(k, t, true)}</span><strong>${amount}</strong></button>`).join('')}</section>`
+        ? `<section class="panel"><h3>${g}</h3>${shown.map(([k, t, amount]) => `<button data-a="bought:${k}" aria-pressed="${!!checked[k]}" class="item ${checked[k] ? 'done' : ''}">${tick(checked[k])}<span class="grow">${k === 'extra4' && t === 'Cinnamon stick' ? 'Kanelstang · Cinnamon stick' : ingredientName(k, t, true)}</span><strong>${amount}</strong></button>`).join('')}</section>`
         : ''
     })
     .join(
@@ -309,7 +318,7 @@ const factbar = (v, incomplete = false) =>
 
 function costsCard(w) {
   const { costs, qty } = weekTotals(w)
-  return `<section class="costPanel"><div class="row"><div><span class="tag">${partialCost(qty) ? 'Partial cost · add missing prices' : 'Estimated food used'}</span><h2>~${money(costs)} <span class="meta">· ${money(costs / 7)} / day</span></h2></div>${icon('SlidersHorizontal', 'prices', 'Edit food prices')}</div><p class="meta">Portions only. Whole packs, pantry extras and local halal prices can change the bill.</p><div class="line">${textbtn('Compare cheaper swaps', 'deals', 'ArrowLeftRight')}${textbtn('Prices', 'prices')}</div></section>`
+  return `<section class="costPanel"><div class="row"><div><span class="tag">${partialCost(qty) ? 'Partial cost · add missing prices' : 'Estimated food to buy'}</span><h2>~${money(costs)} <span class="meta">· ${money(costs / 7)} / day</span></h2></div>${icon('SlidersHorizontal', 'prices', 'Edit food prices')}</div><p class="meta">Portions only. Whole packs, pantry extras and local halal prices can change the bill.</p><div class="line">${textbtn('Compare cheaper swaps', 'deals', 'ArrowLeftRight')}${textbtn('Prices', 'prices')}</div></section>`
 }
 function comparison() {
   const w = shoppingWeek,
@@ -362,8 +371,22 @@ function editPrices() {
 
 function prep() {
   const w = view === 'shop' ? shoppingWeek : monday(sel),
-    tot = weekTotals(w)
-  const keys = ['thigh', 'breast', 'beef', 'steak', 'salmon', 'rice', 'white', 'pasta']
+    tot = weekTotals(w, undefined, true)
+  const keys = [
+    'thigh',
+    'breast',
+    'beef',
+    'steak',
+    'salmon',
+    'rice',
+    'white',
+    'pasta',
+    'penne',
+    'basmati',
+    'cookedRice',
+    'cookedThigh',
+    'cookedBreast',
+  ]
   modal(
     'Prep · ' + weekName(w),
     `<p>Amounts include your swaps. Separate the following portions before cooking.</p>
@@ -543,6 +566,12 @@ document.addEventListener('click', (e) => {
     return
   }
   switch (a) {
+    case 'sourceSize':
+      sourceSize(i)
+      break
+    case 'left':
+      leftoverAction(p, x)
+      break
     case 'datesAmount':
       setDatesAmount(i)
       break

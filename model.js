@@ -200,7 +200,7 @@ const groups = [
     'Fruit & vegetables',
     'dates juice mango orange berry blue banana kiwi potato spinach broccoli cucumber carrot pepper cabbage onion garlic bean',
   ],
-  ['Sauces, oil & spreads', 'lemon oil soy salsa ketchup honey jam'],
+  ['Sauces, oil & spreads', 'lemon oil olive soy salsa ketchup honey jam'],
   ['Seasonings & extras', 'extras'],
 ]
 const extras = [

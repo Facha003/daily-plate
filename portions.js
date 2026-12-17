@@ -37,7 +37,7 @@ function openPortion(reset = false) {
  <div class="portionChoices">${[50, 75, 100, 125, 150, 200].map((n) => `<button type="button" data-a="percent:${n}">${n}%</button>`).join('')}</div></section>
  <div id="portionResult" aria-live="polite"></div>
  <div class="warn" role="alert"></div>
- <h3>Ingredient amounts</h3><p class="small">Change just one amount or scale them all together. Weigh rice and pasta dry, meat and fish raw, and eggs without shells.</p>
+ <h3>Ingredient amounts</h3><p class="small">Change just one amount or scale them all together. Weigh grains dry and meat raw unless labelled cooked. Weigh eggs without shells.</p>
  ${fields}
  <p class="small space">${draft.i === null ? 'Preview only. Add the recipe to your plan to use this portion.' : 'Changes only this meal on ' + fmt(sel) + '. Nutrition and shopping update together.'}</p></form>`,
     btn('Cancel', 'backMeal', '', 'ghost') + btn('Apply portion', 'applySize', 'Check'),
@@ -117,7 +117,7 @@ function persistDraft() {
   const { i, id, size, custom } = draft
   if (i === null) return
   state.dates[sel] ??= {}
-  state.dates[sel][i] = { id, done: false, size, swaps: custom }
+  state.dates[sel][i] = { id, done: false, size, swaps: custom, used: state.dates[sel][i]?.used }
   save()
   render()
 }

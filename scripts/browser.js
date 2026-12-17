@@ -183,12 +183,12 @@ async function run() {
     assert.equal(await page.evaluate(() => state.kcal), 2200)
     await click('undo')
     await click('recipes')
-    assert.equal(await page.locator('.food').count(), 45)
+    assert.equal(await page.locator('.food').count(), 81)
 
     await click('category:Pre-workout')
     assert.equal(await page.locator('.food').count(), 12)
     await click('category:New')
-    assert.equal(await page.locator('.food .dishPhoto').count(), 24)
+    assert.equal(await page.locator('.food .dishPhoto').count(), 60)
     await page.fill('#search', 'laks mango')
     assert.equal(await page.locator('.food').count(), 1)
     await click('recipe:d10')
@@ -199,7 +199,7 @@ async function run() {
     for (const [k, v] of Object.entries({ cost: '40', time: '20', protein: '40' }))
       await page.selectOption('#libraryFilters [name=' + k + ']', v)
     await page.locator('#useFilters').click()
-    assert.equal(await page.locator('.food').count(), 1)
+    assert.equal(await page.locator('.food').count(), 6)
     await click('recipe:d11')
     await click('alt:salmon')
     await click('pick:salmon:thigh')
@@ -414,6 +414,79 @@ async function run() {
       )
       await click('close')
     }
+    // Start a separate clean plan for the two leftover paths.
+    await page.evaluate(() => localStorage.clear())
+    await page.reload()
+    await page.setViewportSize({ width: 375, height: 812 })
+    await click('recipes')
+    await click('recipe:l21')
+    await click('sourceSize:1')
+    assert.equal(await page.evaluate(() => currentMeal().q.ciabatta), 100)
+    await click('sourceSize:0')
+    assert.equal(await page.evaluate(() => currentMeal().q.ciabatta), 60)
+    await click('close')
+    await click('recipe:d20')
+    await click('alt:parm')
+    await click('pick:parm:parm')
+    assert.equal(await page.evaluate(() => currentMeal().q.parm), 15)
+    await click('close')
+    await click('left:open')
+    await page.fill('#leftInput', '2 eggs and 150 g cooked rice')
+    await click('left:find')
+    await click('left:day:1')
+    await click('left:slot:0')
+    assert.match(await page.locator('.matchCard').first().innerText(), /Golden egg/)
+    assert.deepEqual(await page.evaluate(() => state.dates), {})
+    await click('left:use:0')
+    assert.equal(await page.evaluate(() => sel), '2026-12-15')
+    assert.equal(await page.evaluate(() => day(sel)[0].q.cookedRice), 150)
+    await click('log:0')
+    await page.reload()
+    assert.ok(await page.evaluate(() => day('2026-12-15')[0].done))
+    await click('shop')
+    assert.match(await page.locator('.packIntro').innerText(), /150 g cooked jasmine rice/)
+    assert.equal(await page.locator('[data-a="bought:cookedRice"]').count(), 0)
+    assert.equal(await page.evaluate(() => weekTotals(monday(sel)).qty.egg), 880)
+    await click('left:packs')
+    await page.fill('#packSize', '450')
+    await click('left:packSize')
+    assert.equal(await page.evaluate(() => state.packs.thigh), 450)
+    const row = await page.evaluate(() => leftovers.rows[0])
+    assert.ok(row.k > '2026-12-14')
+    await click('left:use:0')
+    assert.equal(await page.evaluate(() => sel), row.k)
+    assert.equal(await page.evaluate(() => weekTotals(monday(sel)).qty.thigh), row.pack.total + row.net)
+    await click('undo')
+    assert.equal(await page.evaluate(() => weekTotals(monday(sel)).qty.thigh), row.pack.total)
+    await click('home')
+    await click('left:open')
+    await click('left:example:0')
+    for (const width of [320, 390, 430]) {
+      await page.setViewportSize({ width, height: 812 })
+      assert.ok(await page.evaluate(() => sheet.scrollWidth <= sheet.clientWidth + 1))
+    }
+    await click('left:slot:2')
+    await click('left:use:0')
+    assert.equal(await page.evaluate(() => day(sel)[2].q.thigh), 120)
+    await click('shop')
+    assert.match(await page.locator('.packIntro').innerText(), /120 g chicken thigh/)
+    await click('recipes')
+    assert.ok(
+      await page.evaluate(() =>
+        freshOrder.every((id) => {
+          recipe(id)
+          const ok =
+            sheet.scrollWidth <= sheet.clientWidth + 1 &&
+            sheet.querySelector('.why') &&
+            sheet.querySelector('.dishPhoto')
+          closeSheet()
+          return ok
+        }),
+      ),
+    )
+    console.log(
+      'PASS submitted servings, today and tomorrow, credits, pack changes, undo and all new cards',
+    )
     assert.deepEqual(errors, [])
     console.log('PASS mobile portion changes, swaps, check-ins, storage, recovery and responsive layout')
   } finally {

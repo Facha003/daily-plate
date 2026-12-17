@@ -27,12 +27,12 @@ function near(a, b) {
 }
 const plain = (x) => JSON.parse(JSON.stringify(x))
 test('all application scripts are included in the offline cache', () => {
-  assert.ok(read('sw.js').includes('dailyplate-static-19'))
+  assert.ok(read('sw.js').includes('dailyplate-static-20'))
   for (const file of scripts) assert.ok(read('sw.js').includes('./' + file), file)
 })
-test('all 45 recipes, two dairy options and 25 nutrient columns match the independent decimal calculation', () => {
+test('all 81 recipes, two dairy options and 25 nutrient columns match the independent decimal calculation', () => {
   const { run } = runtime()
-  assert.equal(Object.keys(reference).length, 90)
+  assert.equal(Object.keys(reference).length, 162)
   for (const [key, values] of Object.entries(reference)) {
     const [d, id] = key.split('/')
     const actual = run(
@@ -327,11 +327,11 @@ test('storage that ignores writes cannot report a successful import or save', ()
 
 test('illustrated dishes have prices, shopping groups and steps plus sources for adaptations', () => {
   const { run } = runtime()
-  assert.equal(run('recipeList().length'), 45)
-  assert.equal(run('new Set(photoOrder).size'), 24)
+  assert.equal(run('recipeList().length'), 81)
+  assert.equal(run('new Set(photoOrder).size'), 60)
   assert.ok(
     run(
-      'photoOrder.every(id=>(timingPhotos.includes(id)||optionPhotos.includes(id)||quickPhotos.includes(id)||DATA.sources[id])&&collection[id]&&prepMinutes[id])',
+      'photoOrder.every(id=>(timingPhotos.includes(id)||optionPhotos.includes(id)||quickPhotos.includes(id)||fresh[id]||DATA.sources[id])&&collection[id]&&prepMinutes[id])',
     ),
   )
   assert.ok(read('sw.js').includes('./images/collection.webp'))
@@ -351,14 +351,14 @@ test('combined filters, Norwegian search, personal prices and saved portions', (
   assert.equal(run("recipeList({text:'kylling appelsin'})[0].m.id"), 'd9')
   assert.equal(run("recipeList({text:'mango LAKS'})[0].m.id"), 'd10')
   assert.equal(run("recipeList({text:'peanottsmor'})[0].m.id"), 'l10')
-  assert.equal(run("recipeList({group:'New'}).length"), 24)
+  assert.equal(run("recipeList({group:'New'}).length"), 60)
   assert.equal(run("recipeList({group:'Saved'}).length"), 0)
   const filtered = "recipeList({group:'New',limits:{protein:40,cost:40,time:20,kcal:700}})"
-  assert.deepEqual(plain(run(filtered + '.map(r=>r.m.id)')), ['d11'])
+  assert.deepEqual(plain(run(filtered + '.map(r=>r.m.id)')), ['d11', 'b8', 'b9', 'b10', 'b12', 'b17'])
   run(
     "state.prices.salmon=400;state.likes=['b5'];state.plates=[{...buildMeal('plate').map,size:compactSize(75)}]",
   )
-  assert.equal(run(filtered + '.length'), 0)
+  assert.equal(run(filtered + '.length'), 5)
   assert.equal(run("recipeList({group:'Saved'}).length"), 2)
   assert.equal(run("recipeList({group:'Saved'})[0].m.q.white"), 52.5)
   assert.equal(run("recipeList({group:'Saved',text:'blåbær'})[0].m.id"), 'b5')
@@ -935,4 +935,149 @@ test('offline camera decoder checks real EAN guard patterns, parity and check di
     '111'
   assert.equal(run('decodeRuns(' + JSON.stringify([...pattern].map((n) => n * 3)) + ')'), code)
   assert.equal(run("validEAN('4006381333930')"), false)
+})
+
+test('36 additional standard servings meet their slot targets with either dairy choice', () => {
+  const { run } = runtime()
+  const before = run('JSON.stringify(state)')
+  const counts = { b: 0, s: 0, l: 0, d: 0 }
+  const limits = { b: [520, 600, 32], s: [280, 350, 22], l: [620, 700, 42], d: [620, 700, 42] }
+  const photos = new Set()
+  const dishes = run('freshOrder')
+  assert.equal(dishes.length, 36)
+  for (const id of dishes) {
+    if (!run('fresh.' + id + '.original')) counts[id[0]]++
+    const [lo, hi, min] = limits[id[0]]
+    const image = run(`collectionPhoto('${id}','')`)
+    const file = image.match(/href="\.\/([^"]+)"/)[1]
+    photos.add(image)
+    assert.ok(read('sw.js').includes(file))
+    assert.equal(read(file).slice(0, 4), 'RIFF')
+    for (const dairy of ['skyr', 'yog']) {
+      const m = run(`buildMeal('${id}','${dairy}')`)
+      assert.ok(m.v[0] >= lo && m.v[0] <= hi && m.v[1] >= min, id + ' ' + m.v)
+      assert.ok(m.price > 0)
+      assert.ok(!m.q.cod && !m.q.shrimp && !m.q.broccoli)
+      assert.ok(run(`collection.${id}.lesson.length>40&&Object.keys(collection.${id}.swaps).length>0`))
+      const steps = run(`method(buildMeal('${id}','${dairy}')).join(' ')`)
+      assert.doesNotMatch(steps, /undefined|NaN|[{}]/)
+      if (m.q.thigh || m.q.breast) assert.match(steps, /74°C/)
+      if (m.q.beef) assert.match(steps, /71°C/)
+      const slot = run(`slots.indexOf(types('${id}'))`)
+      assert.ok(run(`inCategory(buildMeal('${id}'),slots[${slot}])`))
+    }
+  }
+  assert.deepEqual(counts, { b: 10, s: 6, l: 8, d: 8 })
+  assert.equal(photos.size, 36)
+  assert.ok(run("freshOrder.filter(id=>id[0]==='b'&&prepTime(buildMeal(id))<=15).length") >= 8)
+  assert.equal(run('JSON.stringify(state)'), before)
+})
+test('extended pantry uses the bundled 26 Matvaretabellen fields and covers every shopping key', () => {
+  const { run } = runtime(),
+    rows = new Map(JSON.parse(read('foods-nb.json')).map(([, slug, n]) => [slug, n.slice(0, 26)]))
+  for (const [key, ref, en, no, rate, proxy, n] of run('pantryFoods')) {
+    assert.deepEqual(plain(n), rows.get(ref), key)
+    assert.ok(rate > 0 && en && no)
+  }
+  assert.ok(
+    run("Object.keys(DATA.db).every(k=>groups.filter(([,s])=>s.split(' ').includes(k)).length===1)"),
+  )
+})
+test('four submitted dishes preserve the originals and separately counted cheese', () => {
+  const { run } = runtime()
+  for (const [id, kcal] of Object.entries({ d20: 759.62, l21: 1020.51, l22: 621.92, d21: 823.5 })) {
+    const m = run(`composeMeal('${id}',{size:compactSize(100,fresh.${id}.original)})`)
+    near(m.v[0], kcal)
+    assert.equal(m.q.parm, undefined)
+    assert.equal(m.q.cheddar, undefined)
+  }
+  assert.equal(run("buildMeal('l22','skyr',{cheddar:'cheddar'}).q.cheddar"), 20)
+  assert.equal(run("buildMeal('d20','skyr',{parm:'parm'}).q.parm"), 15)
+  assert.match(
+    run("method(composeMeal('l21',{size:compactSize(100,fresh.l21.original)})).join(' ')"),
+    /11 g sriracha, 21 g honey, 16 g soy/,
+  )
+  assert.equal(run("buildMeal('d21').q.olive"), 7)
+})
+test('leftover parser handles both languages, cooked weights and invalid or ambiguous text', () => {
+  const { run } = runtime()
+  for (const [s, amounts] of [
+    ['120 g chicken thigh', { thigh: 120 }],
+    ['0,12 kg halal kyllinglår', { thigh: 120 }],
+    ['2 eggs and 150 g cooked rice', { egg: 110, cookedRice: 150 }],
+    ['2 egg og 150 g kokt ris', { egg: 110, cookedRice: 150 }],
+    ['80g dry rice, 10 g rice', { white: 90 }],
+    ['cooked chicken thigh 115g', { cookedThigh: 115 }],
+    ['100 g avocado + 50g pepper', { avocado: 100, pepper: 50 }],
+  ]) {
+    assert.deepEqual(plain(run('parseLeftovers(' + JSON.stringify(s) + ')')), {
+      have: amounts,
+      errors: [],
+    })
+  }
+  for (const s of ['250 g unknown', '0 g thigh', 'ten eggs', '3 cooked rice', '123 kg potatoes'])
+    assert.equal(run(`parseLeftovers('${s}').errors.length`), 1)
+})
+test('leftover previews cover all slots and cooked rice uses its own food, grams and method', () => {
+  const { run } = runtime()
+  const old = run('JSON.stringify(state)')
+  const rows = run(`leftoverMatches({thigh:120},'${monday}')`)
+  assert.equal(new Set(rows.map((row) => row.i)).size, 4)
+  for (const r of rows) assert.equal(r.meal.q.thigh, 120)
+  run(`const matches=leftoverMatches({egg:110,cookedRice:150},'${monday}')`)
+  assert.deepEqual(plain(run('matches.slice(0,2).map(r=>r.meal.id).sort()')), ['b13', 'l7'])
+  for (const row of run('matches.slice(0,2)')) {
+    assert.equal(row.meal.q.cookedRice, 150)
+    assert.equal(row.meal.q.egg, 110)
+    assert.equal(row.meal.q.white, undefined)
+    assert.equal(row.meal.q.rice, undefined)
+    assert.deepEqual(plain(row.remaining), {})
+  }
+  assert.ok(
+    run(
+      "matches.slice(0,2).every(r=>method(r.meal).join(' ').includes('74°C')&&!method(r.meal).join(' ').includes('Cook the cooked'))",
+    ),
+  )
+  assert.ok(
+    run("leftoverMatches({thigh:900},'2026-12-14').every(r=>r.taken.thigh+r.remaining.thigh===900)"),
+  )
+  assert.equal(run('JSON.stringify(state)'), old)
+})
+test('leftover credits survive a backup across weeks, never reduce nutrition and follow portion edits', async () => {
+  const { run } = runtime()
+  run(`const w='2026-12-21',old=weekTotals(w),first=leftoverMatches({egg:110,cookedRice:150},w,0)[0]
+ state.dates[w]={0:leftoverUpdate(first)};state.packs.thigh=450`)
+  assert.equal(run('weekTotals(w).qty.cookedRice'), undefined)
+  near(run('weekTotals(w).qty.egg'), run('old.qty.egg'))
+  near(run('weekTotals(w,undefined,true).qty.egg'), run('old.qty.egg') + 110)
+  near(run('day(w)[0].v[0]'), run('first.meal.v[0]'))
+  assert.deepEqual(plain(run(`weekTotals('${monday}').qty`)), plain(run('old.qty')))
+  run('Object.assign(state.dates[w][0],{done:true,portionVersion:4,dairy:state.dairy})')
+  const copy = await run('(async()=>decodeBackup(await encodeBackup(state)))()')
+  assert.equal(copy.data.packs.thigh, 450)
+  assert.deepEqual(plain(copy.data.dates['2026-12-21'][0].used), { egg: 110, cookedRice: 150 })
+  run('state=readState(state);state.dates[w][0].size.grams.egg=165')
+  near(run('weekTotals(w).qty.egg'), run('old.qty.egg') + 55)
+  run('state.dates[w][0].size.grams.egg=55')
+  near(run('weekTotals(w).qty.egg'), run('old.qty.egg'))
+  run('delete state.dates[w][0]')
+  assert.deepEqual(plain(run('weekTotals(w).qty')), plain(run('old.qty')))
+  assert.throws(() => run("readMeal({id:'b8',done:false,used:{egg:-1}})"))
+  assert.throws(() => run('readState({...state,packs:{thigh:0}})'))
+})
+test('pack suggestions count only net extra food, skip logged slots and keep the whole pack on the list', () => {
+  const { run } = runtime()
+  run(
+    `const w='${monday}',pack=packBalances(w).find(p=>p.key==='thigh'),before=JSON.stringify(state),ideas=packIdeas(w,pack,'2026-12-17')`,
+  )
+  assert.equal(run('JSON.stringify(state)'), run('before'))
+  assert.equal(run('pack.left'), 25)
+  assert.equal(run('ideas[0].net'), 25)
+  assert.ok(run("ideas.every(r=>r.k>'2026-12-17'&&r.k<='2026-12-20'&&leftoverFit(r.meal,r.i))"))
+  assert.equal(run("packIdeas(w,pack,'2026-12-20').length"), 0)
+  run('const r=ideas[0];state.dates[r.k]={[r.i]:leftoverUpdate(r)}')
+  assert.equal(run('weekTotals(w).qty.thigh'), 1200)
+  assert.equal(run('packBalances(w).find(p=>p.key==="thigh").left'), 0)
+  run('Object.assign(state.dates[r.k][r.i],{done:true,portionVersion:4,dairy:state.dairy})')
+  assert.ok(run("packIdeas(w,{...pack,left:50},'2026-12-17').every(x=>x.k!==r.k||x.i!==r.i)"))
 })

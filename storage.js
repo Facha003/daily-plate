@@ -8,6 +8,7 @@ const defaults = () => ({
   basket: {},
   extraFood: {},
   fuelDays: {},
+  packs: {},
   prices: {},
   budget: {},
   plates: [],
@@ -91,6 +92,13 @@ function readMeal(x, book = state) {
         Object.keys(book.imports[x.id]?.parts || DATA.r[x.id]).length,
     )
   if (x.size !== undefined) meal.size = validSize(x.id, x.size, meal.swaps, book)
+  if (x.used !== undefined) {
+    meal.used = {}
+    for (const [key, g] of pairs(x.used)) {
+      requireData(knownKey(key, book) && typeof g === 'number' && parseGrams(String(g)) === g)
+      meal.used[key] = g
+    }
+  }
   // Hidden legacy fields remain round-trippable.
   for (const [k, values] of Object.entries({
     hunger: ['Hungry', 'Satisfied', 'Too full'],
@@ -209,6 +217,11 @@ function readState(v) {
       out.plates.push(clean)
     }
   }
+  if (v.packs !== undefined)
+    for (const [key, g] of pairs(v.packs)) {
+      requireData(Object.hasOwn(usualPacks, key) && Number.isInteger(g) && g >= 1 && g <= 10000)
+      out.packs[key] = g
+    }
   if (v.prices !== undefined)
     for (const [k, n] of pairs(v.prices)) {
       requireData(knownKey(k, book) && Number.isFinite(n) && n >= 0 && n < 100000)

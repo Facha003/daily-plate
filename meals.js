@@ -43,11 +43,13 @@ function options(id, k) {
   if (k === 'banana' && id === 'b3') return ['yog']
   if (k === 'banana' && (id === 'b2' || id === 'quick')) return ['berry', 'blue']
   if (k === 'cabbage' && id === 'd6') return ['carrot', 'pepper']
-  if (k === 'rice' && id === 'l7') return ['white']
+  if (k === 'rice' && id === 'l7') return ['white', 'cookedRice']
   return choices[k] || []
 }
 function portion(from, to, g) {
   if (to === from) return g
+  if (to === 'cookedRice' || readyChicken.includes(to))
+    return Math.round((g * DATA.db[from === 'rice' ? 'white' : from][0]) / DATA.db[to][0])
   if (to === 'none') return 0
   if (to === 'kiwi') return 80
   if (to === 'bun') return 70
@@ -74,7 +76,7 @@ function choiceMap(id, dairy, custom = {}, fixed = false, budget = state.budget 
       map[k] = importedSwaps(k).includes(custom[k]) ? custom[k] : k
       continue
     }
-    let to = k
+    let to = fresh[id]?.optional === k ? 'none' : k
     // Keep the rice role for saved gram edits. Logged meals use their original food keys.
     if (!fixed && k === 'rice') to = 'white'
     if (!fixed && k === 'yog' && dairy === 'skyr') to = 'skyr'
@@ -233,7 +235,7 @@ function withSavedFood(ms, k) {
 function planned(k, budget) {
   return withSavedFood(day(k, budget), k)
 }
-function weekTotals(w, budget) {
+function weekTotals(w, budget, gross = false) {
   let qty = {},
     costs = 0,
     days = []
@@ -241,8 +243,10 @@ function weekTotals(w, budget) {
     const d = planned(shift(w, j), budget)
     days.push(d)
     d.forEach((m) => {
-      addQty(qty, m.q)
-      costs += m.price
+      const used = state.dates[shift(w, j)]?.[m.i]?.used
+      const buy = used && !gross ? neededFood(m.q, used) : m.q
+      addQty(qty, buy)
+      costs += cost(buy)
     })
   }
   return { qty, costs, days }

@@ -1,0 +1,253 @@
+.useLeft,
+.packLink,
+.leftTop,
+.matchHead,
+.portionList > div,
+.leftDays,
+.packMath,
+.leftExamples {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.useLeft,
+.packLink {
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  min-height: 46px;
+  border-radius: 15px;
+}
+.useLeft {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--green);
+  background: var(--pale);
+  margin: 0 0 12px;
+}
+.packIntro {
+  margin: 14px 0;
+  background: white;
+  border-radius: 16px;
+  border: 1px solid var(--edge);
+  overflow: hidden;
+}
+.packIntro .useLeft {
+  border-radius: 0;
+  margin: 0;
+}
+.packLink {
+  background: white;
+  font-size: 15px;
+}
+.packLink .meta {
+  display: block;
+  margin-top: 3px;
+}
+.packIntro p {
+  padding: 10px 14px 0;
+}
+.leftBox,
+.sourcePortion,
+.foodProxy {
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+.leftBox label,
+.matchHead b {
+  font-size: 16px;
+  font-weight: 700;
+  display: block;
+}
+.leftBox p {
+  margin: 6px 0 12px;
+  font-size: 14px;
+}
+.leftBox :is(select, input, textarea) {
+  font-family: inherit;
+  width: 100%;
+  min-width: 0;
+  display: block;
+  background: var(--paper);
+  border-radius: 13px;
+  border: 1px solid #c8d5cb;
+  padding: 13px;
+  font-size: 16px;
+  margin: 7px 0 12px;
+}
+.leftBox textarea {
+  resize: vertical;
+  line-height: 1.45;
+}
+.leftTop input {
+  flex: 1;
+  margin-bottom: 6px;
+}
+.leftTop .btn,
+.leftTop .textbtn {
+  flex: none;
+}
+.leftExamples,
+.packMath {
+  flex-wrap: wrap;
+  margin: 12px 0;
+  gap: 6px;
+}
+.leftExamples .pill {
+  min-height: 39px;
+  white-space: normal;
+  font-size: 13px;
+  padding: 8px 11px;
+}
+.leftDays {
+  background: #eff3eb;
+  border-radius: 14px;
+  padding: 4px;
+  gap: 4px;
+}
+.leftDays button {
+  text-align: center;
+  padding: 6px;
+  background: transparent;
+  border-radius: 11px;
+  font-size: 14px;
+  min-height: 44px;
+  flex: 1;
+  font-weight: 600;
+}
+.leftDays [aria-pressed='true'] {
+  background: var(--green);
+  color: #fff;
+}
+.packMath {
+  background: var(--pale);
+  color: var(--green);
+  font-size: 14px;
+  padding: 13px;
+  border-radius: 13px;
+  justify-content: space-between;
+}
+.matchCard {
+  border: 1px solid var(--edge);
+  padding: 14px;
+  margin: 12px 0 18px;
+  border-radius: 20px;
+  background: white;
+}
+.matchHead .thumb {
+  height: 72px;
+  width: 72px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  object-fit: cover;
+}
+.matchHead .tag,
+.matchHead .meta {
+  font-size: 12px;
+  display: block;
+}
+.matchHead .meta {
+  margin-top: 3px;
+}
+.matchHead b {
+  line-height: 1.23;
+  margin: 4px 0;
+}
+.matchCard .matchUses {
+  margin: 12px 0 5px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--pale);
+  color: var(--green);
+  font-weight: 600;
+}
+.matchCard .btn {
+  width: 100%;
+  font-size: 14px;
+  padding: 12px 9px;
+  white-space: normal;
+  min-height: 46px;
+}
+.matchCard summary,
+.foodProxy summary {
+  list-style: revert;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--green);
+  padding: 11px 0;
+}
+.matchCard details {
+  border-bottom: 1px solid var(--edge);
+  margin-bottom: 10px;
+}
+.matchCard ol {
+  padding-left: 22px;
+  font-size: 14px;
+}
+.matchCard li {
+  margin: 9px 0;
+}
+.matchCard .small {
+  margin: 5px 0;
+  font-size: 13px;
+}
+.matchDay {
+  font-weight: 700;
+}
+.portionList > div {
+  justify-content: space-between;
+  padding: 5px 0;
+  font-size: 14px;
+}
+.portionList b {
+  white-space: nowrap;
+}
+#leftError,
+.matchCard .deviation {
+  color: #914018;
+}
+#leftError:empty {
+  display: none;
+}
+.sourcePortion {
+  background: var(--pale);
+  border-radius: 16px;
+  padding: 13px;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.sourcePortion span {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+}
+.sourcePortion .textbtn {
+  padding-left: 0;
+}
+.foodProxy {
+  margin: 5px 0;
+}
+.foodProxy a {
+  text-decoration: underline;
+  color: var(--green);
+}
+@media (max-width: 365px) {
+  .matchHead .thumb {
+    width: 54px;
+    height: 54px;
+  }
+  .matchCard {
+    padding: 11px;
+  }
+  .leftDays button,
+  .matchCard .btn {
+    font-size: 13px;
+  }
+}
+.packLink .packIdea {
+  font-weight: 600;
+  color: var(--green);
+  margin-top: 6px;
+}

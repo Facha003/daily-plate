@@ -2,7 +2,10 @@
 const fs = require('node:fs'),
   assert = require('node:assert/strict'),
   vm = require('node:vm')
-const menu = vm.runInNewContext(fs.readFileSync(__dirname + '/../menu.js', 'utf8') + '; DATA')
+const menu = vm.runInNewContext(
+  ['menu', 'pantry'].map((f) => fs.readFileSync(__dirname + '/../' + f + '.js', 'utf8')).join('\n') +
+    '; DATA',
+)
 if (!process.argv[2]) throw Error('Specify the path to Matvaretabellen foods.json')
 const foods = new Map(JSON.parse(fs.readFileSync(process.argv[2], 'utf8')).foods.map((f) => [f.uri, f]))
 const fields = [

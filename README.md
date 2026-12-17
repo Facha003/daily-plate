@@ -21,9 +21,20 @@ In Safari, tap **Share → Add to Home Screen**, enable **Open as Web App** and 
 
 ## Finding a recipe
 
-Open **Recipes → New** for the 24 illustrated additions in the 45-recipe library. **Dairy-free** filters by the listed ingredients. Check labels for milk. Search for multiple ingredients in English or Norwegian. Combine **Filters** for cost, time, protein and calories. **Sort by** ranks meals by cost, preparation time, protein, fibre or one of the 19 tracked nutrients. Sodium sorts from lowest to highest. Tap a nutrient in **Nutrition** to jump straight to that ranking.
+Open **Recipes → New** for the 60 illustrated additions in the 81-recipe library. **Dairy-free** filters by the listed ingredients. Check labels for milk. Search for multiple ingredients in English or Norwegian. Combine **Filters** for cost, time, protein and calories. **Sort by** ranks meals by cost, preparation time, protein, fibre or one of the 19 tracked nutrients. Sodium sorts from lowest to highest. Tap a nutrient in **Nutrition** to jump straight to that ranking.
 
 Open the meal you want to replace, tap the swap arrows and choose a recipe. Expand **Day with this swap** to see the effect on the day and on weekly averages. You can try different ingredient amounts before committing.
+
+The latest 36 recipes include 10 breakfasts, 6 snacks, 8 lunches, 8 dinners and four submitted recipes. The penne, chicken sandwich and paprika chicken include **Use original serving**. The burger bowl already fits. Cheese is optional and counted only when selected. Images are generated serving suggestions. Prices are editable estimates of ingredient use, not live supermarket quotes.
+
+## Using leftovers
+
+Open **Use leftovers** on Today, Recipes or Shopping. Try “120 g chicken thigh” or “2 eggs and 150 g cooked rice”. English and Norwegian food names are supported. Use grams for edible weights. Chicken defaults to raw breast and rice to dry jasmine unless specified. One egg counts as 55 g. Check the listed food, amount and any remainder before swapping.
+
+- Filter by meal slot and choose today or tomorrow. Compare the adjusted serving, method and projected day. A partial match lists what remains. The swap button changes only that meal and never overwrites a logged slot.
+- An on-hand amount reduces shopping for that serving only. Logging and backups preserve it. A smaller portion or different ingredient can only deduct what the meal still uses. Replacing the meal releases its credits.
+- **Shopping → Finish a pack** uses example pack sizes. Set yours in grams. Choosing a later meal uses the net remainder after releasing the old serving. This food still counts toward the shopping total because you are buying the pack. Ideas skip logged meals and existing leftover allocations. The app does not track an inventory across purchases.
+- [Rice storage guidance](https://www.food.gov.uk/print/pdf/node/4286) and [safe cooking temperatures](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures).
 
 ## Importing a recipe
 

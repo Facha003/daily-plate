@@ -432,6 +432,7 @@ const photoOrder = [
   ...quickPhotos,
 ]
 function collectionPhoto(id, cls) {
+  if (fresh[id]) return freshPhoto(id, cls)
   const sheetName = quickPhotos.includes(id)
     ? 'quick-bites'
     : optionPhotos.includes(id)
@@ -447,6 +448,17 @@ function collectionPhoto(id, cls) {
 }
 function specialName(id, a) {
   const base = title(id)
+  if (id === 's16')
+    return (
+      (a.berry === 'blue' ? 'Blueberry' : 'Raspberry') +
+      ' almond ' +
+      (a.yog === 'skyr' ? 'Skyr' : 'yoghurt') +
+      ' cup'
+    )
+  if (id === 's18' && a.honey === 'jam') return 'Warm apple & jam toast'
+  if (id === 'b14' && a.yog !== 'skyr') return 'Menemen with garlic yoghurt'
+  if (id === 'b17' && a.blue === 'berry') return 'Lemon raspberry oat pot'
+  if ((id === 'd20' || id === 'l14') && a.penne === 'pasta') return base.replace('penne', 'pasta')
   switch (id) {
     case 's12':
       return a.honey === 'jam' ? 'Jam bagel' : base
@@ -511,7 +523,7 @@ function specialName(id, a) {
 }
 function specialSteps(m) {
   const a = m.map,
-    steps = collection[m.id].steps(a)
+    steps = collection[m.id].steps(a, m)
   if (m.q.egg && m.q.egg % 55) {
     const scramble =
       'Beat the egg, weigh the portion without shell and scramble it in a nonstick pan until fully set.'

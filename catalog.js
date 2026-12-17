@@ -119,13 +119,29 @@ function resetCatalog() {
 }
 function prepTime(m) {
   if (importedID(m.id)) return state.imports[m.id].minutes
+  if (m.q.cookedRice && ['l7', 'b13'].includes(m.id)) return m.id === 'l7' ? 20 : 15
   if (m.id === 'plate') return m.q.rice ? 35 : m.q.potato ? 30 : 20
   if (m.id === 'b2' && m.q.oats) return Infinity
   return Math.max(prepMinutes[m.id] || 20, m.q.rice ? 35 : 0)
 }
 const timeLabel = (m) => (Number.isFinite(prepTime(m)) ? prepTime(m) + ' min' : 'Overnight')
 const noCooking = (m) =>
-  ['quick', 'b2', 's2', 's3', 's4', 's6', 's9', 's10', 's11', 's13', 's14'].includes(m.id) ||
+  [
+    'b17',
+    's16',
+    's20',
+    'quick',
+    'b2',
+    's2',
+    's3',
+    's4',
+    's6',
+    's9',
+    's10',
+    's11',
+    's13',
+    's14',
+  ].includes(m.id) ||
   (m.id === 's5' && !m.q.choc)
 const libraryKey = (text) =>
   searchKey(text)
@@ -156,7 +172,7 @@ const keywords = {
 const byNutrient = (mode) => (mode.startsWith('micro-') ? Number(mode.slice(6)) : null)
 function dairyFree(m) {
   if (Object.keys(m.q).some((k) => state.foods[k]?.dairy)) return false
-  return !['skyr', 'yog', 'milk', 'milk1', 'cream'].some((k) => m.q[k])
+  return !['skyr', 'yog', 'milk', 'milk1', 'cream', 'parm', 'butter', 'cheddar'].some((k) => m.q[k])
 }
 function inCategory(m, group) {
   if (group === 'Dairy-free') return dairyFree(m)
@@ -218,6 +234,15 @@ function recipeList({
     return terms.every((t) => words.includes(t))
   })
   function rank(m) {
+    if (
+      sort === 'featured' &&
+      ['All', 'New'].includes(group) &&
+      !terms.length &&
+      !Object.values(limits).some(Boolean)
+    ) {
+      if (importedID(m.id) || m.id === 'plate') return -3
+      if (fresh[m.id]) return fresh[m.id].original ? -2 : -1
+    }
     if (group === 'Pre-workout' && sort === 'featured') return Object.keys(timingGuide).indexOf(m.id)
     if (focus !== null) {
       const n = microData(m.q, focus)
@@ -329,7 +354,7 @@ function catalogCards(rows) {
     .join('')
   return (
     cards +
-    '<p class="small libFoot">Estimated times and food costs per serving. Dairy-free uses the listed ingredients. Check packaged foods for milk. * Some nutrient values are missing. Overnight oats take 5 minutes to mix, then chill overnight.</p>'
+    '<p class="small libFoot">Estimated times and food costs per serving. AI-generated food photos illustrate serving ideas. Dairy-free uses the listed ingredients. Check packaged foods for milk. * Some nutrient values are missing. Overnight oats take 5 minutes to mix, then chill overnight.</p>'
   )
 }
 const activeFilters = () => Object.values(filters).filter(Boolean).length
@@ -371,6 +396,7 @@ function recipesPage() {
  <div class="row"><h1>${selected ? 'Swap ' + slots[selecting].toLowerCase() : 'Recipes'}</h1>
  ${selected ? textbtn('Cancel', 'cancel') : `<button class="libBuild importAdd" data-a="imp:start">${svg('Plus', 17)} Import recipe</button>`}</div>
  ${selected ? '' : `<div class="importShort">${textbtn('Build a plate', 'build', 'Salad')}${textbtn('Scan barcode', 'imp:quick', 'Smartphone')}</div>`}
+ ${leftoverShortcut()}
  <div class="libSearch"><div class="search">${svg('Search', 19)}<input id="search" type="search" placeholder="Chicken, laks, taco…" aria-label="Search recipes in English or Norwegian" value="${esc(search)}"></div>
  <button class="libFilter ${active ? 'selected' : ''}" data-a="filters">${svg('SlidersHorizontal', 18)} Filters${active ? ' · ' + active : ''}</button></div></div>
  ${selected ? `<p class="currentSwap">${fmt(sel)} · Replacing <b>${selected.name}</b> · ${summary(selected.v)}</p>` : ''}

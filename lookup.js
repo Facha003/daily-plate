@@ -112,7 +112,7 @@ function searchFoods(s, limit = 18) {
     q = foodQuery(s) || t,
     alias = aliasMap.get(q)
   const saved = Object.keys(state.foods).reverse().map(productFor)
-  const base = [...fixedFoods].filter((k) => k !== 'oldBagel').map(importProduct)
+  const base = [...fixedFoods].filter((k) => k !== 'oldBagel' && !pantryKeys.has(k)).map(importProduct)
   if (!q) return saved.slice(0, limit)
   const terms = q.split(' ')
   const matches = []

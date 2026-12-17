@@ -193,7 +193,7 @@ let mtList = [],
 function useNorway(rows) {
   const baseMap = new Map(
     [...fixedFoods]
-      .filter((k) => DATA.urls[k]?.startsWith(foodSlug) && k !== 'oldBagel')
+      .filter((k) => DATA.urls[k]?.startsWith(foodSlug) && k !== 'oldBagel' && !pantryKeys.has(k))
       .map((k) => [DATA.urls[k].slice(foodSlug.length, -1), k]),
   )
   mtList = rows.map(([name, ref, n]) => ({

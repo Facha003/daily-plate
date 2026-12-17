@@ -1,4 +1,4 @@
-const current = 'dailyplate-static-19'
+const current = 'dailyplate-static-20'
 const urls = [
   './',
   './index.html',
@@ -31,6 +31,14 @@ const urls = [
   './import.css',
   './foods-nb.json',
   './ocr.html',
+  './pantry.js',
+  './fresh.js',
+  './fresh-view.js',
+  './leftovers.js',
+  './leftovers.css',
+  './images/fresh0.webp',
+  './images/fresh1.webp',
+  './images/fresh2.webp',
   './app.js',
   './app.webmanifest',
   './icon.svg',
