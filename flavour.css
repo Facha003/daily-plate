@@ -1,0 +1,121 @@
+.heatSettings {
+  border: 0;
+  padding: 0;
+  margin: 20px 0;
+  min-width: 0;
+}
+.heatSettings legend {
+  font-weight: 700;
+  font-size: 1.1rem;
+  padding: 0 0 10px;
+}
+.heatSettings > div {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-radius: 16px;
+  padding: 4px;
+  gap: 2px;
+  background: var(--soft, #eef3eb);
+}
+.heatSettings label {
+  position: relative;
+  cursor: pointer;
+}
+.heatSettings input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.heatSettings span {
+  border-radius: 13px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding: 3px;
+  font-size: 0.88rem;
+  min-height: 44px;
+  font-weight: 600;
+}
+.heatSettings input:checked + span {
+  background: var(--action);
+  color: white;
+}
+.heatSettings input:focus-visible + span {
+  outline: 3px solid var(--green);
+}
+.heatSettings p {
+  margin-top: 8px;
+}
+.taste {
+  margin: 12px 0;
+  padding: 13px 15px;
+  border-radius: 16px;
+  background: var(--pale);
+}
+.taste > div,
+.cupboard summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  font-weight: 700;
+  color: var(--green);
+}
+.heatBadge {
+  font-size: 0.79rem;
+  white-space: nowrap;
+  background: var(--notice, #ffe4d0);
+  color: var(--warning, #932f0e);
+  padding: 5px 9px;
+  border-radius: 15px;
+}
+.taste p,
+.taste small,
+.cupboard small {
+  display: block;
+  font-size: 0.84rem;
+  line-height: 1.35;
+  margin-top: 5px;
+}
+.taste small,
+.cupboard small {
+  color: var(--muted);
+  font-weight: 450;
+}
+.cupboard {
+  margin: 12px 0;
+}
+.cupboard summary {
+  font-size: 1.08rem;
+  cursor: pointer;
+  min-height: 45px;
+  list-style: none;
+}
+.cupboard summary::-webkit-details-marker {
+  display: none;
+}
+.cupboard[open] summary svg {
+  transform: rotate(180deg);
+}
+.cupboard[open] summary {
+  margin-bottom: 14px;
+}
+.cupboard p {
+  margin-bottom: 12px;
+}
+.cupboardItem {
+  padding: 13px 0;
+}
+.cupboardItem b {
+  font-size: 0.93rem;
+}
+.cupboardItem small {
+  font-size: 0.78rem;
+}
+@media (max-width: 355px) {
+  .heatSettings span {
+    font-size: 0.78rem;
+    padding: 2px;
+  }
+}

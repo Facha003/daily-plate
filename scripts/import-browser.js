@@ -199,6 +199,7 @@ async function run() {
     await click('recipe:b9')
     await click('imp:custom')
     await fit()
+    const ingredientCount = await page.locator('.customForm .impRow').count()
     const oldTotal = await page.innerText('#liveServing')
     await click('imp:find:2')
     await page.fill('#impQuery', 'onion')
@@ -218,8 +219,8 @@ async function run() {
     assert.ok((await page.locator('.impResult').count()) > 20)
     await page.fill('#impQuery', 'squash')
     await click('imp:select:0')
-    assert.equal(await page.inputValue('[data-mass="6"]'), '')
-    await page.fill('[data-mass="6"]', '75')
+    assert.equal(await page.locator('[data-mass]').last().inputValue(), '')
+    await page.locator('[data-mass]').last().fill('75')
     await click('imp:fit')
     await page.waitForSelector('.fitNote')
     await fit()
@@ -241,7 +242,7 @@ async function run() {
     await click('imp:custom')
     await click('imp:remove:2')
     await click('imp:resetCustom')
-    assert.equal(await page.locator('.customForm .impRow').count(), 7)
+    assert.equal(await page.locator('.customForm .impRow').count(), ingredientCount)
     await click('imp:remove:2')
     await click('imp:saveOptions')
     await page.fill('[data-imp="title"]', 'My omelette')
@@ -272,6 +273,39 @@ async function run() {
     console.log(
       'PASS light and dark modes, editing, nutrient changes, serving fit, both save paths, undo edits, backup and log protection at 320px',
     )
+
+    await page.evaluate(() => localStorage.clear())
+    await page.reload()
+    await click('prefs')
+    assert.equal(await page.locator('[name="heat"]:checked').inputValue(), 'hot')
+    await page.click('[name="heat"][value="extra hot"] + span')
+    await page.click('button[form="settings"]')
+    await click('meal:1')
+    await fit()
+    assert.match(await page.locator('.taste').innerText(), /Extra hot/i)
+    await click('close')
+    await click('log:1')
+    await click('shop')
+    await page.locator('.cupboard summary').click()
+    await click('own:cayenne')
+    await fit()
+    await page.reload()
+    assert.ok(await page.evaluate(() => state.cupboard.cayenne && state.heat === 'extra hot'))
+    await click('prefs')
+    await page.click('[name="heat"][value="mild"] + span')
+    await page.click('button[form="settings"]')
+    assert.deepEqual(await page.evaluate(() => [day(sel)[1].flavour.heat, day(sel)[3].flavour.heat]), [
+      'extra hot',
+      'mild',
+    ])
+    await click('shop')
+    await click('week:7')
+    await page.locator('.cupboard summary').click()
+    assert.equal(await page.getAttribute('[data-a="own:cayenne"]', 'aria-pressed'), 'true')
+    await click('own:cayenne')
+    assert.ok(await page.evaluate(() => !state.cupboard.cayenne))
+    console.log('PASS heat control, logged meal, cupboard, next week and reload at 320px')
+
     assert.deepEqual(errors, [])
     console.log(
       'PASS recipe review, nutrition, optimisation, favourites, meal plan, shopping, reload, labels, simulated barcode response, restore and mobile widths',

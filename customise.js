@@ -30,7 +30,11 @@ function recipeRows(m) {
   })
 }
 function recipeMethodText(m) {
-  return importedID(m.id) ? state.imports[m.id].steps.join('\n') : method(m).join('\n')
+  return importedID(m.id) && !m.flavour
+    ? state.imports[m.id].steps.join('\n')
+    : method(m)
+        .map((s) => s.replaceAll('&amp;', '&'))
+        .join('\n')
 }
 function customDraft(m, i) {
   const origin = recipeOrigin(m),
@@ -106,7 +110,9 @@ function customFoods(query, limit = 20) {
   const byRef = new Map(pantryFoods.filter((row) => !row[5]).map(([key, slug]) => [slug, key]))
   const words = (q === 'pork' ? 'svin' : q).split(' ')
   const matches = []
-  const branded = ['skyr', 'cream', 'milk', 'milk1', 'yog', 'bagel', 'wrap'].map(importProduct)
+  const branded = ['skyr', 'cream', 'milk', 'milk1', 'yog', 'bagel', 'wrap', 'hotSauce'].map(
+    importProduct,
+  )
   for (const item of [...mtList, ...branded]) {
     const key = item.key || (item.source === 'mt' ? byRef.get(item.ref) : item.ref)
     const name = foodTerm(item.name)
@@ -390,6 +396,7 @@ function commitCustom(once, dateKey) {
     steps: imp.steps.split('\n').map(cleanFoodText).filter(Boolean),
     parts: {},
     estimated: [],
+    seasonAt: state.heat,
     origin: imp.edit.origin,
     once,
   }

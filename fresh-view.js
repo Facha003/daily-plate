@@ -63,6 +63,13 @@ groups.splice(
   ],
   ['Spices & baking', 'garlicDust ginger chilli salt starch peppercorn paprika sesame'],
 )
+norsk.hotSauce = 'Sriracha, Go-Tan Original'
+groups.splice(
+  groups.length - 1,
+  0,
+  ['Fresh aromatics', 'redChilli root mint'],
+  ['Flavour cupboard', 'hotSauce cayenne oregano cinnamon cocoa cardamom'],
+)
 function freshPhoto(id, cls) {
   const pos = freshOrder.indexOf(id),
     tile = pos % 12

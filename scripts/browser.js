@@ -62,7 +62,7 @@ async function run() {
     await click('prefs')
     assert.equal(await page.locator('[data-a^="preset:"]').count(), 0)
     assert.equal(await page.locator('[name=kcal]').inputValue(), '2200')
-    assert.match(await page.locator('#goalPreview').innerText(), /2,196 kcal/)
+    assert.match(await page.locator('#goalPreview').innerText(), /2,217 kcal/)
     await page.fill('[name=kcal]', '2250')
     await page.locator('button[form=settings]').click()
     await page.reload()
@@ -70,7 +70,7 @@ async function run() {
     assert.equal(await page.evaluate(() => state.kcal), 2250)
     await click('nutrition')
     assert.equal(await page.locator('[data-a="microMode:1"]').getAttribute('aria-pressed'), 'true')
-    assert.match(await page.locator('.nutBig').innerText(), /2,195/)
+    assert.match(await page.locator('.nutBig').innerText(), /2,221/)
     await click('microMode:0')
     assert.match(await page.locator('.nutBig').innerText(), /^0/)
     await click('microMode:1')
@@ -171,9 +171,9 @@ async function run() {
         .locator('.fuelLine')
         .evaluateAll((rows) => rows.map((r) => Array.from(r.children, (c) => c.textContent))),
       [
-        ['Before', '223 kcal', '48 g carbs'],
+        ['Before', '225 kcal', '48 g carbs'],
         ['After', '69 kcal', '8 g protein'],
-        ['Total', '292 kcal', '12 g protein'],
+        ['Total', '293 kcal', '12 g protein'],
       ],
     )
     await click('prePick:s9')
@@ -196,10 +196,10 @@ async function run() {
     await click('close')
     await page.fill('#search', '')
     await click('filters')
-    for (const [k, v] of Object.entries({ cost: '40', time: '20', protein: '40' }))
+    for (const [k, v] of Object.entries({ cost: '45', time: '20', protein: '40' }))
       await page.selectOption('#libraryFilters [name=' + k + ']', v)
     await page.locator('#useFilters').click()
-    assert.equal(await page.locator('.food').count(), 6)
+    assert.equal(await page.locator('.food').count(), 8)
     await click('recipe:d11')
     await click('alt:salmon')
     await click('pick:salmon:thigh')
@@ -217,7 +217,7 @@ async function run() {
     await click('swap:0')
     await click('recipe:b4')
     await page.locator('.newDay summary').click()
-    assert.match(await page.locator('.newDay').innerText(), /Weekly average · 18 → 18/)
+    assert.match(await page.locator('.newDay').innerText(), /Weekly average · 18 → 19/)
     await click('choose:0:b4')
     assert.equal(await page.evaluate(() => day(sel)[0].id), 'b4')
     await click('meal:0')
@@ -228,7 +228,7 @@ async function run() {
     for (const [id, carbs] of [
       ['s7', 35],
       ['s6', 56],
-      ['s4', 43],
+      ['s4', 44],
     ]) {
       const card = page.locator('.prePick[data-a="prePick:' + id + '"]')
       assert.equal(

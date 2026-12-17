@@ -132,6 +132,7 @@ function toggle(i) {
       size: m.size,
       used: state.dates[sel]?.[i]?.used,
       portionVersion: 4,
+      heat: m.done ? undefined : state.heat,
       done: !m.done,
       dairy: m.done ? null : m.dairy,
       swaps: m.done ? (m.old ? {} : m.custom) : m.map,
@@ -262,20 +263,22 @@ function groceries(w) {
   const { qty: list, days } = weekTotals(w)
   const cinnamon = days
     .flat()
-    .filter((m) => m.id === 'd21')
+    .filter((m) => m.id === 'd21' || state.imports[m.id]?.origin?.id === 'd21')
     .reduce((s, m) => s + scaledGrams(2, m.size?.pct), 0)
   return [...groups, ['Imported ingredients', Object.keys(list).filter(productID).join(' ')]].map(
     ([g, v]) => [
       g,
       v === 'extras'
-        ? extras.map((s, i) => [
-            'extra' + i,
-            i === 4 && cinnamon ? 'Cinnamon stick' : s,
-            i === 4 && cinnamon ? grams('stick', Math.round(cinnamon * 10) / 10) : '',
-          ])
+        ? extras
+            .map((s, i) => [
+              'extra' + i,
+              i === 4 && cinnamon ? 'Cinnamon stick' : s,
+              i === 4 && cinnamon ? grams('stick', Math.round(cinnamon * 10) / 10) : '',
+            ])
+            .filter(([k]) => k === 'extra6' || (k === 'extra4' && cinnamon))
         : v
             .split(' ')
-            .filter((k) => list[k])
+            .filter((k) => list[k] && !cupKey(k))
             .map((k) => [k, label(k), grams(k, list[k])]),
     ],
   )
@@ -289,7 +292,7 @@ function shopPage() {
     checked = state.basket[w] || {},
     all = gs.flatMap((g) => g[1]),
     ct = all.filter(([k]) => checked[k]).length
-  return `<div class="heading"><div><h1>Shopping list</h1><p class="dim">One week · Norwegian grocery names</p></div>${weeks(w)}</div>${shoppingLeftovers(w)}${costsCard(w)}<div class="row"><button class="pill ${hideBought ? 'on' : ''}" data-a="hide">${hideBought ? 'Show all' : 'Hide checked'}</button>${w !== monday(today) ? textbtn('This week', 'thisweek') : ''}${textbtn('Reset list', 'reset', 'RotateCcw')}</div><div class="row shophead"><div class="grow"><div class="track"><i style="width:${(ct / all.length) * 100}%"></i></div></div><b>${ct} / ${all.length}</b></div>${hideBought && ct === all.length ? '<p class="hint">All items checked for this week.</p>' : ''}<p class="small shopnote">Look for halal labels on chicken and beef. Check dairy packaging for <b lang="nb">laktosefri</b>. Stock varies by store.</p><div class="shopping">${gs
+  return `<div class="heading"><div><h1>Shopping list</h1><p class="dim">One week · Norwegian grocery names</p></div>${weeks(w)}</div>${costsCard(w)}${cupboardPanel(w)}${shoppingLeftovers(w)}<div class="row"><button class="pill ${hideBought ? 'on' : ''}" data-a="hide">${hideBought ? 'Show all' : 'Hide checked'}</button>${w !== monday(today) ? textbtn('This week', 'thisweek') : ''}${textbtn('Reset list', 'reset', 'RotateCcw')}</div><div class="row shophead"><div class="grow"><div class="track"><i style="width:${(ct / all.length) * 100}%"></i></div></div><b>${ct} / ${all.length}</b></div>${hideBought && ct === all.length ? '<p class="hint">All items checked for this week.</p>' : ''}<p class="small shopnote">Look for halal labels on chicken and beef. Check dairy packaging for <b lang="nb">laktosefri</b>. Stock varies by store.</p><div class="shopping">${gs
     .map(([g, items]) => {
       let shown = items.filter(([k]) => !hideBought || !checked[k])
       return shown.length
@@ -342,8 +345,9 @@ const factbar = (v, incomplete = false) =>
   `<div class="facts">${['kcal', 'Protein', 'Carbs', 'Fat', 'Fibre'].map((t, j) => `<div><b>${incomplete && j === 4 ? (v[j] > 0 ? num(v[j]) + ' g*' : '—') : num(v[j]) + (j ? ' g' : '')}</b><span>${t}</span></div>`).join('')}</div>`
 
 function costsCard(w) {
-  const { costs, qty } = weekTotals(w)
-  return `<section class="costPanel"><div class="row"><div><span class="tag">${partialCost(qty) ? 'Partial cost · add missing prices' : 'Estimated food to buy'}</span><h2>~${money(costs)} <span class="meta">· ${money(costs / 7)} / day</span></h2></div>${icon('SlidersHorizontal', 'prices', 'Edit food prices')}</div><p class="meta">Portions only. Whole packs, pantry extras and local halal prices can change the bill.</p><div class="line">${textbtn('Compare cheaper swaps', 'deals', 'ArrowLeftRight')}${textbtn('Prices', 'prices')}</div></section>`
+  const { qty } = weekTotals(w)
+  const costs = cost(Object.fromEntries(Object.entries(qty).filter(([k]) => !cupKey(k))))
+  return `<section class="costPanel"><div class="row"><div><span class="tag">${partialCost(qty) ? 'Partial cost · add missing prices' : 'Estimated food to buy'}</span><h2>~${money(costs)} <span class="meta">· ${money(costs / 7)} / day</span></h2></div>${icon('SlidersHorizontal', 'prices', 'Edit food prices')}</div><p class="meta">Grocery portions only. Spice cupboard packs are priced separately.</p><div class="line">${textbtn('Compare cheaper swaps', 'deals', 'ArrowLeftRight')}${textbtn('Prices', 'prices')}</div></section>`
 }
 function comparison() {
   const w = shoppingWeek,
@@ -461,11 +465,11 @@ function extraForm(f, data) {
 function prefs() {
   modal(
     'Preferences',
-    `<form id="settings">${energyControls()}<h3>Meal times</h3><p class="small">Your phone’s local time determines the featured meal. These times do not send notifications.</p><div class="measure">${slots.map((t, i) => `<label class="field">${t}<input required type="time" name="time${i}" value="${state.times[i]}"></label>`).join('')}</div><label class="field">Dairy for unlogged meals<select name="dairy"><option value="yog">Lactose-free Greek yoghurt</option><option value="skyr" ${state.dairy === 'skyr' ? 'selected' : ''}>Q Skyr Naturell</option></select></label><p class="small">Skyr is lactose-reduced. Use it if you tolerate it. Portion weights stay the same. The preview above uses your selected dairy. Check the pack for lactose content.</p><label class="field">Vitamin D reference<select name="sun"><option value="usual">Usual sun exposure · 10 µg/day</option><option value="low" ${state.lowSun ? 'selected' : ''}>Little or no sun · 20 µg/day</option></select></label><p class="small">Choose by sun exposure. This reference covers total intake. The bars show food only. Open Vitamin D in Nutrition to compare a supplement separately.</p><div class="warn" role="alert"></div></form>
+    `<form id="settings">${heatControls()}${energyControls()}<h3>Meal times</h3><p class="small">Your phone’s local time determines the featured meal. These times do not send notifications.</p><div class="measure">${slots.map((t, i) => `<label class="field">${t}<input required type="time" name="time${i}" value="${state.times[i]}"></label>`).join('')}</div><label class="field">Dairy for unlogged meals<select name="dairy"><option value="yog">Lactose-free Greek yoghurt</option><option value="skyr" ${state.dairy === 'skyr' ? 'selected' : ''}>Q Skyr Naturell</option></select></label><p class="small">Skyr is lactose-reduced. Use it if you tolerate it. Portion weights stay the same. The preview above uses your selected dairy. Check the pack for lactose content.</p><label class="field">Vitamin D reference<select name="sun"><option value="usual">Usual sun exposure · 10 µg/day</option><option value="low" ${state.lowSun ? 'selected' : ''}>Little or no sun · 20 µg/day</option></select></label><p class="small">Choose by sun exposure. This reference covers total intake. The bars show food only. Open Vitamin D in Nutrition to compare a supplement separately.</p><div class="warn" role="alert"></div></form>
  <div class="sectionsep"></div><h3>On your iPhone</h3><p>Open in Safari, tap Share and choose Add to Home Screen. Turn on Open as Web App, then tap Add. Open from that icon before you start logging.</p>
  <h3>Your data</h3><p class="small">Saved in this browser or home-screen app only. Export a private file to keep a copy outside the app. Backups include your measurements, meal history and settings.</p>${plain('backup', 'Download', 'Back up progress')}${plain('import', 'Upload', 'Restore a backup')}<input hidden type="file" accept="application/json,.json" id="restore">
  <details><summary>Recover an earlier save</summary><p class="small">The previous save and the copy before a restore stay on this device while space allows. Clearing site data removes both.</p>${recoveryControls() || '<p class="small">No local copies yet.</p>'}</details>
- ${readingLinks()}<details><summary>Nutrition and ingredients</summary><p class="small">Estimates per serving include sauces, breading and cooking oil. Dry spices and coffee are excluded. Use halal chicken and beef and check packaged ingredients. Values can vary by brand. Photos illustrate the dishes.</p><a class="item" href="https://github.com/Facha003/daily-plate/blob/main/NUTRITION.md" rel="noopener" target="_blank">See the nutrition audit</a>${Object.keys(
+ ${readingLinks()}<details><summary>Nutrition and ingredients</summary><p class="small">Estimates per serving include sauces, breading and cooking oil. Measured spices and added salt count. Optional espresso is excluded. Use lactose-free dairy or Skyr and alcohol-free condiments. Use halal chicken and beef and check packaged ingredients. Values can vary by brand. Photos illustrate the dishes.</p><a class="item" href="https://github.com/Facha003/daily-plate/blob/main/NUTRITION.md" rel="noopener" target="_blank">See the nutrition audit</a>${Object.keys(
    baseRates,
  )
    .sort()
@@ -501,6 +505,7 @@ document.addEventListener('submit', (e) => {
     state.kcal = kcal
     state.times = times
     state.dairy = data.get('dairy')
+    state.heat = data.get('heat')
     state.lowSun = data.get('sun') === 'low'
     save()
     closeSheet()
@@ -822,6 +827,8 @@ document.addEventListener('click', (e) => {
       hideBought = !hideBought
       render()
       break
+    case 'own':
+      return toggleCupboard(p)
     case 'bought': {
       let bag = (state.basket[shoppingWeek] ??= {})
       bag[p] = !bag[p]

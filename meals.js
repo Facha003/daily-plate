@@ -89,7 +89,7 @@ function choiceMap(id, dairy, custom = {}, fixed = false, budget = state.budget 
 function buildMeal(id, dairy = state.dairy, swaps = {}) {
   return composeMeal(id, { dairy, swaps })
 }
-function composeMeal(
+function composeBase(
   id,
   {
     dairy = state.dairy,
@@ -97,6 +97,7 @@ function composeMeal(
     locked = false,
     old = false,
     budget,
+    hotSauce = false,
     previousBagel = false,
     weights = DATA.r[id],
     size,
@@ -106,6 +107,7 @@ function composeMeal(
 
   const map = choiceMap(id, dairy, swaps, locked, budget),
     q = {}
+  if (hotSauce) map.spicy = 'hotSauce'
   if (previousBagel) map.bagel = 'oldBagel'
   if (old) {
     Object.assign(q, DATA.legacy[id])
@@ -195,6 +197,7 @@ function day(k, budget, dairy = state.dairy) {
           }
         : DATA.r[id]
     const meal = composeMeal(id, {
+      heat: item.done ? item.heat || null : state.heat,
       previousBagel: logVersion < 3 && id === 's12',
       dairy: item.dairy || dairy,
       swaps: item.swaps,
@@ -266,7 +269,8 @@ function weekTotals(w, budget, gross = false) {
 
 // Explicit gram adjustments apply only to the role that was edited.
 function scaledGrams(g, pct = 100) {
-  return Math.round((g * pct) / 10) / 10
+  const scaled = Math.round((g * pct) / 10) / 10
+  return g > 0 && pct > 0 ? Math.max(0.1, scaled) : scaled
 }
 function compactSize(pct = 100, grams = {}) {
   return pct === 100 && !Object.keys(grams).length ? undefined : { pct, grams }
@@ -281,7 +285,7 @@ function changedFood(m, k, to) {
   return composeMeal(m.id, {
     dairy: m.dairy,
     swaps: { ...m.map, [k]: to },
-    weights: m.weights,
+    weights: m.flavour?.originalWeights || m.weights,
     size: withoutEdits(m.size, [k]),
   })
 }

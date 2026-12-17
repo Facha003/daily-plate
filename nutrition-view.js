@@ -149,7 +149,7 @@ function sourceDetail(row, info, plan) {
   let note = value.empty
     ? 'No values available for these foods.'
     : limit
-      ? `${measureMicro(value.total, i)} sodium is about ${precise(value.total * 0.0025)} g salt. Added salt is excluded.`
+      ? `${measureMicro(value.total, i)} sodium is about ${precise(value.total * 0.0025)} g salt. Measured salt is included in seasoned recipes.`
       : high
         ? `Above the adult upper level of ${measureMicro(upper[i], i)} a day. Check your usual intake and any supplements with a clinician if this repeats.`
         : met
@@ -221,7 +221,7 @@ function goalNotes() {
   return `<details class="nutAbout"><summary>How to read these goals</summary>
  <p>Norwegian daily references for men aged 18–24. Use them to review patterns across weeks. A shortfall in the log cannot diagnose a deficiency or explain tiredness.</p>
  <p>RI means recommended intake. AI is an estimate used when a recommendation is less certain. Going above either does not automatically mean too much. “Review” flags selected adult upper levels for regular intake. Sodium has a separate maximum.</p>
- <p>Food only. Supplements, added salt, cooking losses and food outside your logged meals are excluded. Estimates use Matvaretabellen and package labels. * marks a partial value. Brands, cooking and rounding can change totals.</p>
+ <p>Food only. Supplements, unmeasured salt, cooking losses and food outside your logged meals are excluded. Estimates use Matvaretabellen and package labels. * marks a partial value. Brands, cooking and rounding can change totals.</p>
  <p>Vitamin D uses ${state.lowSun ? 20 : 10} µg/day. You can change sun exposure in Preferences. B1 and B3 use the energy in the full plan. Milk uses 1 ml ≈ 1 g. Egg weights exclude shells.</p>
  <p><a href="${DATA.refs.nordic}" target="_blank" rel="noopener">Norwegian reference values</a> · <a href="${DATA.refs.upper}" target="_blank" rel="noopener">Upper levels</a></p>
  <p>For the <a href="${DATA.urls.bagel}" target="_blank" rel="noopener">Hatting bagel</a>, energy, macros, fibre and salt come from the label. Other nutrients use a <a href="${DATA.refs.bagel}" target="_blank" rel="noopener">plain white roll</a> estimate.</p>
@@ -262,7 +262,7 @@ function mineralPanel(info, staticPlan = false) {
  <p class="small goalHint">${week ? 'Totals divided by 7, including unlogged days. ' : ''}${hint} Tap a bar for food sources.</p>
  ${rows.some((r) => r.value.missing.length) ? '<p class="small goalPartial">* Some food data is missing.</p>' : ''}
  <div class="barList">${shown.map((row) => progressRow(row, info, plan)).join('') || '<p class="allMet">All 19 references reached.</p>'}</div>
- <div class="limitTitle">Daily limit</div><p class="small">Keep below this amount. Added salt is excluded.</p>${progressRow(sodium, info, plan)}
+ <div class="limitTitle">Daily limit</div><p class="small">Keep below this amount. Includes salt in the ingredient list.</p>${progressRow(sodium, info, plan)}
  <p class="small goalEnd">Men 18–24 · Norwegian references. Look at your usual intake over time. A low bar alone doesn’t mean you have a deficiency.</p>${goalNotes()}`
 }
 function mineralTable(q) {

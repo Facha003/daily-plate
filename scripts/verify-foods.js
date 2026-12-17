@@ -39,6 +39,7 @@ const fields = [
 // Per 100 g, label transcriptions on 12 Dec 2026. Labels override generic proxies.
 // Salt in grams converts to sodium in mg by multiplying by 400. No fibre in plain dairy.
 const branded = {
+  hotSauce: { kcal: 132, Protein: 2.1, Karbo: 29, Fett: 0.3, Na: 9.7 * 400 },
   // Hatting 201411, 13 Dec 2026. Other micronutrients use the plain white roll proxy.
   bagel: { kcal: 282, Protein: 8.1, Karbo: 55.5, Fett: 2.1, Fiber: 3, Na: 1.2 * 400 },
   skyr: {
@@ -89,7 +90,7 @@ let known = 0,
 const errors = []
 for (const k of Object.keys(menu.db)) {
   const source = foods.get(menu.refs[k] || menu.urls[k])
-  if (!['skyr', 'cream'].includes(k)) assert.ok(source, 'Missing food ' + k)
+  if (!['skyr', 'cream', 'hotSauce'].includes(k)) assert.ok(source, 'Missing food ' + k)
   const values = Object.fromEntries((source?.constituents || []).map((c) => [c.nutrientId, c.quantity]))
   values.kcal = source?.calories.quantity
   if (values.Cu != null) values.Cu *= 1000

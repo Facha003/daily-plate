@@ -133,6 +133,10 @@ function readBook(v) {
       origin.id && !origin.done && !v.imports[origin.id]?.origin && typeof r.once === 'boolean',
     )
     imports[id].origin = origin
+    if (r.seasonAt !== undefined) {
+      requireData(heatLevels.includes(r.seasonAt))
+      imports[id].seasonAt = r.seasonAt
+    }
     imports[id].once = r.once
   }
   return { foods, imports }

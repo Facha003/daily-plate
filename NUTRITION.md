@@ -1,38 +1,38 @@
 # Daily Plate nutrition audit
 
-Checked 14 December 2026. The results below use the default seven days, four meals a day, with no personal edits or extra food. The default calorie target is 2,200 kcal. Actual totals vary by day and dairy choice.
+Checked 17 December 2026 with the default Hot seasoning. The results below use the default seven days, four meals a day, with no personal edits or extra food. The default calorie target is 2,200 kcal. Actual totals vary by day and dairy choice.
 
 ## What the weekly plan provides
 
 | Estimated daily average | Skyr | Lactose-free Greek yoghurt |
 | --- | ---: | ---: |
-| Energy | 2,196 kcal | 2,211 kcal |
-| Protein | 150.5 g | 144.1 g |
-| Carbohydrate | 221.9 g | 221.4 g |
-| Fat | 71.9 g | 76.5 g |
-| Fibre | 33.1 g | 33.1 g |
-| Iodine | 188 µg | 195 µg |
-| Vitamin D | 12.0 µg | 12.3 µg |
-| Calcium | 1,169 mg | 1,249 mg |
-| Iron | 14.9 mg | 14.9 mg |
-| Folate | 434 µg | 434 µg |
+| Energy | 2,217 kcal | 2,232 kcal |
+| Protein | 152.5 g | 146.1 g |
+| Carbohydrate | 225.7 g | 225.2 g |
+| Fat | 70.8 g | 75.4 g |
+| Fibre | 37.1 g | 37.1 g |
+| Iodine | 222 µg | 229 µg |
+| Vitamin D | 12.0 µg | 12.2 µg |
+| Calcium | 1,217 mg | 1,297 mg |
+| Iron | 16.5 mg | 16.5 mg |
+| Folate | 455 µg | 455 µg |
 | Vitamin B12 | 11.4 µg | 10.6 µg |
-| Magnesium | 475 mg | 506 mg |
-| Selenium | 86.0 µg | 96.4 µg |
-| Vitamin C | 232 mg | 232 mg |
-| Potassium | 5,019 mg | 5,414 mg |
-| Zinc | 15.2 mg | 16.8 mg |
-| Vitamin A | 1,682 µg RE | 1,728 µg RE |
-| Vitamin E | 20.4 mg | 20.7 mg |
-| Thiamin | 1.60 mg | 1.71 mg |
-| Riboflavin | 2.08 mg | 2.23 mg |
-| Niacin | 50.2 mg NE | 55.9 mg NE |
-| Vitamin B6 | 3.05 mg | 3.18 mg |
-| Phosphorus | 2,067 mg | 2,437 mg |
-| Copper | 1,679 µg | 1,731 µg |
-| Sodium before extra salt | 1,297 mg | 1,297 mg |
+| Magnesium | 506 mg | 537 mg |
+| Selenium | 87.3 µg | 97.7 µg |
+| Vitamin C | 248 mg | 248 mg |
+| Potassium | 5,335 mg | 5,731 mg |
+| Zinc | 15.8 mg | 17.3 mg |
+| Vitamin A | 1,926 µg RE | 1,973 µg RE |
+| Vitamin E | 21.4 mg | 21.7 mg |
+| Thiamin | 1.65 mg | 1.75 mg |
+| Riboflavin | 2.17 mg | 2.32 mg |
+| Niacin | 51.2 mg NE | 56.9 mg NE |
+| Vitamin B6 | 3.22 mg | 3.35 mg |
+| Phosphorus | 2,117 mg | 2,487 mg |
+| Copper | 1,828 µg | 1,880 µg |
+| Sodium with measured salt | 1,961 mg | 1,961 mg |
 
-**How to read this table.** These are estimates from the available food values. With the usual sun setting, the Skyr menu meets 18 of the 19 references on a weekly average. Estimated selenium is 86 µg against a reference of 90 µg. The Greek yoghurt menu meets all 19. With the 20 µg vitamin D reference for little or no sun, the menus meet 17 and 18 respectively. These estimates include incomplete data, particularly selenium in Skyr. A small difference across a threshold is not proof of a deficiency or adequate status. The optional vitamin D comparison converts 40 IU to 1 µg and adds the label amount to the displayed estimate for illustration. It never changes food totals. See [NIH vitamin D guidance](https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/).
+**How to read this table.** These are estimates from the available food values. With the usual sun setting, the Skyr menu meets 18 of the 19 references on a weekly average. Estimated selenium is 87 µg against a reference of 90 µg. The Greek yoghurt menu meets all 19. With the 20 µg vitamin D reference for little or no sun, the menus meet 17 and 18 respectively. These estimates include incomplete data, particularly selenium in Skyr. A small difference across a threshold is not proof of a deficiency or adequate status. The optional vitamin D comparison converts 40 IU to 1 µg and adds the label amount to the displayed estimate for illustration. It never changes food totals. See [NIH vitamin D guidance](https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/).
 
 The figures use Norwegian [recommended and adequate intakes](https://www.helsedirektoratet.no/rapporter/referanseverdier-for-energi-og-naeringsstoffer/anbefalinger-om-energi-og-naeringsstoffer-ved-planlegging-av-kosthold/vitaminer-og-mineraler) for men aged 18–24 and selected [upper levels](https://www.helsedirektoratet.no/rapporter/referanseverdier-for-energi-og-naeringsstoffer/vurdering-av-inntak-av-naeringsstoffer-i-kostholdsundersokelser/vitaminer-og-mineraler). These population references describe usual intake over time. The app does not estimate individual energy requirements.
 
@@ -80,8 +80,8 @@ The [Norwegian Food Composition Table](https://www.matvaretabellen.no/api/nb/foo
 - [TINE 0.5% milk](https://www.tine.no/merkevarer/tine-laktosefri/produkter/tine-laktosefri-lettmelk-0-5-fett), [TINE 1% milk](https://www.tine.no/merkevarer/tine-laktosefri/produkter/tine-laktosefri-lettmelk-1fett-1%2C75L) and [TINE cooking cream](https://www.tine.no/merkevarer/tine-fl%C3%B8te/produkter/tine-matfl%C3%B8te-laktosefri)
 - [Santa Maria wholewheat tortillas on Kassal](https://kassal.app/vare/89934-tortilla-whole-wheat-medium-8-pack-320g-santa-maria-7311311020636)
 
-The source comparison covers 93 food entries including the archived bagel estimate × 26 fields, including a separate retinol field. **2,367 numeric values matched and 51 were unavailable.** Missing values remain null. The comparison uses manually transcribed label values, so check packaging when products change.
+The source comparison covers 102 food entries including the archived bagel estimate × 26 fields, including a separate retinol field. **2,577 numeric values matched and 75 were unavailable.** Missing values remain null. The comparison uses manually transcribed label values, so check packaging when products change.
 
-[pantry.js](pantry.js) adds 39 rows from the bundled Norwegian food table. The recipe view lists generic substitutions under **Nutrition matches**. For instance, ciabatta uses a white roll, sriracha uses sweet chilli sauce, stock uses prepared meat broth and reduced-sugar ketchup uses regular ketchup. These are estimates. Use the specified halal and lactose-free products. The discarded cinnamon stick and reserved cooking water are excluded from nutrition. Only the standard servings are tested against the four slot ranges. Swaps, changes to grams and optional cheese can move a serving outside those ranges.
+[pantry.js](pantry.js) adds 47 rows from the bundled Norwegian food table. The recipe view lists generic substitutions under **Nutrition matches**. For instance, ciabatta uses a white roll, stock uses prepared meat broth and reduced-sugar ketchup uses regular ketchup. Smoked paprika uses the table’s paprika powder entry. New sriracha servings use the [Go-Tan Original label](https://www.haugen-gruppen.no/pdf/storkjokken/produkter/go-tan/sriracha-sauce_20841) for energy, macros and sodium. Unlisted nutrients are missing. The earlier sweet chilli estimate remains for historical servings. These are estimates. Use the specified halal and lactose-free products. The discarded cinnamon stick and reserved cooking water are excluded from nutrition. The 36 additions in the latest recipe collection retain their four slot ranges for standard servings. Swaps, changes to grams and optional cheese can move a serving outside those ranges.
 
-An independent decimal calculation multiplied the default ingredients by their source values for each of 81 recipes with both dairy choices. The resulting 162 × 25 totals in [tests/reference.json](tests/reference.json) serve as regression checks. Separate tests exercise substitutions, the 2,400 plate combinations, edited servings and weekly totals. See [testing instructions](README.md#tests) to run the checks.
+An independent decimal calculation multiplied the default ingredients by their source values for each of 81 recipes with both dairy choices. The 162 × 25 totals in [tests/seasoned.json](tests/seasoned.json) check the default Hot recipes. Every spice level is also checked against the [previous totals](tests/reference.json) for a maximum 30 kcal change and no protein loss per standard serving. Separate tests exercise substitutions, the 2,400 plate combinations, edited servings and weekly totals. See [testing instructions](README.md#tests) to run the checks.

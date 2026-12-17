@@ -19,6 +19,8 @@ const defaults = () => ({
   times: ['08:00', '12:30', '16:00', '19:00'],
   dairy: 'skyr',
   lowSun: false,
+  heat: 'hot',
+  cupboard: {},
   kcal: 2200,
 })
 let state = defaults(),
@@ -59,7 +61,8 @@ function checkedSwaps(id, map, book = state) {
   const result = {}
   for (const [k, to] of pairs(map)) {
     requireData(
-      Object.hasOwn(book.imports[id]?.parts || DATA.r[id], k) && [k, ...options(id, k)].includes(to),
+      Object.hasOwn(book.imports[id]?.parts || DATA.r[id], k) &&
+        ([k, ...options(id, k)].includes(to) || (id === 'l21' && k === 'spicy' && to === 'hotSauce')),
     )
     result[k] = to
   }
@@ -74,6 +77,10 @@ function readMeal(x, book = state) {
   if (Object.hasOwn(x, 'dairy')) {
     requireData([null, 'skyr', 'yog'].includes(x.dairy))
     meal.dairy = x.dairy
+  }
+  if (x.heat !== undefined) {
+    requireData(heatLevels.includes(x.heat))
+    if (x.done) meal.heat = x.heat
   }
   if (x.portionVersion !== undefined) {
     requireData([1, 2, 3, 4].includes(x.portionVersion))
@@ -132,6 +139,15 @@ function readState(v) {
     // Import the retired preset once while preserving other custom targets.
     if (v.kcal === 2350) out.kcal = 2200
   }
+  if (v.heat !== undefined) {
+    requireData(heatLevels.includes(v.heat))
+    out.heat = v.heat
+  }
+  if (v.cupboard !== undefined)
+    for (const [k, owned] of pairs(v.cupboard)) {
+      requireData(Object.hasOwn(cupboardPacks, k) && typeof owned === 'boolean')
+      if (owned) out.cupboard[k] = true
+    }
   if (v.lowSun !== undefined) {
     requireData(typeof v.lowSun === 'boolean')
     out.lowSun = v.lowSun

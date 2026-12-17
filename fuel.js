@@ -87,6 +87,7 @@ function timedParts(m) {
   const parts = [{}, {}]
   for (const [role, g] of Object.entries(m.parts))
     addQty(parts[+after.includes(role)], { [m.map[role]]: g })
+  if (m.flavour) addQty(parts[m.id === 's9' ? 0 : 1], m.flavour.garnish)
   const list = (q) =>
     Object.entries(q)
       .map(([k, g]) => grams(k, g) + ' ' + word(k))
