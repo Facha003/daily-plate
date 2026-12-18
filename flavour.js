@@ -696,6 +696,7 @@ function composeMeal(id, options = {}) {
   const { heat = state.heat, weights = DATA.r[id] } = options
   const saved = state.imports[id]
   if (!heat || options.old || (!flavours[id] && !saved?.origin)) return composeBase(id, options)
+  if (!options.classic && cookbook[id]) return kitchenMeal(id, options, heat)
   const integrated = !!saved?.seasonAt
   const eggSwap = id === 's1' && options.swaps?.egg === 'yog'
   const [title, salt, extra] = eggSwap
@@ -1060,6 +1061,12 @@ function flavourStep(id, s, m) {
 }
 
 function method(m, plainText = false) {
+  if (m.cookbook) return kitchenSteps(m)
+  if (m.id === 'plate' && m.flavour) return composedSteps(m)
+  if (state.imports[m.id]?.origin) {
+    const match = matchedCopy(m)
+    if (match?.machine) return match.steps
+  }
   let base = baseMethod(m, plainText)
   if (!m.flavour || m.flavour.integrated) return base
   const {
@@ -1271,6 +1278,7 @@ function tastePanel(m) {
  ${checkNote ? `<small>${esc(checkNote)}</small>` : ''}</section>`
 }
 function flavourIngredients(m) {
+  if (m.cookbook || m.id === 'plate' || state.imports[m.id]?.origin) return ''
   if (!m.flavour) return ''
   return Object.entries(m.flavour.garnish)
     .map(

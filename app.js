@@ -131,7 +131,7 @@ function toggle(i) {
       id: m.id,
       size: m.size,
       used: state.dates[sel]?.[i]?.used,
-      portionVersion: 4,
+      portionVersion: 5,
       heat: m.done ? undefined : state.heat,
       done: !m.done,
       dairy: m.done ? null : m.dairy,

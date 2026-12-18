@@ -187,7 +187,7 @@ function baseMethod(m, plainText = false) {
 function preparationNotes(m) {
   const notes = []
   if (!importedID(m.id)) {
-    if (fresh[m.id] || m.q.cookedRice)
+    if (m.cookbook || m.id === 'plate' || state.imports[m.id]?.origin || fresh[m.id] || m.q.cookedRice)
       notes.push(
         'Choose halal meat and stock, and lactose-free dairy or Skyr. Weigh food raw and grains dry unless labelled cooked.',
       )
@@ -242,9 +242,13 @@ function recipeText(m) {
   }
   const notes = preparationNotes(m)
   if (notes.length) lines.push('', ...notes)
+  if (m.cookbook) lines.push('', cookTip(m))
+  if (state.imports[m.id]?.origin) lines.push(...personalTips(m))
   lines.push('', 'Ingredients')
-  for (const [k, g] of Object.entries(m.q)) {
-    if (g > 0) lines.push(g + (isDrink(k) && !importedID(m.id) ? ' ml ' : ' g ') + label(k))
+  for (const [name, rows] of ingredientSections(m)) {
+    if (name && !rows.some((row) => row.g)) continue
+    if (name) lines.push('', name)
+    for (const { k, g } of rows) if (g > 0) lines.push(g + ' g ' + label(k))
   }
   // These two preparation ingredients are listed outside the nutrient totals.
   if (m.id === 'd21')
@@ -310,6 +314,8 @@ async function copyRecipe(button, meal) {
 }
 
 function ingredientRows(m, locked) {
+  if (m.cookbook || (m.id === 'plate' && m.flavour) || state.imports[m.id]?.origin)
+    return kitchenRows(m, locked)
   const q = m.old ? m.q : m.weights
   return Object.entries(q)
     .map(([role, g]) => {
@@ -372,7 +378,7 @@ function showMeal() {
       : 'Try swaps, then add the recipe to your plan.'
   modal(
     preview ? 'Prep for ' + fmt(shift(sel, 1)) : inDay ? slots[i] + ' · ' + fmt(sel) : types(id),
-    `<div class="recipehead">${im(id)}<div><h2>${m.name}</h2><p class="small">${sizeName(m.size)} · ${m.old ? 'Original recipe' : costText(m)}${inDay ? ' · ' + mealTime(sel, original) : ''}${m.old ? '' : ' · ' + timeLabel(m)}</p>${copyRecipeButton()}</div></div>${factbar(m.v, partialFibre(m.q))}${tastePanel(m)}${importedNotes(m)}${timingNote(m)}${timingActions(m, inDay)}${inDay || preview || selecting === null ? '' : swapPreview(m, selecting)}${locked ? '' : sizeButton(m)}${customTools(m, inDay, locked)}${freshDetails(m, locked)}${explainMeal(m, draft.learning, !locked)}${expandRecipeNutrition(m)}<div class="row ingHead"><h3>Ingredients</h3>${!locked && Object.keys(draft.custom).length && id !== 'plate' ? textbtn('Reset swaps', 'clearSwaps', 'RotateCcw') : ''}</div><p class="small">${info}</p>${preparationNotes(
+    `<div class="recipehead">${im(id)}<div><h2>${m.name}</h2><p class="small">${sizeName(m.size)} · ${m.old ? 'Original recipe' : costText(m)}${inDay ? ' · ' + mealTime(sel, original) : ''}${m.old ? '' : ' · ' + timeLabel(m)}</p>${copyRecipeButton()}</div></div>${factbar(m.v, partialFibre(m.q))}${tastePanel(m)}${kitchenPanel(m)}${importedNotes(m)}${timingNote(m)}${timingActions(m, inDay)}${inDay || preview || selecting === null ? '' : swapPreview(m, selecting)}${locked ? '' : sizeButton(m)}${customTools(m, inDay, locked)}${freshDetails(m, locked)}${explainMeal(m, draft.learning, !locked)}${expandRecipeNutrition(m)}<div class="row ingHead"><h3>Ingredients</h3>${!locked && Object.keys(draft.custom).length && id !== 'plate' ? textbtn('Reset swaps', 'clearSwaps', 'RotateCcw') : ''}</div><p class="small">${info}</p>${preparationNotes(
       m,
     )
       .map((note) => '<p class="small">' + esc(note) + '</p>')
@@ -398,7 +404,10 @@ function swapView(k) {
     m = currentMeal(),
     active = m.map[k]
   let list = [k, ...options(id, k)].filter((alt) => alt !== active)
-  const caption = active === 'none' ? 'Omitted' : label(active) + ' · ' + grams(active, m.parts[k])
+  const caption =
+    active === 'none'
+      ? 'Omitted'
+      : label(active) + ' · ' + (m.cookbook ? m.parts[k] + ' g' : grams(active, m.parts[k]))
   modal(
     'Change ingredient',
     `<p class="small">${caption} · ${i === null ? 'Recipe preview' : slots[i] + ' on ' + fmt(sel)}</p><h3>Choose a replacement</h3>${list
@@ -424,7 +433,7 @@ function swapView(k) {
           note += ' This removes a source of omega-3 and vitamin D.'
         if (k === 'egg' && alt === 'yog')
           note = 'Use lactose-free Greek yoghurt. This changes the egg-based method.'
-        return `<button class="altOption" data-a="pick:${k}:${alt}"><span class="row"><b class="grow">${alt === 'none' ? 'Leave out ' + label(k).toLowerCase() : ingredientName(alt, label(alt))}</b><b>${alt === 'none' ? '' : grams(alt, next.parts[k])}</b></span><span class="impact">${signed(v[0] - m.v[0], ' kcal')} · ${signed(v[1] - m.v[1], ' g protein')} · ${signed(v[4] - m.v[4], ' g fibre')} · ${signed(next.price - m.price, ' kr')}</span><span class="meta">New meal · ${summary(v)} · ${costText(next)}</span>${note ? `<span class="meta">${note}</span>` : ''}</button>`
+        return `<button class="altOption" data-a="pick:${k}:${alt}"><span class="row"><b class="grow">${alt === 'none' ? 'Leave out ' + label(k).toLowerCase() : ingredientName(alt, label(alt))}</b><b>${alt === 'none' ? '' : m.cookbook ? next.parts[k] + ' g' : grams(alt, next.parts[k])}</b></span><span class="impact">${signed(v[0] - m.v[0], ' kcal')} · ${signed(v[1] - m.v[1], ' g protein')} · ${signed(v[4] - m.v[4], ' g fibre')} · ${signed(next.price - m.price, ' kr')}</span><span class="meta">New meal · ${summary(v)} · ${costText(next)}</span>${note ? `<span class="meta">${note}</span>` : ''}</button>`
       })
       .join(
         '',

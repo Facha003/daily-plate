@@ -58,35 +58,38 @@ async function run() {
     assert.equal(await page.getByText(/Quick check-in/i).count(), 0)
     await click('meal:1')
     assert.match(await page.locator('#sheet').innerText(), /White jasmine rice, dry/)
-    assert.match(await page.locator('#sheet').innerText(), /Cook the jasmine rice/)
+    assert.match(await page.locator('#sheet').innerText(), /Rinse the jasmine rice/)
     await page.locator('.ingredient').first().click()
     const recipeBefore = await page.evaluate(() => JSON.stringify(state))
     const copied = await copy()
     assert.match(copied, /^Smoky garlic chicken bowl\n1 serving/)
-    assert.match(copied, /Ingredients\n200 g Chicken thighs, skinless\n75 g White jasmine rice, dry/)
-    assert.match(copied, /Method\n1\. Toss the diced chicken/)
-    assert.match(copied, /7\. Fold chopped mint/)
+    assert.match(
+      copied,
+      /Ingredients\n\nRice\n68 g White jasmine rice, dry\n\nShawarma\n190 g Chicken thighs, skinless/,
+    )
+    assert.match(copied, /Method\n1\. Pat the chicken thigh/)
+    assert.match(copied, /6\. Layer the grain/)
     assert.equal(await page.locator('.ingredient').first().getAttribute('aria-pressed'), 'true')
     assert.equal(await page.evaluate(() => JSON.stringify(state)), recipeBefore)
     await click('close')
     await click('shop')
     const jasmine = await page.locator('[data-a="bought:white"]').innerText()
     assert.match(jasmine, /Jasminris/)
-    assert.match(jasmine, /300 g/)
+    assert.match(jasmine, /259 g/)
     assert.equal(await page.locator('[data-a="bought:rice"]').count(), 0)
     await click('home')
     await click('prefs')
     assert.equal(await page.locator('[data-a^="preset:"]').count(), 0)
     assert.equal(await page.locator('[name=kcal]').inputValue(), '2200')
-    assert.match(await page.locator('#goalPreview').innerText(), /2,217 kcal/)
+    assert.match(await page.locator('#goalPreview').innerText(), /2,204 kcal/)
     await page.fill('[name=kcal]', '2250')
     await page.locator('button[form=settings]').click()
     await page.reload()
-    assert.equal((await model()).q.white, 75)
+    assert.equal((await model()).q.white, 68)
     assert.equal(await page.evaluate(() => state.kcal), 2250)
     await click('nutrition')
     assert.equal(await page.locator('[data-a="microMode:1"]').getAttribute('aria-pressed'), 'true')
-    assert.match(await page.locator('.nutBig').innerText(), /2,221/)
+    assert.match(await page.locator('.nutBig').innerText(), /2,202/)
     await click('microMode:0')
     assert.match(await page.locator('.nutBig').innerText(), /^0/)
     await click('microMode:1')
@@ -103,7 +106,7 @@ async function run() {
     await click('prefs')
     await page.fill('[name=kcal]', '2200')
     await page.locator('button[form=settings]').click()
-    assert.equal((await model()).q.white, 75)
+    assert.equal((await model()).q.white, 68)
     await click('home')
     await click('dayToggle')
     assert.equal(await page.locator('#fuelTime').inputValue(), '17:00')
@@ -187,9 +190,9 @@ async function run() {
         .locator('.fuelLine')
         .evaluateAll((rows) => rows.map((r) => Array.from(r.children, (c) => c.textContent))),
       [
-        ['Before', '225 kcal', '48 g carbs'],
+        ['Before', '223 kcal', '48 g carbs'],
         ['After', '69 kcal', '8 g protein'],
-        ['Total', '293 kcal', '12 g protein'],
+        ['Total', '292 kcal', '12 g protein'],
       ],
     )
     await click('prePick:s9')
@@ -215,13 +218,13 @@ async function run() {
     for (const [k, v] of Object.entries({ cost: '45', time: '20', protein: '40' }))
       await page.selectOption('#libraryFilters [name=' + k + ']', v)
     await page.locator('#useFilters').click()
-    assert.equal(await page.locator('.food').count(), 8)
+    assert.equal(await page.locator('.food').count(), 4)
+    await click('libClear')
     await click('recipe:d11')
     await click('alt:salmon')
     await click('pick:salmon:thigh')
     assert.match(await page.locator('.recipehead').innerText(), /Lemon chicken pasta/)
     await click('close')
-    await click('libClear')
     await page.selectOption('#libOrder', 'micro-7')
     assert.equal(await page.locator('.food .main').first().getAttribute('data-a'), 'recipe:l7')
     await click('nutrition')
@@ -233,7 +236,7 @@ async function run() {
     await click('swap:0')
     await click('recipe:b4')
     await page.locator('.newDay summary').click()
-    assert.match(await page.locator('.newDay').innerText(), /Weekly average · 18 → 19/)
+    assert.match(await page.locator('.newDay').innerText(), /Weekly average · 18 → 18/)
     await click('choose:0:b4')
     assert.equal(await page.evaluate(() => day(sel)[0].id), 'b4')
     await click('meal:0')
@@ -244,7 +247,7 @@ async function run() {
     for (const [id, carbs] of [
       ['s7', 35],
       ['s6', 56],
-      ['s4', 44],
+      ['s4', 43],
     ]) {
       const card = page.locator('.prePick[data-a="prePick:' + id + '"]')
       assert.equal(
@@ -302,16 +305,19 @@ async function run() {
     await fill('rice', '60,5')
     await click('applySize')
     assert.equal((await model()).q.white, 60.5)
-    assert.equal((await model()).q.thigh, 250)
+    assert.equal((await model()).q.thigh, 237.5)
     await click('alt:thigh')
     await click('pick:thigh:breast')
     const changed = await model()
-    assert.equal(changed.q.breast, 250)
+    assert.equal(changed.q.breast, 237.5)
     assert.equal(changed.q.white, 60.5)
     const adjusted = await copy()
-    assert.match(adjusted, /250 g Chicken breast, skinless\n60.5 g White jasmine rice/)
+    assert.match(
+      adjusted,
+      /60.5 g White jasmine rice, dry\n\nShawarma\n237.5 g Chicken breast, skinless/,
+    )
     assert.doesNotMatch(adjusted, /Chicken thighs/)
-    assert.equal(await page.evaluate(() => weekTotals(monday(sel)).qty.white), 285.5)
+    assert.equal(await page.evaluate(() => weekTotals(monday(sel)).qty.white), 251.5)
     await click('log:1')
     await page.reload()
     assert.deepEqual(await page.evaluate(() => nutritionStats(sel).logged), changed.v)
@@ -323,7 +329,7 @@ async function run() {
     await click('resize')
     await click('portionReset')
     await click('applySize')
-    assert.equal((await model()).q.breast, 200)
+    assert.equal((await model()).q.breast, 190)
     await click('clearSwaps')
     assert.deepEqual((await model()).q, original.q)
     await click('close')
@@ -386,6 +392,29 @@ async function run() {
     await click('close')
     for (const width of [320, 375, 430, 820, 821, 900, 1024, 1280]) {
       await page.setViewportSize({ width, height: 850 })
+      if (width === 320)
+        assert.deepEqual(
+          await page.evaluate(() => {
+            const failures = []
+            for (const id of ids) {
+              recipe(id)
+              const m = currentMeal()
+              const invalid = [...sheet.querySelectorAll('[data-a^="alt:"]')].some(
+                (b) => !Object.hasOwn(m.map, b.dataset.a.slice(4)),
+              )
+              if (
+                invalid ||
+                sheet.scrollWidth > sheet.clientWidth + 1 ||
+                !sheet.querySelector('.cookPart') ||
+                !sheet.querySelector('.step')
+              )
+                failures.push(id)
+              closeSheet()
+            }
+            return failures
+          }),
+          [],
+        )
       await click('recipes')
       assert.ok(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),

@@ -34,6 +34,10 @@ const choices = {
 }
 function options(id, k) {
   if (importedID(id)) return importedSwaps(k)
+  if (k === 'yog' && ['d4', 'd11'].includes(id)) return ['cream', 'skyr']
+  if (k === 'milk' && id === 's2') return ['milk1', 'none']
+  if (k === 'peanut' && id === 'b16') return ['none']
+  if (k === 'oil' && ['b4', 'b6', 'b16'].includes(id)) return ['butter', 'olive']
   if (collection[id]) return collection[id].swaps[k] || []
   if (id === 'plate') return Object.keys(plateRoles[k][1]).filter((to) => to !== k)
   if (k === 'beef' && id === 'd6') return ['steak', 'thigh', 'breast']
@@ -97,6 +101,7 @@ function composeBase(
     locked = false,
     old = false,
     budget,
+    plannedDefaults,
     hotSauce = false,
     previousBagel = false,
     weights = DATA.r[id],
@@ -107,6 +112,9 @@ function composeBase(
 
   const map = choiceMap(id, dairy, swaps, locked, budget),
     q = {}
+  if (plannedDefaults && !locked)
+    for (const [k, food] of Object.entries(plannedDefaults))
+      if (!swaps[k] && !size?.grams?.[k] && !(budget || state.budget)?.[k]) map[k] = food
   if (hotSauce) map.spicy = 'hotSauce'
   if (previousBagel) map.bagel = 'oldBagel'
   if (old) {
@@ -186,7 +194,7 @@ function day(k, budget, dairy = state.dairy) {
       id = item.id || base
     let old = !!(item.done && !item.swaps && id !== 'plate')
     // Prior logs retain their original quantities, including individual overrides.
-    const logVersion = item.done ? item.portionVersion || 1 : 4
+    const logVersion = item.done ? item.portionVersion || 1 : 5
     const weights =
       logVersion < 4
         ? {
@@ -198,6 +206,7 @@ function day(k, budget, dairy = state.dairy) {
         : DATA.r[id]
     const meal = composeMeal(id, {
       heat: item.done ? item.heat || null : state.heat,
+      classic: logVersion < 5,
       previousBagel: logVersion < 3 && id === 's12',
       dairy: item.dairy || dairy,
       swaps: item.swaps,

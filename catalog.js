@@ -119,31 +119,20 @@ function resetCatalog() {
   sortMode = selecting === null ? 'featured' : 'closest'
 }
 function prepTime(m) {
+  if (m.cookbook) return kitchenMinutes(m)
   if (importedID(m.id)) return state.imports[m.id].minutes
   if (m.q.cookedRice && ['l7', 'b13'].includes(m.id)) return m.id === 'l7' ? 20 : 15
-  if (m.id === 'plate') return m.q.rice ? 35 : m.q.potato ? 30 : 20
+  if (m.id === 'plate') return m.q.rice ? 40 : m.q.potato ? 30 : m.q.white ? 25 : 20
   if (m.id === 'b2' && m.q.oats) return Infinity
   return Math.max(prepMinutes[m.id] || 20, m.q.rice ? 35 : 0)
 }
-const timeLabel = (m) => (Number.isFinite(prepTime(m)) ? prepTime(m) + ' min' : 'Overnight')
+const timeLabel = (m) =>
+  Number.isFinite(prepTime(m)) ? prepTime(m) + ' min' : m.cookbook ? '5 min + overnight' : 'Overnight'
 const noCooking = (m) =>
-  [
-    'b17',
-    's16',
-    's20',
-    'quick',
-    'b2',
-    's2',
-    's3',
-    's4',
-    's6',
-    's9',
-    's10',
-    's11',
-    's13',
-    's14',
-  ].includes(m.id) ||
-  (m.id === 's5' && !m.q.choc)
+  ['quick', 's4', 's9', 's10', 's11', 's13', 's14'].includes(m.id) ||
+  (m.id === 's6' && !m.q.oats) ||
+  (m.id === 's2' && !!m.q.choc) ||
+  (m.id === 's1' && !m.q.egg)
 const libraryKey = (text) =>
   searchKey(text)
     .replace(/[^a-z0-9]+/g, ' ')

@@ -83,7 +83,7 @@ function readMeal(x, book = state) {
     if (x.done) meal.heat = x.heat
   }
   if (x.portionVersion !== undefined) {
-    requireData([1, 2, 3, 4].includes(x.portionVersion))
+    requireData([1, 2, 3, 4, 5].includes(x.portionVersion))
     if (x.portionVersion >= 2) meal.portionVersion = x.portionVersion
   }
   if (x.swaps !== undefined) meal.swaps = checkedSwaps(x.id, x.swaps, book)

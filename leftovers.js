@@ -370,11 +370,19 @@ function matchCard(row, n) {
  ${!pack && Object.keys(remaining).length ? `<p class="small">Still left · ${leftSummary(remaining)}</p>` : ''}
  ${leftoverFit(m, i) ? '' : '<p class="small deviation">Adjusted portion outside the usual ' + slots[i].toLowerCase() + ' range.</p>'}
  <details><summary>Ingredients & method</summary>
- ${copyRecipeButton(n)}
- <div class="portionList">${Object.entries(m.q)
-   .map(([key, g]) => `<div><span>${label(key)}</span><b>${g} g</b></div>`)
-   .join('')}</div>
- ${Object.keys(m.q).some((key) => pantryProxy[key]) ? '<p class="small">Includes approximate nutrition matches. See the recipe card for sources.</p>' : ''}
+ ${copyRecipeButton(n)}${kitchenPanel(m)}
+ <div class="portionList">${ingredientSections(m)
+   .map(
+     ([name, rows]) =>
+       (name ? `<h4>${esc(name)}</h4>` : '') +
+       rows
+         .filter((r) => r.g)
+         .map(({ k, g }) => `<div><span>${esc(label(k))}</span><b>${g} g</b></div>`)
+         .join(''),
+   )
+   .join(
+     '',
+   )}</div>${Object.keys(m.q).some((key) => pantryProxy[key]) ? '<p class="small">Includes approximate nutrition matches. See the recipe card for sources.</p>' : ''}
  <ol>${method(m)
    .map((t) => `<li>${t}</li>`)
    .join('')}</ol></details>
