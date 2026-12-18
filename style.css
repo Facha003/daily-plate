@@ -864,6 +864,49 @@ dialog::backdrop {
 .recipehead h2 {
   margin-bottom: 8px;
 }
+.recipehead > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.recipeCopy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  min-width: min(136px, 100%);
+  max-width: 100%;
+  margin-top: 9px;
+  padding: 6px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--green);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.recipeCopy:is(:hover, :focus-visible) {
+  background: var(--pale);
+}
+.matchCard .recipeCopy {
+  width: 100%;
+  margin: 0 0 8px;
+}
+.recipeSelection {
+  margin: 12px 0;
+}
+.recipeSelection textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  font: inherit;
+  user-select: text;
+  -webkit-user-select: text;
+}
 .facts {
   gap: 8px;
   background: var(--pale);

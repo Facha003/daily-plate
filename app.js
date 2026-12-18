@@ -751,6 +751,9 @@ document.addEventListener('click', (e) => {
       if (sheet.open) b.outerHTML = fav(p)
       render()
       break
+    case 'copyRecipe':
+      copyRecipe(b, p === undefined ? currentMeal() : leftovers.rows[i]?.meal)
+      break
     case 'mark':
       b.classList.toggle('done')
       b.setAttribute('aria-pressed', String(b.classList.contains('done')))

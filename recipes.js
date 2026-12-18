@@ -1,12 +1,12 @@
 'use strict'
 // Recipe preview, ingredient substitutions and meal assignment.
 let draft = null
-function baseMethod(m) {
+function baseMethod(m, plainText = false) {
   if (importedID(m.id)) {
     const steps = state.imports[m.id].steps
-    return steps.length
-      ? steps.map(esc)
-      : ['No method supplied. Follow your original recipe and the instructions on each package.']
+    if (!steps.length)
+      return ['No method supplied. Follow your original recipe and the instructions on each package.']
+    return plainText ? steps : steps.map(esc)
   }
   if (collection[m.id]) return specialSteps(m)
   if (m.id === 'plate') return plateMethod(m)
@@ -184,6 +184,131 @@ function baseMethod(m) {
   }
   return [...head, ...s.split(/(?<=\.) /), ...tail]
 }
+function preparationNotes(m) {
+  const notes = []
+  if (!importedID(m.id)) {
+    if (fresh[m.id] || m.q.cookedRice)
+      notes.push(
+        'Choose halal meat and stock, and lactose-free dairy or Skyr. Weigh food raw and grains dry unless labelled cooked.',
+      )
+    else if (
+      ['thigh', 'beef', 'breast', 'steak', 'salmon', 'potato', 'rice', 'white', 'pasta'].some(
+        (k) => m.q[k],
+      )
+    )
+      notes.push('Raw meat, fish and potatoes. Dry grains and pasta.')
+  }
+  if (m.id === 'l10')
+    notes.push(
+      m.q.peanut ? 'Contains peanuts. Choose wholewheat spaghetti if using pasta.' : 'Contains almonds.',
+    )
+  if (m.q.milkSoy)
+    notes.push(
+      'Contains soy. Choose an unsweetened soy drink fortified with calcium, B2, B12 and vitamin D. Check the label, as amounts vary.',
+    )
+  return notes
+}
+
+// Use the displayed serving (including swaps, garnishes and portion edits).
+// Keep the clipboard independent of the checklist, account data and HTML.
+function recipeText(m) {
+  const lines = [m.name]
+  const details = [sizeName(m.size), ...(m.old ? ['Original recipe'] : [timeLabel(m), costText(m)])]
+  lines.push(details.join(' · '))
+  const [kcal, protein, carbs, fat, fibre] = m.v.map(num)
+  const fibreText = partialFibre(m.q)
+    ? m.v[4] > 0
+      ? fibre + ' g fibre (partial)'
+      : 'Fibre unavailable'
+    : fibre + ' g fibre'
+  lines.push(`${kcal} kcal · ${protein} g protein · ${carbs} g carbs · ${fat} g fat · ${fibreText}`)
+  if (m.flavour) {
+    const { title, level, saltNote, checkNote } = seasoningDetails(m)
+    lines.push('', [title, level].filter(Boolean).join(' · '), saltNote)
+    if (checkNote) lines.push(checkNote)
+  }
+  if (importedID(m.id)) {
+    const r = state.imports[m.id]
+    const estimates = r.estimated.filter((k) => m.map[k] === k && !m.size?.grams?.[k])
+    if (estimates.length) lines.push('Estimated quantities for ' + estimates.map(label).join(', ') + '.')
+    if (r.origin || m.size || Object.entries(m.map).some(([a, b]) => a !== b))
+      lines.push('Use the ingredient amounts below if the original steps differ.')
+  }
+  if (timingGuide[m.id]) {
+    lines.push('', 'Pre-workout · ' + timingGuide[m.id].time)
+    const split = timedParts(m)
+    if (split) lines.push('Before training — ' + split.nowFood, 'After training — ' + split.laterFood)
+    lines.push(timingTip(m))
+  }
+  const notes = preparationNotes(m)
+  if (notes.length) lines.push('', ...notes)
+  lines.push('', 'Ingredients')
+  for (const [k, g] of Object.entries(m.q)) {
+    if (g > 0) lines.push(g + (isDrink(k) && !importedID(m.id) ? ' ml ' : ' g ') + label(k))
+  }
+  // These two preparation ingredients are listed outside the nutrient totals.
+  if (m.id === 'd21')
+    lines.push(scaledGrams(2, m.size?.pct) + ' g cinnamon stick (remove before serving)')
+  if (m.id === 'd20')
+    lines.push(Math.round((60 * (m.size?.pct || 100)) / 100) + ' g reserved pasta water')
+  lines.push('', 'Method', ...method(m, true).map((step, i) => `${i + 1}. ${step}`))
+  return lines.join('\n')
+}
+
+VECTORS.Copy =
+  '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h1"/>'
+function copyRecipeButton(index) {
+  const action = index === undefined ? 'copyRecipe' : 'copyRecipe:' + index
+  return `<button type="button" data-a="${action}" class="recipeCopy" aria-live="polite">${svg('Copy', 16)}Copy recipe</button>`
+}
+
+// Select inside the open dialog so iOS and browsers without clipboard access
+// can still copy the entire recipe with their native Copy command.
+function selectRecipeText(button, text) {
+  const box = document.createElement('div')
+  box.className = 'recipeSelection'
+  box.innerHTML =
+    '<p class="small">Automatic copying is blocked. The whole recipe is selected. Choose Copy on your device.</p><textarea readonly rows="5" aria-label="Full recipe"></textarea>'
+  const field = box.querySelector('textarea')
+  field.value = text
+  const anchor = button.closest('.recipehead') || button
+  anchor.after(box)
+  field.focus({ preventScroll: true })
+  field.select()
+  field.setSelectionRange(0, text.length)
+  try {
+    if (document.execCommand('copy')) {
+      box.remove()
+      button.focus({ preventScroll: true })
+      return true
+    }
+  } catch {
+    /* Leave the selection available for manual copying. */
+  }
+  box.scrollIntoView({ block: 'nearest' })
+  return false
+}
+async function copyRecipe(button, meal) {
+  if (!meal || button.hasAttribute('aria-busy')) return
+  const text = recipeText(meal)
+  sheet.querySelector('.recipeSelection')?.remove()
+  button.setAttribute('aria-busy', 'true')
+  try {
+    // Invoke immediately in the tap handler, before any asynchronous work.
+    await navigator.clipboard.writeText(text)
+  } catch {
+    if (!button.isConnected || !selectRecipeText(button, text)) return
+  } finally {
+    button.removeAttribute('aria-busy')
+  }
+  if (!button.isConnected) return
+  button.innerHTML = svg('Check', 16) + 'Copied!'
+  clearTimeout(button.feedbackTimer)
+  button.feedbackTimer = setTimeout(() => {
+    button.innerHTML = svg('Copy', 16) + 'Copy recipe'
+  }, 1800)
+}
+
 function ingredientRows(m, locked) {
   const q = m.old ? m.q : m.weights
   return Object.entries(q)
@@ -247,7 +372,13 @@ function showMeal() {
       : 'Try swaps, then add the recipe to your plan.'
   modal(
     preview ? 'Prep for ' + fmt(shift(sel, 1)) : inDay ? slots[i] + ' · ' + fmt(sel) : types(id),
-    `<div class="recipehead">${im(id)}<div><h2>${m.name}</h2><p class="small">${sizeName(m.size)} · ${m.old ? 'Original recipe' : costText(m)}${inDay ? ' · ' + mealTime(sel, original) : ''}${m.old ? '' : ' · ' + timeLabel(m)}</p></div></div>${factbar(m.v, partialFibre(m.q))}${tastePanel(m)}${importedNotes(m)}${timingNote(m)}${timingActions(m, inDay)}${inDay || preview || selecting === null ? '' : swapPreview(m, selecting)}${locked ? '' : sizeButton(m)}${customTools(m, inDay, locked)}${freshDetails(m, locked)}${explainMeal(m, draft.learning, !locked)}${expandRecipeNutrition(m)}<div class="row ingHead"><h3>Ingredients</h3>${!locked && Object.keys(draft.custom).length && id !== 'plate' ? textbtn('Reset swaps', 'clearSwaps', 'RotateCcw') : ''}</div><p class="small">${info}</p>${importedID(id) ? '' : fresh[id] || m.q.cookedRice ? '<p class="small">Choose halal meat and stock, and lactose-free dairy or Skyr. Weigh food raw and grains dry unless labelled cooked.</p>' : m.q.thigh || m.q.beef || m.q.breast || m.q.steak || m.q.salmon || m.q.potato || m.q.rice || m.q.white || m.q.pasta ? '<p class="small">Raw meat, fish and potatoes. Dry grains and pasta.</p>' : ''}${m.id === 'l10' ? '<p class="small">' + (m.q.peanut ? 'Contains peanuts. Choose wholewheat spaghetti if using pasta.' : 'Contains almonds.') + '</p>' : ''}${m.q.milkSoy ? `<p class="small">Contains soy. Choose an unsweetened soy drink fortified with calcium, B2, B12 and vitamin D. Check the label, as amounts vary.</p>` : ''}${ingredientRows(m, locked)}${flavourIngredients(m)}${m.id === 'd21' ? '<p class="small">Also use ' + scaledGrams(2, m.size?.pct) + ' g cinnamon stick. Discard before serving.</p>' : m.id === 'd20' ? '<p class="small">Reserve ' + Math.round((60 * (m.size?.pct || 100)) / 100) + ' g pasta water.</p>' : ''}<h3>Method</h3>${method(
+    `<div class="recipehead">${im(id)}<div><h2>${m.name}</h2><p class="small">${sizeName(m.size)} · ${m.old ? 'Original recipe' : costText(m)}${inDay ? ' · ' + mealTime(sel, original) : ''}${m.old ? '' : ' · ' + timeLabel(m)}</p>${copyRecipeButton()}</div></div>${factbar(m.v, partialFibre(m.q))}${tastePanel(m)}${importedNotes(m)}${timingNote(m)}${timingActions(m, inDay)}${inDay || preview || selecting === null ? '' : swapPreview(m, selecting)}${locked ? '' : sizeButton(m)}${customTools(m, inDay, locked)}${freshDetails(m, locked)}${explainMeal(m, draft.learning, !locked)}${expandRecipeNutrition(m)}<div class="row ingHead"><h3>Ingredients</h3>${!locked && Object.keys(draft.custom).length && id !== 'plate' ? textbtn('Reset swaps', 'clearSwaps', 'RotateCcw') : ''}</div><p class="small">${info}</p>${preparationNotes(
+      m,
+    )
+      .map((note) => '<p class="small">' + esc(note) + '</p>')
+      .join(
+        '',
+      )}${ingredientRows(m, locked)}${flavourIngredients(m)}${m.id === 'd21' ? '<p class="small">Also use ' + scaledGrams(2, m.size?.pct) + ' g cinnamon stick. Discard before serving.</p>' : m.id === 'd20' ? '<p class="small">Reserve ' + Math.round((60 * (m.size?.pct || 100)) / 100) + ' g pasta water.</p>' : ''}<h3>Method</h3>${method(
       m,
     )
       .map(

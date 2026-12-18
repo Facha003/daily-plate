@@ -28,7 +28,7 @@ function near(a, b) {
 }
 const plain = (x) => JSON.parse(JSON.stringify(x))
 test('all application scripts are included in the offline cache', () => {
-  assert.ok(read('sw.js').includes('dailyplate-static-22'))
+  assert.ok(read('sw.js').includes('dailyplate-static-23'))
   for (const file of scripts) assert.ok(read('sw.js').includes('./' + file), file)
 })
 test('all 81 recipes, two dairy options and 25 nutrient columns match the independent decimal calculation', () => {
@@ -1526,4 +1526,69 @@ test('a swap preview and a small portion apply heat exactly once, including the 
     assert.ok(small.q.cayenne > 0)
     assert.ok(small.q.hotSauce > 0)
   }
+})
+
+test('recipe copy includes the full current serving, every ingredient and every method step', () => {
+  const { run } = runtime()
+  const results = run(`ids.map(id=>{
+    const m=buildMeal(id)
+    return { name:m.name, text:recipeText(m), ingredients:Object.entries(m.q).map(([k,g])=>g+(isDrink(k)?' ml ':' g ')+label(k)), steps:method(m) }
+  })`)
+  for (const { name, text, ingredients, steps } of results) {
+    assert.ok(text.startsWith(name + '\n1 serving · '), name)
+    assert.match(text, /kcal · \d+ g protein · \d+ g carbs · \d+ g fat · /)
+    const [intro, body] = text.split('\n\nIngredients\n')
+    assert.ok(intro.includes('g added salt'))
+    const [list, method] = body.split('\n\nMethod\n')
+    for (const ingredient of ingredients)
+      assert.ok(list.split('\n').includes(ingredient), name + ' ' + ingredient)
+    assert.equal(method, steps.map((s, i) => i + 1 + '. ' + s).join('\n'))
+    assert.doesNotMatch(text, /undefined|NaN|<button|data-a=|&amp;/)
+  }
+})
+test('copy reflects portions, spice preference, swaps, optional extras and pre-workout splits', () => {
+  const { run } = runtime()
+  const revised = run(
+    `recipeText(composeMeal('l1',{heat:'extra hot',swaps:{thigh:'breast'},size:compactSize(125,{rice:60.5})}))`,
+  )
+  assert.match(revised, /125% · adjusted/)
+  assert.match(revised, /250 g Chicken breast/)
+  assert.match(revised, /60.5 g White jasmine rice, dry/)
+  assert.match(revised, /Extra hot/)
+  assert.match(revised, /1.9 g Ground cayenne/)
+  assert.doesNotMatch(revised, /Chicken thighs/)
+  assert.doesNotMatch(run("recipeText(buildMeal('d20'))"), /Parmesan-style/)
+  assert.match(
+    run("recipeText(buildMeal('d20','skyr',{parm:'parm'}))"),
+    /15 g Halal lactose-free Parmesan-style cheese/,
+  )
+  assert.match(
+    run("recipeText(composeMeal('d20',{size:compactSize(150)}))"),
+    /90 g reserved pasta water/,
+  )
+  assert.match(run("recipeText(composeMeal('d21',{size:compactSize(150)}))"), /3 g cinnamon stick/)
+  assert.match(
+    run("recipeText(buildMeal('s7'))"),
+    /Before training — 120 g banana.*\nAfter training — 25 g wholegrain bread/,
+  )
+  assert.match(run("recipeText(buildMeal('l21'))"), /fibre \(partial\)/)
+})
+test('copy preserves plain text in imports and personal versions without changing the saved data', () => {
+  const { run } = importRuntime()
+  run(`const id=importKey('r')
+ state.imports[id]={name:'Lemon & oats',kind:'Breakfast',minutes:5,parts:{oats:70,lemon:8},estimated:['lemon'],steps:['Mix oats & lemon.',"Don't overmix."]}
+ installBook()
+ const original=JSON.stringify(state)`)
+  const text = run('recipeText(buildMeal(id))')
+  assert.match(text, /^Lemon & oats\n/)
+  assert.match(text, /Estimated quantities for Lemon juice/)
+  assert.ok(text.endsWith("1. Mix oats & lemon.\n2. Don't overmix."))
+  assert.equal(run('JSON.stringify(state)===original'), true)
+  run(`imp=customDraft(buildMeal('d4'),3)
+ imp.rows=imp.rows.filter(r=>r.food.key!=='spinach')
+ imp.steps="Sear & stir.\\nDon't scorch the garlic."
+ const mine=commitCustom(false,'2026-12-14')`)
+  const copied = run('recipeText(buildMeal(mine))')
+  assert.doesNotMatch(copied, /spinach|&amp;|&#39;/i)
+  assert.ok(copied.endsWith("1. Sear & stir.\n2. Don't scorch the garlic."))
 })

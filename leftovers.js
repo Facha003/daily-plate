@@ -370,6 +370,7 @@ function matchCard(row, n) {
  ${!pack && Object.keys(remaining).length ? `<p class="small">Still left · ${leftSummary(remaining)}</p>` : ''}
  ${leftoverFit(m, i) ? '' : '<p class="small deviation">Adjusted portion outside the usual ' + slots[i].toLowerCase() + ' range.</p>'}
  <details><summary>Ingredients & method</summary>
+ ${copyRecipeButton(n)}
  <div class="portionList">${Object.entries(m.q)
    .map(([key, g]) => `<div><span>${label(key)}</span><b>${g} g</b></div>`)
    .join('')}</div>

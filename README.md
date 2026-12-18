@@ -4,6 +4,8 @@
 
 Daily Plate opens on today's meals. Check off food, change a portion, swap ingredients or shop for a week. Your log stays on your device.
 
+Tap **Copy recipe** under a recipe name to copy its current serving, nutrition, ingredients and numbered instructions as plain text. The list includes every ticked ingredient and reflects swaps, portions and spice level. Leftover suggestions have the same button inside **Ingredients & method**.
+
 ## On your phone
 
 In Safari, tap **Share → Add to Home Screen**, enable **Open as Web App** and tap **Add**. Launch it from the icon while online so the offline files can finish loading. After an update, close and reopen the app while connected.

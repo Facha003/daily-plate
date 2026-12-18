@@ -1059,8 +1059,8 @@ function flavourStep(id, s, m) {
   }
 }
 
-function method(m) {
-  let base = baseMethod(m)
+function method(m, plainText = false) {
+  let base = baseMethod(m, plainText)
   if (!m.flavour || m.flavour.integrated) return base
   const {
     q,
@@ -1231,8 +1231,7 @@ function toggleCupboard(k) {
   next.focus({ preventScroll: true })
   if (top < 100) next.scrollIntoView({ block: 'center' })
 }
-function tastePanel(m) {
-  if (!m.flavour) return ''
+function seasoningDetails(m) {
   const { title, heat } = m.flavour
   const hasChilli = Object.keys(m.q).some(heatKey)
   const checks = Object.keys(m.q).filter(
@@ -1249,10 +1248,27 @@ function tastePanel(m) {
   const meat =
     ['thigh', 'beef', 'steak', 'breast', 'cookedThigh', 'cookedBreast'].some((k) => m.q[k]) ||
     Object.keys(m.q).some((k) => state.foods[k]?.meat)
+  return {
+    title,
+    level: hasChilli ? capital(heat) : '',
+    saltNote: `${Number(salt.toFixed(1))} g added salt · ${salt ? 'use this amount across the whole serving' : 'no extra salt needed'}`,
+    checkNote: (
+      (meat ? 'Use halal meat. ' : '') +
+      (checks.length
+        ? 'Check for halal, alcohol-free ' +
+          checks.map((k) => (k === 'salsa' ? 'mild salsa' : word(k))).join(', ') +
+          '.'
+        : '')
+    ).trim(),
+  }
+}
+function tastePanel(m) {
+  if (!m.flavour) return ''
+  const { title, level, saltNote, checkNote } = seasoningDetails(m)
   return `<section class="taste">
- <div><b>${esc(title)}</b>${hasChilli ? `<span class="heatBadge">${capital(heat)}</span>` : ''}</div>
- <p>${Number(salt.toFixed(1))} g added salt · ${salt ? 'use this amount across the whole serving' : 'no extra salt needed'}</p>
- ${checks.length || meat ? `<small>${meat ? 'Use halal meat. ' : ''}${checks.length ? 'Check for halal, alcohol-free ' + checks.map((k) => (k === 'salsa' ? 'mild salsa' : esc(word(k)))).join(', ') + '.' : ''}</small>` : ''}</section>`
+ <div><b>${esc(title)}</b>${level ? `<span class="heatBadge">${level}</span>` : ''}</div>
+ <p>${saltNote}</p>
+ ${checkNote ? `<small>${esc(checkNote)}</small>` : ''}</section>`
 }
 function flavourIngredients(m) {
   if (!m.flavour) return ''

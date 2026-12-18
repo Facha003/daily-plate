@@ -108,6 +108,15 @@ async function run() {
     await click('recipes')
     await click('category:Saved')
     await click('recipe:' + id)
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    const copy = async () => {
+      await click('copyRecipe')
+      await page.locator('.recipeCopy').filter({ hasText: 'Copied!' }).waitFor()
+      return page.evaluate(() => navigator.clipboard.readText())
+    }
+    const importedText = await copy()
+    assert.match(importedText, /\nIngredients\n/)
+    assert.match(importedText, /\nMethod\n1\. /)
     await page.locator('.recipeNut>summary').click()
     await page.locator('.nutFood>summary').first().click()
     await page.locator('.hundred>summary').first().click()
@@ -255,6 +264,9 @@ async function run() {
     await click('category:My versions')
     const version = await page.evaluate(() => recipeList({ group: 'My versions' })[0].m.id)
     await click('recipe:' + version)
+    const personalText = await copy()
+    assert.match(personalText, /^My omelette\n/)
+    assert.doesNotMatch(personalText.split('\nMethod\n')[0], /Frozen spinach/i)
     await click('like:' + version)
     await click('assign:' + version)
     await click('choose:0:' + version)
@@ -283,6 +295,29 @@ async function run() {
     await click('meal:1')
     await fit()
     assert.match(await page.locator('.taste').innerText(), /Extra hot/i)
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: () => Promise.reject(new Error('Denied')) },
+        configurable: true,
+      })
+      document.execCommand = () => false
+    })
+    await click('copyRecipe')
+    const selection = page.locator('.recipeSelection textarea')
+    await selection.waitFor()
+    assert.ok(
+      await selection.evaluate(
+        (field) =>
+          field.selectionStart === 0 &&
+          field.selectionEnd === field.value.length &&
+          field.value.includes('Extra hot') &&
+          field.value.includes('Method'),
+      ),
+    )
+    await fit()
+    await page.evaluate(() => delete navigator.clipboard)
+    assert.match(await copy(), /Extra hot/)
+    assert.equal(await selection.count(), 0)
     await click('close')
     await click('log:1')
     await click('shop')

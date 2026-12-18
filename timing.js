@@ -9,6 +9,12 @@ function fuelRows(m) {
 function timingPhase(when, food, values, kind) {
   return `<div class="timingPhase"><div><b>${when}</b><span>${num(values[0])} kcal · ${kind === 'carbs' ? num(values[2]) : num(values[1])} g ${kind}</span></div><span>${food}</span></div>`
 }
+function timingTip(m) {
+  if (m.q.oldBagel) return 'Logged with the previous homemade bagel estimate.'
+  if (m.id === 's11' && m.q.dates <= 50)
+    return 'Sip water alongside. If the dates feel heavy, try Banana & orange juice.'
+  return timingGuide[m.id].tip
+}
 function timingNote(m) {
   const guide = timingGuide[m.id]
   if (!guide) return ''
@@ -22,7 +28,7 @@ function timingNote(m) {
      : ['s6', 's4'].includes(m.id)
        ? timingPhase('Before', 'Whole snack', m.v, 'carbs')
        : ''
- }<p>${m.q.oldBagel ? 'Logged with the previous homemade bagel estimate.' : m.id === 's11' && m.q.dates <= 50 ? 'Sip water alongside. If the dates feel heavy, try Banana & orange juice.' : guide.tip}</p>${datesButtons(m)}</div>`
+ }<p>${timingTip(m)}</p>${datesButtons(m)}</div>`
 }
 function timingCard(ms) {
   const saved = state.fuelDays[sel],
