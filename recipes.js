@@ -337,14 +337,16 @@ function recipe(id, i = null, preview = false, size, initial) {
   const m = preview
     ? day(shift(sel, 1))[0]
     : i === null
-      ? initial || sizedMeal(id, state.dairy, {}, size)
+      ? initial || sizedMeal(id, state.dairy, {}, size, selecting ?? undefined)
       : day(sel)[i]
   draft = { id, i, preview, custom: m.custom || {}, size: m.size, original: m }
   showMeal()
 }
 function currentMeal() {
   const r = draft
-  return r.original.done || r.preview ? r.original : sizedMeal(r.id, r.original.dairy, r.custom, r.size)
+  return r.original.done || r.preview
+    ? r.original
+    : sizedMeal(r.id, r.original.dairy, r.custom, r.size, r.i ?? r.original.slot, r.original.goals)
 }
 function showMeal() {
   const { id, i, preview, original } = draft,
@@ -378,7 +380,7 @@ function showMeal() {
       : 'Try swaps, then add the recipe to your plan.'
   modal(
     preview ? 'Prep for ' + fmt(shift(sel, 1)) : inDay ? slots[i] + ' · ' + fmt(sel) : types(id),
-    `<div class="recipehead">${im(id)}<div><h2>${m.name}</h2><p class="small">${sizeName(m.size)} · ${m.old ? 'Original recipe' : costText(m)}${inDay ? ' · ' + mealTime(sel, original) : ''}${m.old ? '' : ' · ' + timeLabel(m)}</p>${copyRecipeButton()}</div></div>${factbar(m.v, partialFibre(m.q))}${inDay && !preview ? manualButton(i) : ''}${tastePanel(m)}${kitchenPanel(m)}${importedNotes(m)}${timingNote(m)}${timingActions(m, inDay)}${inDay || preview || selecting === null ? '' : swapPreview(m, selecting)}${locked ? '' : sizeButton(m)}${customTools(m, inDay, locked)}${freshDetails(m, locked)}${explainMeal(m, draft.learning, !locked)}${expandRecipeNutrition(m)}<div class="row ingHead"><h3>Ingredients</h3>${!locked && Object.keys(draft.custom).length && id !== 'plate' ? textbtn('Reset swaps', 'clearSwaps', 'RotateCcw') : ''}</div><p class="small">${info}</p>${preparationNotes(
+    `<div class="recipehead">${im(id)}<div><h2>${m.name}</h2><p class="small">${sizeName(m.size)} · ${m.old ? 'Original recipe' : costText(m)}${inDay ? ' · ' + mealTime(sel, original) : ''}${m.old ? '' : ' · ' + timeLabel(m)}</p>${copyRecipeButton()}</div></div>${factbar(m.v, partialFibre(m.q))}${servingGoal(m)}${inDay && !preview ? manualButton(i) : ''}${tastePanel(m)}${kitchenPanel(m)}${importedNotes(m)}${timingNote(m)}${timingActions(m, inDay)}${inDay || preview || selecting === null ? '' : swapPreview(m, selecting)}${locked ? '' : sizeButton(m)}${customTools(m, inDay, locked)}${freshDetails(m, locked)}${explainMeal(m, draft.learning, !locked)}${expandRecipeNutrition(m)}<div class="row ingHead"><h3>Ingredients</h3>${!locked && Object.keys(draft.custom).length && id !== 'plate' ? textbtn('Reset swaps', 'clearSwaps', 'RotateCcw') : ''}</div><p class="small">${info}</p>${preparationNotes(
       m,
     )
       .map((note) => '<p class="small">' + esc(note) + '</p>')
@@ -457,14 +459,15 @@ function editMeal(k, to) {
 }
 
 function assign(id) {
+  const servingAt = (i) => sizedMeal(id, draft.original.dairy, draft.custom, draft.size, i)
   modal(
     'Use this meal',
-    `<p>Choose a meal to replace on <b>${dayName(sel)}, ${fmt(sel)}</b> with ${currentMeal().name}. The shopping list will update too.</p><div class="space">${day(
+    `<p>Choose a meal to replace on <b>${dayName(sel)}, ${fmt(sel)}</b> with ${currentMeal().name}. Portions fit the selected slot where possible. The shopping list will update too.</p><div class="space">${day(
       sel,
     )
       .map(
         (m) =>
-          `<button class="cardbutton" data-a="choose:${m.i}:${id}">${im(m.id, 'thumb')}<span class="grow"><b>${slots[m.i]}${m.done ? ' · Logged' : ''}</b><span class="small">${m.name}</span><span class="meta">${signed(currentMeal().v[0] - m.v[0], ' kcal')} · ${signed(currentMeal().v[1] - m.v[1], ' g protein')}</span><span class='small dayProjection'>Day · ${assignedDay(currentMeal(), m.i)}</span></span>${svg('ArrowLeftRight', 17)}</button>`,
+          `<button class="cardbutton" data-a="choose:${m.i}:${id}">${im(m.id, 'thumb')}<span class="grow"><b>${slots[m.i]}${m.done ? ' · Logged' : ''}</b><span class="small">${m.name}</span><span class="meta">${signed(servingAt(m.i).v[0] - m.v[0], ' kcal')} · ${signed(servingAt(m.i).v[1] - m.v[1], ' g protein')}</span><span class='small dayProjection'>Day · ${assignedDay(servingAt(m.i), m.i)}</span></span>${svg('ArrowLeftRight', 17)}</button>`,
       )
       .join('')}</div>`,
   )

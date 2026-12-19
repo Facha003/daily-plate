@@ -56,7 +56,7 @@ function setPortionPercent(pct) {
   for (const input of sheet.querySelectorAll('[data-grams]')) {
     const role = input.dataset.grams,
       a = edit.anchors[role]
-    const base = serving(m.id, role, m.map[role], m.weights[role])
+    const base = m.standardParts?.[role] ?? serving(m.id, role, m.map[role], m.weights[role])
     input.value = a ? Math.max(0.1, Math.round((a.g * pct * 10) / a.pct) / 10) : scaledGrams(base, pct)
   }
   previewPortion()
@@ -87,7 +87,8 @@ function previewPortion() {
       valid = false
       continue
     }
-    if (g !== scaledGrams(serving(m.id, k, m.map[k], m.weights[k]), pct)) overrides[k] = g
+    if (g !== scaledGrams(m.standardParts?.[k] ?? serving(m.id, k, m.map[k], m.weights[k]), pct))
+      overrides[k] = g
   }
   $('#portionForm .warn').textContent = valid
     ? ''
@@ -99,7 +100,7 @@ function previewPortion() {
     return false
   }
   edit.next = compactSize(pct, overrides)
-  const next = sizedMeal(m.id, m.dairy, m.map, edit.next),
+  const next = sizedMeal(m.id, m.dairy, m.map, edit.next, m.slot, m.goals),
     v = next.v
   const slot = draft.i ?? selecting
   const dayV = slot === null ? null : projectMeal(next, slot).plan

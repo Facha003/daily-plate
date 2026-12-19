@@ -692,7 +692,7 @@ function savedSeasoning(id, weights) {
         : 0.5
   return [name, salt, additions]
 }
-function composeMeal(id, options = {}) {
+function standardMeal(id, options = {}) {
   const { heat = state.heat, weights = DATA.r[id] } = options
   const saved = state.imports[id]
   if (!heat || options.old || (!flavours[id] && !saved?.origin)) return composeBase(id, options)

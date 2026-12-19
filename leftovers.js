@@ -124,7 +124,7 @@ const slotRanges = [
   [620, 700, 42],
 ]
 function leftoverFit(m, i) {
-  const [lo, hi, protein] = slotRanges[i]
+  const [lo, hi, protein] = slotRange(i, m.goals ?? targetAt(targetDate()))
   return m.v[0] >= lo && m.v[0] <= hi && m.v[1] >= protein
 }
 // A saved import may use a local key for the very same Norwegian table row.
@@ -135,7 +135,7 @@ function pantryEquivalent(k) {
     [...fixedFoods].find((key) => !pantryProxy[key] && DATA.urls[key] === foodSlug + f.ref + '/') || k
   )
 }
-function matchServing(base, have, i) {
+function matchServing(base, have, i, goals = base.goals ?? targetAt(targetDate())) {
   const map = { ...base.map },
     picked = {},
     reserved = new Set()
@@ -157,7 +157,7 @@ function matchServing(base, have, i) {
     }
   }
   if (!reserved.size) return null
-  const m = composeMeal(base.id, { swaps: map })
+  const m = composeMeal(base.id, { swaps: map, slot: i, goals })
   const used = {},
     taken = {},
     grams = {}
@@ -169,14 +169,15 @@ function matchServing(base, have, i) {
     taken[k] = g
     used[map[role]] = g
   }
-  const make = () => composeMeal(m.id, { swaps: map, size: compactSize(100, { ...grams }) })
+  const make = () =>
+    composeMeal(m.id, { swaps: map, slot: i, goals, size: compactSize(100, { ...grams }) })
   let meal = make()
   // Keep the requested amounts fixed. If needed, balance an unclaimed
   // protein or starch, within a practical range of the normal portion.
-  const [lo, hi, min] = slotRanges[i]
+  const [lo, hi, min] = slotRange(i, goals)
   const edit = (foods, axis, goal) => {
     const r = Object.keys(map).find(
-      (r) => !reserved.has(r) && foods.includes(map[r]) && DATA.db[map[r]][axis] > 0,
+      (r) => !reserved.has(r) && foods.includes(foodRole(map[r])) && DATA.db[map[r]][axis] > 0,
     )
     if (!r) return
     const g = m.parts[r],
@@ -184,7 +185,7 @@ function matchServing(base, have, i) {
     grams[r] = Math.max(1, Math.round(Math.max(g * 0.45, Math.min(g * 1.65, g + delta))))
     meal = make()
   }
-  if (!importedID(m.id)) {
+  if (!importedID(m.id) || goals.protein) {
     if (meal.v[1] < min) edit(['thigh', 'breast', 'beef', 'salmon', 'skyr', 'yog'], 1, min + 2)
     if (meal.v[0] < lo || meal.v[0] > hi)
       edit(
@@ -230,7 +231,7 @@ function leftoverMatches(have, k, slot = -1) {
     if (id === 'plate') continue
     const i = id === 'quick' ? 1 : slots.indexOf(types(id))
     if (i < 0 || (slot !== -1 && i !== slot)) continue
-    const match = matchServing(buildMeal(id), have, i)
+    const match = matchServing(composeMeal(id, { goals: targetAt(k), slot: i }), have, i, targetAt(k))
     if (!match) continue
     result.push({ ...match, k, previous: meals[i] })
   }
@@ -295,14 +296,14 @@ function packIdeas(w, pack, from) {
       // Replacing a meal releases its existing allocation from this pack.
       const old = previous.q[key] || 0
       const available = Math.round((old + left) * 10) / 10
-      let row = matchServing(base, { [key]: available }, i)
+      let row = matchServing(base, { [key]: available }, i, targetAt(k))
       if (
         row &&
         (!leftoverFit(row.meal, i) || row.meal.q[key] <= old) &&
         base.q[key] > old &&
         base.q[key] < available
       )
-        row = matchServing(base, { [key]: base.q[key] }, i)
+        row = matchServing(base, { [key]: base.q[key] }, i, targetAt(k))
       if (!row || !row.meal.q[key] || row.meal.q[key] <= old || !leftoverFit(row.meal, i)) continue
       const net = Math.round((row.meal.q[key] - old) * 10) / 10
       const score =
@@ -335,7 +336,7 @@ function shoppingLeftovers(w) {
     const k = shift(w, j)
     if (!state.dates[k]) continue
     for (const m of day(k)) {
-      if(m.manual)continue
+      if (m.manual) continue
       const used = state.dates[k]?.[m.i]?.used
       if (used)
         for (const [key, g] of Object.entries(used))

@@ -1,5 +1,7 @@
 # Daily Plate cooking review
 
+> These tables describe the original servings before 19 December 2026. See [Daily targets](README.md#on-your-phone) for the current portions. The app recalculates quantities, nutrition and costs for your settings.
+
 This is a recipe and technique review. None of these dishes was physically taste-tested for this release. The table explains the texture or flavour decision behind each serving. The app has the full ingredient groups and numbered methods.
 
 The default week contains 28 servings. At the default Hot setting with Skyr, the ingredients used cost roughly 1185 kr at the built-in prices. Actual spending depends on local prices, pack sizes and what is already in the cupboard. The planned meals use 1200 g chicken thigh and 600 g salmon.

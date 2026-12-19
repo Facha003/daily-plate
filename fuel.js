@@ -116,7 +116,7 @@ function timingChoice(id, ms, onlyFree = false) {
   const slot = !ms[target].done ? target : target === 1 && !ms[3].done ? 3 : null
   const soy = onlyFree && ['s11', 's12', 's13'].includes(id)
   const custom = soy ? { yog: 'milkSoy' } : {}
-  const m = sizedMeal(id, state.dairy, custom, soy ? compactSize(100, { yog: 300 }) : undefined)
+  const m = sizedMeal(id, state.dairy, custom, soy ? compactSize(100, { yog: 300 }) : undefined, slot)
   return { m: { ...m, custom }, slot, planned: false }
 }
 // Only suggest replacing an upcoming, unlogged lunch. These are optional comfort cues.
@@ -135,7 +135,7 @@ function lunchChoices(k, time, free = false, currentDay = now(), currentTime = c
   if (!highFat && !highFibre) return []
   const ids = gap < 180 ? ['l11'] : ['l11', 'l12']
   return ids
-    .map((id) => buildMeal(id))
+    .map((id) => composeMeal(id, { goals: targetAt(k), slot: 1 }))
     .filter(
       (m) =>
         (!free || dairyFree(m)) &&

@@ -6,7 +6,7 @@ Daily Plate opens on today's meals. Check off food, change a portion, swap ingre
 
 ### Log food without a recipe
 
-In **Today**, tap **Enter manually** under any meal. Choose **Replace meal** or **Add extra food**. Calories and protein are required. A blank field means unknown, while typing 0 records a known zero. The app shows what remains against your calorie target and the protein in the day's original recipe plan.
+In **Today**, tap **Enter manually** under any meal. Choose **Replace meal** or **Add extra food**. Calories and protein are required. A blank field means unknown, while typing 0 records a known zero. The app shows what remains against your daily calorie and protein targets.
 
 - Replacing a meal keeps the underlying portion, substitutions and check-off. Delete the pencil-marked entry to bring them back. Extra food leaves the recipe in place.
 - Shopping stays unchanged unless you choose **No · remove unbought ingredients**. Ingredients checked at that point stay on the list. Only this serving's unbought amounts come off.
@@ -21,7 +21,9 @@ Each recipe groups its ingredients by component. Open a dish to see the cook’s
 
 In Safari, tap **Share → Add to Home Screen**, enable **Open as Web App** and tap **Add**. Launch it from the icon while online so the offline files can finish loading. After an update, close and reopen the app while connected.
 
-- The default week averages about **2,204 kcal and 147 g protein per day** with Skyr. Use **Edit target** on Today for a custom comparison. Changes to the target leave serving sizes alone. The menu has four meals per day.
+- In **Preferences → Daily targets**, change calories and protein independently. From 19 December 2026, the defaults are **2,000 kcal and 152 g protein**. The standard week averages about 2,004 kcal and 157 g protein with Skyr and Hot seasoning.
+- Breakfast, lunch, snack and dinner take 24%, 30%, 15% and 31% of the calories. Saving refits unlogged servings and shopping from today. Starches and added fats change first. Protein portions stay the same or increase where possible. Some meals fall short of their share of protein. Check the seven-day preview for the overall result.
+- **Progress → Daily targets** shows which dates used each target. Changes on the same day use the last saved values. Logged meals, manual food and explicit gram overrides keep their quantities. Saved recipes are fitted on your device without rewriting the original. Fresh edits and newly saved imports keep the amounts you chose until the next target change. Use **Fit to my targets** to adjust a draft.
 - Set **Preferences → Spice level** to Mild, Medium, Hot (default) or Extra hot. Heat changes chilli quantities for unlogged meals. Sweet recipes keep their citrus and warm spices. The salt amount is for the entire serving. Nutrition counts the listed sauces, oil and spices, including sodium already in the food. The new time estimates include short marinades alongside prep. Longer overnight rests are separate.
 - **Shopping → Spice cupboard** lists missing packs first. Tick what you own to keep it off future shopping lists. Untick it when you run out. Round NOK estimates are separate from regular groceries. Check condiment labels for alcohol and halal suitability.
 - Previously saved versions keep their ingredients and steps on this device. Cooking notes check the actual ingredients and serving on this device, including common omissions and ratios. If ingredients match, the app can adapt generated steps and keep your original instructions available. It preserves manual instructions and flags possible conflicts. Review unfamiliar ingredients yourself. Copies saved after this update remember the heat at which they were made. Existing logged meals retain their recorded values.
@@ -86,7 +88,7 @@ Static HTML, CSS and JavaScript with no build step. Serve this folder from local
 
 - `menu.js` holds the data. `model.js`, `meals.js` and `nutrition.js` handle units, recipe composition and totals.
 - `portions.js`, `recipes.js`, `guide.js` and `plate.js` handle recipe interactions. `nutrition-view.js` renders the nutrition screens.
-- `energy.js` handles calorie targets and review periods. `fuel.js` handles meal timing and split portions. `timing.js` displays the suggestions, time controls and preview.
+- `targets.js` fits portions and tracks dated goals. `energy.js` handles the target editor and review periods. `fuel.js` handles meal timing and split portions. `timing.js` displays the suggestions, time controls and preview.
 - `storage.js` validates and saves progress. `checkin.js` handles measurements. `app.js` connects screens and actions.
 
 ## Tests

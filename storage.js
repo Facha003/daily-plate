@@ -23,7 +23,10 @@ const defaults = () => ({
   lowSun: false,
   heat: 'hot',
   cupboard: {},
-  kcal: 2200,
+  kcal: 2000,
+  protein: 152,
+  beforeKcal: 2200,
+  targets: [{ from: '2026-12-19', kcal: 2000, protein: 152 }],
 })
 let state = defaults(),
   persistent = true,
@@ -85,7 +88,13 @@ function readMeal(x, book = state) {
     if (x.done) meal.heat = x.heat
   }
   if (x.portionVersion !== undefined) {
-    requireData([1, 2, 3, 4, 5].includes(x.portionVersion))
+    requireData([1, 2, 3, 4, 5, 6].includes(x.portionVersion))
+    if (x.portionVersion === 6) {
+      requireData(
+        x.done && record(x.goals) && validTarget(x.goals.kcal) && validProtein(x.goals.protein),
+      )
+      meal.goals = { kcal: x.goals.kcal, protein: x.goals.protein }
+    }
     if (x.portionVersion >= 2) meal.portionVersion = x.portionVersion
   }
   if (x.swaps !== undefined) meal.swaps = checkedSwaps(x.id, x.swaps, book)
@@ -133,15 +142,7 @@ function readState(v) {
   )
   const out = { ...defaults(), ...book, times: [...v.times], likes: [...v.likes], dairy: v.dairy }
   readManual(v, out, book)
-  if (v.kcal !== undefined) {
-    requireData(validTarget(v.kcal))
-    out.kcal = v.kcal
-  }
-  if (v.larger !== undefined) {
-    requireData(typeof v.larger === 'boolean')
-    // Import the retired preset once while preserving other custom targets.
-    if (v.kcal === 2350) out.kcal = 2200
-  }
+  readTargets(v, out)
   if (v.heat !== undefined) {
     requireData(heatLevels.includes(v.heat))
     out.heat = v.heat

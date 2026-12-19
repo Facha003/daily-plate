@@ -4016,3 +4016,70 @@ button.sourceLine b {
     width: 40px;
   }
 }
+
+/* Calorie and protein preferences, weekly goal history */
+.goalInput + .goalInput {
+  margin-top: 10px;
+}
+.goalInput span {
+  flex-shrink: 0;
+  width: 139px;
+  justify-content: flex-start;
+}
+.targetSplit {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  text-align: center;
+  margin-bottom: 4px;
+}
+.targetSplit span {
+  display: grid;
+  gap: 5px;
+  font-size: 0.77rem;
+  line-height: 1.3;
+}
+.targetSplit b {
+  font-size: 1.04rem;
+}
+.targetSplit + small {
+  padding: 6px 0 12px;
+  text-align: center;
+  border-bottom: 1px solid var(--edge);
+  margin-bottom: 6px;
+}
+.targetPeriod {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 16px;
+  flex-wrap: wrap;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--edge);
+  font-size: 0.92rem;
+}
+.targetPeriod span {
+  color: var(--muted);
+}
+.targetPeriod b {
+  color: var(--green);
+}
+.targetWeek p {
+  margin: 12px 0 0;
+}
+.servingGoal {
+  line-height: 1.4;
+  margin-top: 8px;
+}
+@media (max-width: 370px) {
+  .targetSplit {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .goalInput span {
+    width: 117px;
+  }
+  .goalInput input {
+    width: 78px;
+  }
+}

@@ -1,5 +1,7 @@
 # Daily Plate nutrition audit
 
+> These tables describe the original servings before 19 December 2026. See [Daily targets](README.md#on-your-phone) for the current portions. The app recalculates quantities, nutrition and costs for your settings.
+
 Checked 18 December 2026 with the default Hot seasoning. The results below use the default seven days, four meals a day, with no personal edits or extra food. The default calorie target is 2,200 kcal. Actual totals vary by day and dairy choice.
 
 ## What the weekly plan provides

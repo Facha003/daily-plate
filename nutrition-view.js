@@ -341,15 +341,20 @@ function expandRecipeNutrition(m) {
 function dailyNutrition() {
   const info = nutritionStats(sel, nutWeek),
     { items, eaten, plan, logged, left, days } = info
+  const goals = weekTarget(sel, nutWeek)
   const shown = microPlan ? plan : logged
-  const frac = (i) => Math.min(1, shown[i] / (i === 0 ? state.kcal : plan[i] || 1))
+  const frac = (i) =>
+    Math.min(
+      1,
+      shown[i] / (i === 0 ? goals.kcal : i === 1 && goals.protein ? goals.protein : plan[i] || 1),
+    )
   const when = nutWeek
     ? weekName(monday(sel))
     : fmt(sel, { weekday: 'long', day: 'numeric', month: 'long' })
   const nav = nutWeek
     ? `<div class="nutWeekNav">${icon('ChevronLeft', 'dayweek:-7', 'Previous week')}<b>${when}</b>${icon('ChevronRight', 'dayweek:7', 'Next week')}</div>`
     : calendar()
-  const total = `<section class="nutTotal"><div class="row"><div><div class="tag">${microPlan ? 'Planned' : 'Logged'}${nutWeek ? ' · daily average' : ''}</div><div class="nutBig">${num(shown[0])}<span> / ${num(state.kcal)} kcal</span></div><div class="nutRest">${energyDifference(shown[0])} · <button data-a="prefs" class="editTarget">Edit</button></div></div><div class="nutGauge"><svg viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="39" stroke="#ffffff30"/><circle cx="45" cy="45" r="39" stroke="var(--lime)" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 - frac(0) * 100}"/></svg><b>${Math.round((shown[0] / state.kcal) * 100)}%</b></div></div></section>
+  const total = `<section class="nutTotal"><div class="row"><div><div class="tag">${microPlan ? 'Planned' : 'Logged'}${nutWeek ? ' · daily average' : ''}</div><div class="nutBig">${num(shown[0])}<span> / ${num(goals.kcal)} kcal</span></div><div class="nutRest">${energyDifference(shown[0], goals.kcal)}${goals.protein ? ' · ' + num(shown[1]) + ' / ' + goals.protein + ' g protein' : ''} · <button data-a="prefs" class="editTarget">Edit</button></div></div><div class="nutGauge"><svg viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="39" stroke="#ffffff30"/><circle cx="45" cy="45" r="39" stroke="var(--lime)" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 - frac(0) * 100}"/></svg><b>${Math.round((shown[0] / goals.kcal) * 100)}%</b></div></div></section>
  <div class="nutActions"><button data-a="expandMacros" aria-expanded="${showMacroTable}" aria-controls="macroRows">Macros & fibre ${svg('ChevronDown', 16)}</button><button data-a="jumpMeals">${nutWeek ? 'Days' : 'Meals'} ${svg('ChevronDown', 16)}</button></div><section class="panel macroTable" id="macroRows"><div class="macroLine nutLegend"><span>${nutWeek ? 'Per day' : 'Grams'}</span><span>Logged</span><span>Left</span><span>Planned</span></div>${macros
    .slice(1)
    .map(
@@ -376,7 +381,7 @@ function dailyNutrition() {
   return `<div class="heading nutHead"><div><div class="line"><h1>Nutrition</h1>${(nutWeek ? monday(sel) !== monday(today) : sel !== today) ? textbtn(nutWeek ? 'This week' : 'Today', 'nutNow') : ''}</div><p class="dim">${nutWeek ? 'Plan and food log' : when}</p></div>${nav}</div>
  <div class="row nutSwitch"><div class="timeTabs">${['Day', 'Week'].map((t, i) => `<button aria-pressed="${nutWeek === !!i}" data-a="nutSpan:${i}">${t}</button>`).join('')}</div><span class="meta">${eaten.length} of ${items.length} logged</span></div>
  <div class="timeTabs microTabs" role="group" aria-label="Nutrition totals"><button data-a="microMode:1" aria-pressed="${microPlan}">Planned</button><button data-a="microMode:0" aria-pressed="${!microPlan}">Logged</button></div>
- <div class="nutLayout"><div class="nutMain">${total}${!nutWeek && info.manualCount ? remainingPanel(sel) : ''}</div><section class="panel nutMinerals">${mineralPanel(info)}</section>
+ <div class="nutLayout"><div class="nutMain">${total}${!nutWeek && (goals.protein || info.manualCount) ? remainingPanel(sel) : ''}</div><section class="panel nutMinerals">${mineralPanel(info)}</section>
  <section class="panel nutMeals"><h2>${nutWeek ? 'Daily breakdown' : 'Meal breakdown'}</h2>${list}</section></div>`
 }
 function mealNutrition(i) {

@@ -9,8 +9,8 @@ function recipeOrigin(m) {
   // Preserve the chosen plate composition, swaps and any gram overrides.
   return { id: m.id, done: false, swaps: { ...m.map }, size: m.size, dairy: m.dairy }
 }
-function originalServing(origin) {
-  return composeMeal(origin.id, { swaps: origin.swaps, size: origin.size, dairy: origin.dairy })
+function originalServing(origin, slot) {
+  return composeMeal(origin.id, { swaps: origin.swaps, size: origin.size, dairy: origin.dairy, slot })
 }
 function recipeRows(m) {
   return Object.entries(m.q).map(([key, grams]) => {
@@ -37,9 +37,9 @@ function recipeMethodText(m) {
         .join('\n')
 }
 function customDraft(m, i) {
+  const slot = i ?? m.slot ?? mealSlot(m.id)
   const origin = recipeOrigin(m),
-    original = originalServing(origin)
-  const slot = i ?? (m.id === 'b7' ? 1 : slots.indexOf(types(m.id)))
+    original = originalServing(origin, slot)
   return {
     title: (state.imports[m.id]?.origin ? m.name : 'My ' + m.name).slice(0, 90),
     kind: slots[slot] || 'Lunch',
@@ -204,7 +204,7 @@ function customStats() {
   if (imp.rows.some((r) => r.estimated))
     return '<p class="small">Enter actual weights for the estimated ingredients to see the nutrition changes.</p>'
   const changes = customCompare(imp.edit.before, imp.rows)
-  const [low, high, protein] = slotRanges[slots.indexOf(imp.kind)]
+  const [low, high, protein] = slotRange(slots.indexOf(imp.kind))
   const macros = changes
     .slice(0, 5)
     .map(
@@ -227,13 +227,23 @@ function customStats() {
 }
 // Find a common scale first. If protein is low, exchange calories from
 // lower-protein foods for higher-protein foods. Quantities stay in tenths of a gram.
-function fitServing(rows, slot) {
-  const [low, high, min] = slotRanges[slot]
+function fitServing(rows, slot, goals = targetAt(targetDate())) {
+  const [low, high, min] = slotRange(slot, goals)
   const base = singleServing(rows, 1)
   const sumOf = (p, i) => p.reduce((n, r) => n + (r.grams * r.food.n[i]) / 100, 0)
   const calories = sumOf(base, 0),
     protein = sumOf(base, 1)
   if (calories >= low && calories <= high && protein >= min) return base
+  if (goals.protein) {
+    const parts = base.map((r) => ({
+      key: r.food.key || (r.food.source === 'brand' ? r.food.ref : ''),
+      g: r.grams,
+      n: r.food.n,
+    }))
+    const fitted = rebalance(parts, slotGoal(slot, goals), slot)
+    const result = base.map((r, i) => ({ ...r, grams: fitted[i] }))
+    if (sumOf(result, 0) >= low && sumOf(result, 0) <= high && sumOf(result, 1) >= min) return result
+  }
   const pool = base
     .map((r, i) => {
       const g = r.grams,
@@ -243,7 +253,12 @@ function fitServing(rows, slot) {
         g,
         per,
         ratio: per ? r.food.n[1] / r.food.n[0] : 0,
-        lo: Math.max(1, Math.ceil(g * 0.25 * 10) / 10),
+        lo:
+          goals.protein &&
+          ((r.food.n[1] >= 7 && r.food.n[1] / r.food.n[0] > 0.07) ||
+            ['milk', 'milk1', 'milkSoy'].includes(r.food.key))
+            ? g
+            : Math.max(1, Math.ceil(g * 0.25 * 10) / 10),
         hi: Math.min(5000, Math.floor(g * 3 * 10) / 10),
       }
     })
@@ -397,6 +412,7 @@ function commitCustom(once, dateKey) {
     steps: imp.steps.split('\n').map(cleanFoodText).filter(Boolean),
     parts: {},
     estimated: [],
+    basis: servingBasis(),
     seasonAt: state.heat,
     origin: imp.edit.origin,
     once,

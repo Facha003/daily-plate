@@ -161,7 +161,8 @@ function refreshStats() {
     stats = 'Check the number of servings.'
   else if (imp.rows.length) {
     const sums = importedTotals(singleServing(imp.rows, imp.count))
-    stats = `<b>Per serving</b>${factbar(
+    const goal = slotGoal(recipeKinds.indexOf(imp.kind))
+    stats = `<b>Per serving</b>${targetAt(sel).protein ? ' · ' + imp.kind + ' aim ' + goal.kcal + ' kcal / ' + goal.protein + ' g protein' : ''}${factbar(
       sums.map((s) => s.total),
       sums[4].missing,
     )}${sums[4].missing ? '<p>Fibre is incomplete.</p>' : ''}<p>${imp.rows.some((r) => r.estimated) ? 'Includes estimated weights. ' : ''}${sums.slice(5, 24).filter((s) => !s.missing).length} of 19 vitamin and mineral totals have complete data.</p>`
@@ -341,6 +342,7 @@ function saveImported() {
   const parts = validateImport(true)
   const id = importKey('r'),
     recipeData = {
+      basis: servingBasis(),
       name: cleanFoodText(imp.title),
       kind: imp.kind,
       minutes: imp.minutes,
@@ -384,12 +386,29 @@ function suggestRecipe(rows, count, goal, context) {
   if ((goal === 4 && !costOK) || (goal === 5 && parts.some((r) => r.food.n[4] == null))) return null
   const ref = dailyRefs(context.kcal),
     target = context.kcal - context.rest[0]
+  if (goal === 0 && context.goals?.protein) {
+    const fitted = fitServing(parts, context.slot, context.goals)
+    if (fitted && fitted.some((r, i) => r.grams !== parts[i].grams)) {
+      return {
+        parts: fitted,
+        before: parts,
+        initial,
+        n: totals(fitted),
+        target,
+        price: costOK ? [price(parts), price(fitted)] : null,
+      }
+    }
+    if (fitted) return null
+  }
   const coverage = (n) =>
     ref.slice(0, 19).reduce((a, v, i) => a + Math.min(1, (context.micros[i] + n[i + 5]) / v), 0)
   const score = (p, n) => {
     switch (goal) {
       case 0:
-        return -Math.abs(n[0] - target)
+        return (
+          -Math.abs(n[0] - target) -
+          Math.max(0, (context.goals?.protein || 0) - (context.rest[1] || 0) - n[1]) * 6
+        )
       case 1:
         return n[1]
       case 2:
@@ -423,6 +442,14 @@ function suggestRecipe(rows, count, goal, context) {
         }
         if (p.some((r) => r.grams > 5000)) continue
         const n = totals(p)
+        if (
+          context.goals?.protein &&
+          goal === 0 &&
+          p.some(
+            (r, j) => r.grams < parts[j].grams && r.food.n[1] >= 7 && r.food.n[1] / r.food.n[0] > 0.07,
+          )
+        )
+          continue
         if (n[1] < initial[1] - 3 || n[0] > initial[0] + (goal === 0 ? 150 : 15)) continue
         if (goal === 5 && (n[2] <= initial[2] || n[3] > initial[3] + 0.1 || n[4] > initial[4] + 0.1))
           continue
@@ -450,13 +477,15 @@ function optimiseImport(goal = 0) {
   const rest = sum(items),
     q = items.reduce((q, m) => addQty(q, m.q), {})
   const suggested = suggestRecipe(imp.rows, imp.count, goal, {
-    kcal: state.kcal,
+    kcal: targetAt(sel).kcal,
+    slot: index,
+    goals: targetAt(sel),
     rest,
     micros: microLabels.map((_, i) => microData(q, i).total),
   })
   imp.suggestion = suggested
   const explanations = [
-    'Moves this serving closer to the remaining calories for your chosen meal slot.',
+    'Fits your slot’s calorie and protein goals when possible, then checks the rest of the day.',
     'Prioritises protein with at most 15 extra kcal.',
     'Prioritises known nutrients that are below the day’s references. Missing data can affect this comparison.',
     'Reduces calories while keeping protein within 3 g of the original or higher.',
@@ -472,7 +501,7 @@ function optimiseImport(goal = 0) {
     .join('')
   let nutrient = ''
   if (goal === 2 && suggested) {
-    const refs = dailyRefs(state.kcal)
+    const refs = dailyRefs(targetAt(sel).kcal)
     const largest = microLabels
       .slice(0, 19)
       .map((name, i) => ({ name, i, gain: (suggested.n[5 + i] - suggested.initial[5 + i]) / refs[i] }))

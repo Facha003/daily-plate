@@ -75,18 +75,17 @@ async function run() {
     await click('shop')
     const jasmine = await page.locator('[data-a="bought:white"]').innerText()
     assert.match(jasmine, /Jasminris/)
-    assert.match(jasmine, /259 g/)
+    assert.match(jasmine, /239 g/)
     assert.equal(await page.locator('[data-a="bought:rice"]').count(), 0)
     await click('home')
     await click('prefs')
     assert.equal(await page.locator('[data-a^="preset:"]').count(), 0)
-    assert.equal(await page.locator('[name=kcal]').inputValue(), '2200')
-    assert.match(await page.locator('#goalPreview').innerText(), /2,204 kcal/)
-    await page.fill('[name=kcal]', '2250')
-    await page.locator('button[form=settings]').click()
-    await page.reload()
+    assert.equal(await page.locator('[name=kcal]').inputValue(), '2000')
+    assert.equal(await page.locator('[name=protein]').inputValue(), '152')
+    assert.match(await page.locator('#goalPreview').innerText(), /2,004 kcal/)
+    await click('close')
+    // 14 December precedes the target change. Keep all earlier quantities.
     assert.equal((await model()).q.white, 68)
-    assert.equal(await page.evaluate(() => state.kcal), 2250)
     await click('nutrition')
     assert.equal(await page.locator('[data-a="microMode:1"]').getAttribute('aria-pressed'), 'true')
     assert.match(await page.locator('.nutBig').innerText(), /2,202/)
@@ -104,7 +103,7 @@ async function run() {
     await page.fill('.vitInputs input', '2000')
     assert.match(await page.locator('.vitCheck output').innerText(), /50 µg/)
     await click('prefs')
-    await page.fill('[name=kcal]', '2200')
+    assert.equal(await page.locator('[name=kcal]').inputValue(), '2000')
     await page.locator('button[form=settings]').click()
     assert.equal((await model()).q.white, 68)
     await click('home')
@@ -199,7 +198,7 @@ async function run() {
     assert.match(await page.locator('.timingPhase').last().innerText(), /215 ml/)
     await click('choose:2:s9')
     assert.equal(await page.evaluate(() => weekTotals(monday(sel)).qty.milkSoy), 215)
-    assert.equal(await page.evaluate(() => state.kcal), 2200)
+    assert.equal(await page.evaluate(() => state.kcal), 2000)
     await click('undo')
     await click('recipes')
     assert.equal(await page.locator('.food').count(), 81)
@@ -317,7 +316,7 @@ async function run() {
       /60.5 g White jasmine rice, dry\n\nShawarma\n237.5 g Chicken breast, skinless/,
     )
     assert.doesNotMatch(adjusted, /Chicken thighs/)
-    assert.equal(await page.evaluate(() => weekTotals(monday(sel)).qty.white), 251.5)
+    assert.equal(await page.evaluate(() => weekTotals(monday(sel)).qty.white), 231.5)
     await click('log:1')
     await page.reload()
     assert.deepEqual(await page.evaluate(() => nutritionStats(sel).logged), changed.v)
@@ -609,6 +608,60 @@ async function run() {
     await click('close')
     console.log(
       'PASS all four manual slots, optional macros, quick food, edits, daily and weekly coverage, shopping and delete',
+    )
+
+    await page.clock.setFixedTime(new Date('2026-12-21T11:30:00Z'))
+    await page.evaluate(() => localStorage.clear())
+    await page.reload()
+    assert.equal((await model()).q.white, 46)
+    await click('prefs')
+    assert.equal(await page.inputValue('#settings [name=kcal]'), '2000')
+    assert.equal(await page.inputValue('#settings [name=protein]'), '152')
+    assert.deepEqual(await page.locator('.targetSplit b').allTextContents(), [
+      '480',
+      '600',
+      '300',
+      '620',
+    ])
+    await page.fill('#settings [name=kcal]', '2200')
+    assert.deepEqual(await page.locator('.targetSplit b').allTextContents(), [
+      '528',
+      '660',
+      '330',
+      '682',
+    ])
+    assert.equal(await page.inputValue('#settings [name=protein]'), '152')
+    await page.locator('button[form=settings]').click()
+    await page.reload()
+    const largerLunch = await model()
+    assert.equal(largerLunch.q.white, 63)
+    assert.equal(await page.evaluate(() => weekTotals(sel).qty.white), 205)
+    await click('log:1')
+    await click('prefs')
+    await page.fill('#settings [name=kcal]', '2000')
+    await page.fill('#settings [name=protein]', '155')
+    await page.locator('button[form=settings]').click()
+    await page.reload()
+    assert.deepEqual((await model()).q, largerLunch.q)
+    assert.equal((await model()).done, true)
+    assert.equal(await page.evaluate(() => remainingNutrition(sel).proteinGoal), 155)
+    await click('recipes')
+    await click('recipe:s11')
+    const datesDefault = await page.evaluate(() => currentMeal().q.dates)
+    assert.equal(
+      await page.locator('[data-a="datesAmount:' + datesDefault + '"]').getAttribute('aria-pressed'),
+      'true',
+    )
+    await click('datesAmount:70')
+    assert.equal(await page.evaluate(() => currentMeal().q.dates), 70)
+    await click('datesAmount:' + datesDefault)
+    assert.equal(await page.evaluate(() => currentMeal().q.dates), datesDefault)
+    await click('close')
+    await click('progress')
+    assert.match(await page.locator('.targetWeek').innerText(), /2,000 kcal and 155 g protein on 21 Dec/)
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    console.log(
+      'PASS adjustable targets, instant split preview, shopping, dated progress and protected logs',
     )
 
     assert.deepEqual(errors, [])

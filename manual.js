@@ -80,8 +80,8 @@ function manualMeal(e, i, original) {
     price: 0,
   }
 }
-function day(k, budget, dairy = state.dairy) {
-  const rows = recipeDay(k, budget, dairy)
+function day(k, budget, dairy = state.dairy, goals, heat) {
+  const rows = recipeDay(k, budget, dairy, goals, heat)
   for (const e of manualFor(k)) if (!e.extra) rows[e.slot] = manualMeal(e, e.slot, rows[e.slot])
   return rows
 }
@@ -134,8 +134,9 @@ function deleteManual(k, key) {
 function remainingNutrition(k) {
   const eaten = sum(planned(k).filter((m) => m.done))
   // Extra food counts toward the original target, never increases it.
-  const proteinGoal = sum(withLegacyFood(recipeDay(k), k))[1]
-  return { proteinGoal, kcal: state.kcal - eaten[0], protein: proteinGoal - eaten[1] }
+  const { kcal, protein } = targetAt(k)
+  const proteinGoal = protein ?? sum(withLegacyFood(recipeDay(k), k))[1]
+  return { proteinGoal, kcal: kcal - eaten[0], protein: proteinGoal - eaten[1] }
 }
 function manualAmount(rows, j, n) {
   const missing = rows.filter((m) => m.v[j] == null).length
@@ -156,7 +157,7 @@ function missingMacros(rows) {
 function remainingPanel(k) {
   const r = remainingNutrition(k)
   const amount = (n, unit) => num(Math.abs(n)) + ' ' + unit + (Math.round(n) < 0 ? ' over' : '')
-  return `<div class="manualRemaining" role="status"><b>Remaining ${k === today ? 'today' : 'for ' + fmt(k)}</b><strong>${amount(r.kcal, 'kcal')} · ${amount(r.protein, 'g protein')}</strong><small>Daily goals · ${num(state.kcal)} kcal · ${num(r.proteinGoal)} g protein</small></div>`
+  return `<div class="manualRemaining" role="status"><b>Remaining ${k === today ? 'today' : 'for ' + fmt(k)}</b><strong>${amount(r.kcal, 'kcal')} · ${amount(r.protein, 'g protein')}</strong><small>Daily goals · ${num(targetAt(k).kcal)} kcal · ${num(r.proteinGoal)} g protein</small></div>`
 }
 
 VECTORS.Manual = '<path d="m15 5 4 4M3 21l4.6-1 13-13a2.83 2.83 0 0 0-4-4l-13 13L3 21z"/>'

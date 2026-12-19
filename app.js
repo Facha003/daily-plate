@@ -137,7 +137,8 @@ function toggle(i) {
       id: m.id,
       size: m.size,
       used: state.dates[sel]?.[i]?.used,
-      portionVersion: 5,
+      portionVersion: !m.done && m.goals?.protein ? 6 : 5,
+      goals: !m.done && m.goals?.protein ? { kcal: m.goals.kcal, protein: m.goals.protein } : undefined,
       heat: m.done ? undefined : state.heat,
       done: !m.done,
       dairy: m.done ? null : m.dairy,
@@ -233,15 +234,17 @@ function rowMeal(m) {
 }
 
 function nutrition(ms) {
-  const items = withSavedFood(ms, sel),
+  const goals = targetAt(sel),
+    items = withSavedFood(ms, sel),
     target = sum(items),
     manual = manualFor(sel).length > 0,
     done = items.filter((m) => m.done),
     ate = sum(done),
-    ratio = (j) => Math.min(1, ate[j] / (j === 0 ? state.kcal : target[j] || 1))
-  if (manual) target[1] = remainingNutrition(sel).proteinGoal
+    ratio = (j) => Math.min(1, ate[j] / (j === 0 ? goals.kcal : target[j] || 1))
+  if (goals.protein) target[1] = goals.protein
+  else if (manual) target[1] = remainingNutrition(sel).proteinGoal
   const info = nutritionStats(sel)
-  return `<section class="panel nutrition"><div class="row"><h2>Daily nutrition</h2><span>${done.length} of ${items.length} logged</span></div><div class="summary"><div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="none" stroke="#ffffff30" stroke-width="9"/><circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 * (1 - ratio(0))}"/></svg>${svg('Flame', 33)}</div><div class="energy"><strong>${num(ate[0])}</strong><span class="sub"> / ${num(state.kcal)} kcal</span><p>Logged / goal</p></div></div><div class="macros">${['Protein', 'Carbs', 'Fat'].map((t, i) => `<div class="macro"><b>${t}</b><div class="track"><i style="width:${ratio(i + 1) * 100}%"></i></div><span>${manual && i > 0 ? homeMacro(done, items, i + 1, ate[i + 1], target[i + 1]) : num(ate[i + 1]) + ' / ' + num(target[i + 1]) + ' g'}</span></div>`).join('')}</div>${manual ? missingMacros(items) + remainingPanel(sel) : ''}<button class="goalJump"  data-a="prefs">${svg('SlidersHorizontal', 15)} ${num(target[0])} kcal planned · Edit target</button><button class="nutJump" data-a="nutrition">Nutrition · ${!info.microDiv ? 'Micronutrients not tracked' : goalCount(info, true) + '/19 in ' + (manual ? 'recipes' : 'plan')} ${svg('ChevronRight', 16)}</button></section>`
+  return `<section class="panel nutrition"><div class="row"><h2>Daily nutrition</h2><span>${done.length} of ${items.length} logged</span></div><div class="summary"><div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="none" stroke="#ffffff30" stroke-width="9"/><circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 * (1 - ratio(0))}"/></svg>${svg('Flame', 33)}</div><div class="energy"><strong>${num(ate[0])}</strong><span class="sub"> / ${num(goals.kcal)} kcal</span><p>Logged / goal</p></div></div><div class="macros">${['Protein', 'Carbs', 'Fat'].map((t, i) => `<div class="macro"><b>${t}</b><div class="track"><i style="width:${ratio(i + 1) * 100}%"></i></div><span>${manual && i > 0 ? homeMacro(done, items, i + 1, ate[i + 1], target[i + 1]) : num(ate[i + 1]) + ' / ' + num(target[i + 1]) + ' g'}</span></div>`).join('')}</div>${manual || goals.protein ? missingMacros(items) + remainingPanel(sel) : ''}<button class="goalJump"  data-a="prefs">${svg('SlidersHorizontal', 15)} ${num(target[0])} kcal planned · Edit target</button><button class="nutJump" data-a="nutrition">Nutrition · ${!info.microDiv ? 'Micronutrients not tracked' : goalCount(info, true) + '/19 in ' + (manual ? 'recipes' : 'plan')} ${svg('ChevronRight', 16)}</button></section>`
 }
 function plain(a, n, t) {
   return `<button class="plainrow" data-a="${a}">${svg(n)}${t}${svg('ChevronRight', 17)}</button>`
@@ -333,7 +336,7 @@ function progressPage() {
     prev = stats(shift(w, -7)),
     weekInfo = nutritionStats(w, true),
     plan = weekInfo.plan
-  return `<div class="heading"><div><h1>Progress</h1><p class="dim">Weekly weight and waist trends.</p></div>${weeks(w)}</div><div class="columns"><div class="col"><section class="panel"><div class="row"><h2>Weekly average</h2><span class="small">${st.count} of 7 weigh-ins</span></div><div class="weights"><div><span>Weight</span><b>${st.avg ? st.avg.toFixed(2) + ' kg' : '—'}</b></div><div><span>vs last week</span><b>${diff(st.avg, prev.avg, 'kg')}</b></div><div><span>Waist change</span><b>${diff(st.waist, prev.waist, 'cm')}</b></div></div><div class="chart">${chart(w)}</div><p class="small">Average from 3 or more mornings. Waist uses the first reading each week.</p></section><section class="panel weekly"><h2>Measurements</h2><p class="small">${weekInfo.eaten.filter((m) => m.i < 4).length} of 28 meals logged</p>${st.days.map(historyDay).join('')}</section></div><div class="col"><section class="panel dietAverage"><h2>Weekly meal plan</h2><p class="small">Daily averages for ${weekName(w)}</p>${factbar(plan, false, weekInfo.items)}${missingMacros(weekInfo.items)}${weekInfo.manualCount ? `<p class="small">Logged per day over 7 days · ${summary(weekInfo.logged)}<br>Includes ${weekInfo.manualCount} manual ${weekInfo.manualCount === 1 ? 'entry' : 'entries'}.</p>` : ''}${plain('micro', 'Leaf', 'Vitamins & minerals')}</section>${calorieReview(w)}${reviewAdvice()}</div></div>`
+  return `<div class="heading"><div><h1>Progress</h1><p class="dim">Weekly weight and waist trends.</p></div>${weeks(w)}</div><div class="columns"><div class="col"><section class="panel"><div class="row"><h2>Weekly average</h2><span class="small">${st.count} of 7 weigh-ins</span></div><div class="weights"><div><span>Weight</span><b>${st.avg ? st.avg.toFixed(2) + ' kg' : '—'}</b></div><div><span>vs last week</span><b>${diff(st.avg, prev.avg, 'kg')}</b></div><div><span>Waist change</span><b>${diff(st.waist, prev.waist, 'cm')}</b></div></div><div class="chart">${chart(w)}</div><p class="small">Average from 3 or more mornings. Waist uses the first reading each week.</p></section><section class="panel weekly"><h2>Measurements</h2><p class="small">${weekInfo.eaten.filter((m) => m.i < 4).length} of 28 meals logged</p>${st.days.map(historyDay).join('')}</section></div><div class="col"><section class="panel dietAverage"><h2>Weekly meal plan</h2><p class="small">Daily averages for ${weekName(w)}</p>${factbar(plan, false, weekInfo.items)}${missingMacros(weekInfo.items)}${weekInfo.manualCount ? `<p class="small">Logged per day over 7 days · ${summary(weekInfo.logged)}<br>Includes ${weekInfo.manualCount} manual ${weekInfo.manualCount === 1 ? 'entry' : 'entries'}.</p>` : ''}${plain('micro', 'Leaf', 'Vitamins & minerals')}</section>${targetProgress(w)}${calorieReview(w)}${reviewAdvice()}</div></div>`
 }
 function modal(t, body, actions = '', head = '') {
   sheet.innerHTML = `<div class="modalhead"><h3 class="grow">${t}</h3>${head}${icon('X', 'close', 'Close')}</div><div class="modalbody">${body}</div>${actions ? `<div class="modalfoot">${actions}</div>` : ''}`
@@ -516,7 +519,12 @@ document.addEventListener('submit', (e) => {
       f.querySelector('.warn').textContent = 'Enter a whole number of calories.'
       return
     }
-    state.kcal = kcal
+    const protein = Number(data.get('protein'))
+    if (!validProtein(protein)) {
+      f.querySelector('.warn').textContent = 'Enter a whole number of grams.'
+      return
+    }
+    setTargets(now(), kcal, protein)
     state.times = times
     state.dairy = data.get('dairy')
     state.heat = data.get('heat')
@@ -552,7 +560,7 @@ document.addEventListener('input', (e) => {
     return
   }
   if (e.target.closest('.vitInputs')) compareVitamin(e.target)
-  if (e.target.form?.id === 'settings' && e.target.name === 'kcal') previewEnergy()
+  if (e.target.form?.id === 'settings' && ['kcal', 'protein'].includes(e.target.name)) previewEnergy()
   if (e.target.closest('#portionForm')) portionInput(e.target)
   if (e.target.id === 'search') {
     search = e.target.value
@@ -571,7 +579,7 @@ document.addEventListener('change', (e) => {
   }
   if (e.target.matches('.plateFields select')) changePlate(e.target)
   let f = e.target.form
-  if (f?.id === 'settings' && e.target.name === 'dairy') previewEnergy()
+  if (f?.id === 'settings' && ['dairy', 'heat'].includes(e.target.name)) previewEnergy()
   if (e.target.closest('.vitInputs')) compareVitamin(e.target)
   if (f?.id === 'libraryFilters') countFiltered()
   if (e.target.id === 'libOrder') {

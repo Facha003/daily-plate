@@ -185,7 +185,7 @@ function recipeList({
   target = null,
 } = {}) {
   const saved = state.plates.map((a, index) => ({
-    m: sizedMeal('plate', state.dairy, a, a.size),
+    m: sizedMeal('plate', state.dairy, a, a.size, target?.i),
     index,
   }))
   const menu = [
@@ -197,33 +197,35 @@ function recipeList({
   ]
   const terms = libraryKey(text).split(' ').filter(Boolean)
   const focus = byNutrient(sort)
-  const list = [...saved, ...menu.map((id) => ({ m: buildMeal(id) }))].filter(({ m }) => {
-    if (!inCategory(m, group)) return false
-    if (
-      (limits.cost && (partialCost(m.q) || m.price > limits.cost)) ||
-      (limits.protein && m.v[1] < limits.protein) ||
-      (limits.time && prepTime(m) > limits.time) ||
-      (limits.kcal && m.v[0] > limits.kcal)
-    )
-      return false
-    if (!terms.length) return true
-    const q = m.q
-    const words = libraryKey(
-      [
-        m.name,
-        types(m.id),
-        keywords[m.id],
-        dairyFree(m) ? 'dairy free dairyfree melkefri' : '',
-        timingGuide[m.id] ? 'pre workout preworkout før trening gym' : '',
-        q.salmon && q.pasta ? 'laksepasta' : '',
-        q.salmon && q.wrap ? 'laksetaco' : '',
-        q.orange && (q.thigh || q.breast) ? 'appelsinkylling' : '',
-        q.wrap && (q.thigh || q.breast) ? 'kyllingwrap' : '',
-        ...Object.keys(q).flatMap((k) => [label(k), norsk[k], word(k)]),
-      ].join(' '),
-    )
-    return terms.every((t) => words.includes(t))
-  })
+  const list = [...saved, ...menu.map((id) => ({ m: composeMeal(id, { slot: target?.i }) }))].filter(
+    ({ m }) => {
+      if (!inCategory(m, group)) return false
+      if (
+        (limits.cost && (partialCost(m.q) || m.price > limits.cost)) ||
+        (limits.protein && m.v[1] < limits.protein) ||
+        (limits.time && prepTime(m) > limits.time) ||
+        (limits.kcal && m.v[0] > limits.kcal)
+      )
+        return false
+      if (!terms.length) return true
+      const q = m.q
+      const words = libraryKey(
+        [
+          m.name,
+          types(m.id),
+          keywords[m.id],
+          dairyFree(m) ? 'dairy free dairyfree melkefri' : '',
+          timingGuide[m.id] ? 'pre workout preworkout før trening gym' : '',
+          q.salmon && q.pasta ? 'laksepasta' : '',
+          q.salmon && q.wrap ? 'laksetaco' : '',
+          q.orange && (q.thigh || q.breast) ? 'appelsinkylling' : '',
+          q.wrap && (q.thigh || q.breast) ? 'kyllingwrap' : '',
+          ...Object.keys(q).flatMap((k) => [label(k), norsk[k], word(k)]),
+        ].join(' '),
+      )
+      return terms.every((t) => words.includes(t))
+    },
+  )
   function rank(m) {
     if (
       sort === 'featured' &&

@@ -188,7 +188,7 @@ function amounts(id, dairy) {
 function metrics(id, dairy) {
   return buildMeal(id, dairy).v
 }
-function recipeDay(k, budget, dairy = state.dairy) {
+function recipeDay(k, budget, dairy = state.dairy, goals = targetAt(k), heat = state.heat) {
   return DATA.week[dow(k)].map((base, i) => {
     let item = state.dates[k]?.[i] || {},
       id = item.id || base
@@ -205,7 +205,9 @@ function recipeDay(k, budget, dairy = state.dairy) {
           }
         : DATA.r[id]
     const meal = composeMeal(id, {
-      heat: item.done ? item.heat || null : state.heat,
+      heat: item.done ? item.heat || null : heat,
+      goals: item.done ? item.goals : goals,
+      slot: i,
       classic: logVersion < 5,
       previousBagel: logVersion < 3 && id === 's12',
       dairy: item.dairy || dairy,
@@ -298,11 +300,13 @@ function withoutEdits(size, roles) {
 function changedFood(m, k, to) {
   return composeMeal(m.id, {
     dairy: m.dairy,
+    slot: m.slot,
+    goals: m.goals,
     swaps: { ...m.map, [k]: to },
     weights: m.flavour?.originalWeights || m.weights,
     size: withoutEdits(m.size, [k]),
   })
 }
-function sizedMeal(id, dairy, swaps, size) {
-  return composeMeal(id, { dairy, swaps, size })
+function sizedMeal(id, dairy, swaps, size, slot, goals) {
+  return composeMeal(id, { dairy, swaps, size, slot, goals })
 }

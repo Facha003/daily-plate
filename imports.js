@@ -113,7 +113,10 @@ function readBook(v) {
         Array.isArray(r.estimated) &&
         r.estimated.every((k) => typeof k === 'string' && Object.hasOwn(parts, k)),
     )
+    if (r.basis !== undefined)
+      requireData(record(r.basis) && validTarget(r.basis.kcal) && validProtein(r.basis.protein))
     imports[id] = {
+      ...(r.basis ? { basis: { kcal: r.basis.kcal, protein: r.basis.protein } } : {}),
       name: r.name,
       kind: r.kind,
       minutes: r.minutes,
@@ -322,7 +325,7 @@ function importedWhy(m, opened) {
         : ''
     })
     .join('')
-  const refs = dailyRefs(state.kcal),
+  const refs = dailyRefs(targetAt(targetDate()).kcal),
     best = microLabels
       .slice(0, 19)
       .map((t, i) => ({ t, i, d: microData(m.q, i) }))

@@ -57,12 +57,16 @@ function dayToggle() {
     btn('Cancel', 'close', '', 'ghost') + btn('Rest day', 'restDay'),
   )
 }
+function datePortion(m) {
+  return scaledGrams(m.standardParts?.dates ?? DATA.r.s11.dates, m.size?.pct)
+}
 function setDatesAmount(g) {
-  if (!draft || draft.id !== 's11' || draft.original.done || draft.preview || ![50, 70].includes(g))
-    return
+  if (!draft || draft.id !== 's11' || draft.original.done || draft.preview) return
+  const fitted = datePortion(currentMeal())
+  if (![50, 70, fitted].includes(g)) return
   const pct = draft.size?.pct || 100,
     grams = { ...draft.size?.grams }
-  if (g === scaledGrams(DATA.r.s11.dates, pct)) delete grams.dates
+  if (g === fitted) delete grams.dates
   else grams.dates = g
   draft.size = compactSize(pct, grams)
   persistDraft()
@@ -70,7 +74,12 @@ function setDatesAmount(g) {
 }
 function datesButtons(m) {
   if (m.id !== 's11' || m.done || draft?.preview) return ''
-  return `<div class="datesChoice" role="group" aria-label="Dates portion"><b>Dates</b>${[50, 70].map((g) => `<button data-a="datesAmount:${g}" aria-pressed="${m.q.dates === g}">${g} g</button>`).join('')}</div>`
+  return `<div class="datesChoice" role="group" aria-label="Dates portion"><b>Dates</b>${[
+    ...new Set([50, 70, datePortion(m)]),
+  ]
+    .sort((a, b) => a - b)
+    .map((g) => `<button data-a="datesAmount:${g}" aria-pressed="${m.q.dates === g}">${g} g</button>`)
+    .join('')}</div>`
 }
 function lunchSuggestion() {
   const choices = lunchChoices(sel, fuelEdit.time, fuelEdit.free)
