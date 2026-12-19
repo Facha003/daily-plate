@@ -183,8 +183,7 @@ function fuelSuggestion(k, time, free = false, currentDay = now(), currentTime =
       ? slots[anchor.m.i] +
         (anchor.m.done ? ' logged' : ' planned') +
         ' · ' +
-        num(anchor.m.v[2]) +
-        ' g carbs. '
+        (anchor.m.v[2] == null ? 'carbs not entered. ' : num(anchor.m.v[2]) + ' g carbs. ')
       : ''
   if (gap < 120)
     return {
@@ -215,11 +214,12 @@ function fuelSuggestion(k, time, free = false, currentDay = now(), currentTime =
 function fuelStateFor(k, time, meal, currentDay = now(), currentTime = clock()) {
   const old = state.fuelDays[k]
   const snack = state.dates[k]?.[2] || {}
-  if (!time) return { schedule: null, slot: snack.done ? snack : (old?.rest ?? snack) }
+  const locked = snack.done || !!replacedMeal(k, 2)
+  if (!time) return { schedule: null, slot: locked ? snack : (old?.rest ?? snack) }
   if (!validTime(time)) throw Error('Invalid start time')
   const schedule = { time }
   if (old?.rest) schedule.rest = old.rest
-  if (snack.done || !meal) {
+  if (locked || !meal) {
     if (old?.time === time && old.from) schedule.from = old.from
     return { schedule, slot: snack }
   }

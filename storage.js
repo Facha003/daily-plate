@@ -7,6 +7,8 @@ const defaults = () => ({
   dates: {},
   basket: {},
   extraFood: {},
+  manual: {},
+  quickItems: [],
   fuelDays: {},
   packs: {},
   prices: {},
@@ -130,6 +132,7 @@ function readState(v) {
     Array.isArray(v.likes) && v.likes.every((id) => typeof id === 'string' && knownMeal(id, book)),
   )
   const out = { ...defaults(), ...book, times: [...v.times], likes: [...v.likes], dairy: v.dairy }
+  readManual(v, out, book)
   if (v.kcal !== undefined) {
     requireData(validTarget(v.kcal))
     out.kcal = v.kcal
@@ -372,12 +375,15 @@ function previewRestore(copy, source) {
   if (!copy) return badBackup()
   pending = copy.data
   const days = Object.values(pending.entries).filter((e) => e.weight || e.waist).length
-  const meals = Object.values(pending.dates)
-    .flatMap(Object.values)
-    .filter((m) => m.done).length
+  const manualEntries = Object.values(pending.manual).flat().length
+  const meals = Object.entries(pending.dates).flatMap(([k, list]) =>
+    Object.entries(list).filter(
+      ([i, m]) => m.done && !pending.manual[k]?.some((e) => !e.extra && e.slot === Number(i)),
+    ),
+  ).length
   modal(
     'Restore progress?',
-    `<p><b>${source}</b>${copy.at ? ' · ' + stamp(copy.at) : ''}</p><p>${meals} logged meals · ${days} measurement days · ${pending.plates.length} saved plates · ${Object.keys(pending.imports).length} imports</p>
+    `<p><b>${source}</b>${copy.at ? ' · ' + stamp(copy.at) : ''}</p><p>${meals} logged recipes · ${manualEntries} manual entries · ${pending.quickItems.length} quick items · ${days} measurement days · ${pending.plates.length} saved plates · ${Object.keys(pending.imports).length} imports</p>
  <p>This replaces your current plan and progress on this device. You can recover the previous version in Preferences.</p>`,
     btn('Cancel', 'close', '', 'ghost') + btn('Restore', 'applyrestore'),
   )

@@ -29,7 +29,7 @@ function near(a, b) {
 }
 const plain = (x) => JSON.parse(JSON.stringify(x))
 test('all application scripts are included in the offline cache', () => {
-  assert.ok(read('sw.js').includes('dailyplate-static-24'))
+  assert.ok(read('sw.js').includes('dailyplate-static-25'))
   for (const file of scripts) assert.ok(read('sw.js').includes('./' + file), file)
 })
 test('all 81 recipes, two dairy options and 25 nutrient columns match the independent decimal calculation', () => {
@@ -1682,4 +1682,153 @@ test('personal cooking notes use local food weights, protect authored text and s
   assert.equal(run('buildMeal(edited).q.spinach'), undefined)
   assert.match(run("personalTips(buildMeal(toast)).join(' ')"), /25 g milk/)
   assert.equal(run('JSON.stringify(state.imports)'), run('beforeBook'))
+})
+
+test('manual replacements preserve the recipe, portion and check-off for every slot', () => {
+  const { run } = runtime()
+  run(`const k='${monday}', data={name:"Kebab at a friend's",v:[587,35.5,null,0,null]}
+ state.dates[k]={1:{id:'l11',done:true,size:{pct:125,grams:{}},portionVersion:5,swaps:{},heat:'hot'}}`)
+  const original = plain(run('day(k)'))
+  const baseline = plain(run('state.dates'))
+  const goal = run('sum(day(k))[1]')
+  for (let i = 0; i < 4; i++) run(`putManual(k,${i},data)`)
+  assert.equal(run('day(k).every(m=>m.manual && m.done)'), true)
+  assert.deepEqual(plain(run('nutritionStats(k).logged')), [2348, 142, 0, 0, 0])
+  assert.equal(run('remainingNutrition(k).kcal'), -148)
+  near(run('remainingNutrition(k).protein'), goal - 142)
+  assert.equal(run('reviewWindow(k).intervals[1].avg'), 2348)
+  assert.throws(() => run('putManual(k,1,data)'))
+  run(`const updated=putManual(k,1,{name:'Correction',v:[625,39,71,18,3]}, {key:day(k)[1].entry.key})`)
+  assert.equal(run('manualFor(k).length'), 4)
+  assert.equal(run('nutritionStats(k).logged[0]'), 2386)
+  assert.equal(run('nutritionStats(k).logged[4]'), 3)
+  assert.deepEqual(plain(run('state.dates')), baseline)
+  run('for(const e of manualFor(k))deleteManual(k,e.key)')
+  assert.deepEqual(plain(run('day(k)')), original)
+  assert.equal(run('manualFor(k).length'), 0)
+  assert.equal(run('reviewWindow(k).intervals[1].avg'), null)
+})
+test('extras, quick items and old snacks count exactly once in daily, weekly and progress totals', () => {
+  const { run } = runtime()
+  run(`const k='${monday}', data={name:'Biryani',v:[510,28,74,11,1.5]}
+ state.extraFood[k]='toast'
+ const initial=nutritionStats(k),before=nutritionStats(k,true),goal=remainingNutrition(k).proteinGoal
+ const item=putManual(k,1,data,{extra:true,quick:true})
+ const also=putManual(k,1,state.quickItems[0],{extra:true})`)
+  assert.equal(run('planned(k).length'), 7)
+  assert.equal(run('planned(k)[4].id'), 'fuel')
+  assert.equal(run('day(k)[1].done'), false)
+  assert.equal(run('state.quickItems.length'), 1)
+  assert.equal(run('item.key!==also.key && also.key!==state.quickItems[0].key'), true)
+  for (let i = 0; i < 5; i++) {
+    near(run(`nutritionStats(k).plan[${i}]-initial.plan[${i}]`), run(`2*data.v[${i}]`))
+    near(run(`nutritionStats(k,true).logged[${i}]-before.logged[${i}]`), run(`2*data.v[${i}]/7`))
+  }
+  near(run('remainingNutrition(k).protein'), run('goal-initial.logged[1]-56'))
+  run('putManual(k,1,{name:"New",v:[400,30,null,null,null]},{key:item.key,extra:false})')
+  near(run('nutritionStats(k).plan[0]'), run('initial.plan[0]-initial.items[1].v[0]+910'))
+  near(run('nutritionStats(k,true).plan[1]'), run('before.plan[1]+(58-initial.items[1].v[1])/7'))
+  assert.equal(run('state.quickItems[0].name'), 'Biryani')
+  assert.equal(run('day(k)[1].done'), true)
+  run('deleteManual(k,also.key)')
+  assert.equal(run('extraMeals(k).length'), 0)
+  assert.equal(run('state.quickItems[0].v[0]'), 510)
+})
+test('micro coverage excludes manual days, including extras, without discarding calories or inventing zeros', () => {
+  const { run } = runtime()
+  run(`const k='${monday}', t=shift(k,1), data={name:'',v:[540,32,null,null,null]}
+ const add=putManual(k,0,data,{extra:true})
+ const single=nutritionStats(k), weekly=nutritionStats(k,true)`)
+  assert.equal(run('single.logMicroDiv'), 0)
+  assert.equal(run('goalRows(single,false).every(row=>row.value.empty&&!row.met)'), true)
+  assert.equal(run('weekly.microDiv'), 6)
+  assert.equal(run('weekly.logMicroDiv'), 0)
+  run(`state.dates[t]={1:{id:'l11',done:true,swaps:{},portionVersion:5}}
+ const other=nutritionStats(t),w=nutritionStats(k,true)`)
+  assert.equal(run('w.logMicroDiv'), 1)
+  near(run('goalRows(w,false)[0].value.total'), run('goalRows(other,false)[0].value.total'))
+  near(
+    run('goalRows(w,true)[2].value.total'),
+    run('w.days.slice(1).reduce((n,d)=>n+goalRows(nutritionStats(d.key),true)[2].value.total,0)/6'),
+  )
+  near(run('projectWeek(day(t)[2],2,t).microDiv'), 6)
+  run('for(let i=1;i<7;i++)putManual(shift(k,i),0,data,{extra:true})')
+  assert.equal(run('nutritionStats(k,true).microDiv'), 0)
+  assert.equal(
+    run('goalRows(nutritionStats(k,true),true).every(r=>r.value.empty&&Number.isFinite(r.value.total))'),
+    true,
+  )
+  assert.match(run('mineralPanel(nutritionStats(k,true),true)'), /Not tracked/)
+  assert.doesNotMatch(run('mineralPanel(nutritionStats(k,true),true)'), /0 of 19/)
+  near(run('nutritionStats(k,true).logged[0]'), run('540+other.logged[0]/7'))
+})
+test('shopping keeps purchases by default, deducts only unchecked amounts on request and restores on delete', () => {
+  const { run } = runtime()
+  run(`const k='${monday}', data={name:'Cafe',v:[710,40,null,null,0]}
+ const q=day(k)[1].q, start=weekTotals(k).qty
+ state.basket[k]={white:true}
+ const m=putManual(k,1,data)`)
+  assert.deepEqual(plain(run('weekTotals(k).qty')), plain(run('start')))
+  near(run('weekTotals(k,undefined,true).qty.white'), run('start.white-q.white'))
+  run('putManual(k,1,data,{key:m.key,removeUnbought:true})')
+  near(run('weekTotals(k).qty.white'), run('start.white'))
+  near(run('weekTotals(k).qty.thigh'), run('start.thigh-q.thigh'))
+  run('state.basket[k].thigh=true;putManual(k,1,data,{key:m.key,removeUnbought:true})')
+  near(run('weekTotals(k).qty.thigh'), run('start.thigh-q.thigh'))
+  run('deleteManual(k,m.key)')
+  assert.deepEqual(plain(run('weekTotals(k).qty')), plain(run('start')))
+  assert.equal(run('state.basket[k].white'), true)
+})
+test('manual food, quick items and purchases survive reload and verified backups, older data is untouched', async () => {
+  const { run } = runtime()
+  run(`const k='${monday}', data={name:'<b>Mezze</b>',v:[333,23.2,0,null,null]}
+ const older=defaults();delete older.manual;delete older.quickItems
+ state=readState(older)
+ state.entries[k]={weight:80,waist:85}
+ state.basket[k]={white:true}
+ const m=putManual(k,1,data,{quick:true,removeUnbought:true})
+ putManual(k,1,state.quickItems[0],{extra:true})`)
+  assert.match(run('day(k)[1].name'), /^&lt;b&gt;/)
+  assert.equal(run('save()'), true)
+  const raw = await run('encodeBackup(state)')
+  const expected = plain(run('[state.manual,state.quickItems,state.entries]'))
+  run('state=defaults();loadLocal()')
+  assert.deepEqual(plain(run('[state.manual,state.quickItems,state.entries]')), expected)
+  const copy = await run(`decodeBackup(${JSON.stringify(raw)})`)
+  assert.deepEqual(plain([copy.data.manual, copy.data.quickItems, copy.data.entries]), expected)
+  assert.ok(copy.data.manual[monday][0].kept.includes('white'))
+  for (const corrupt of [
+    'x.slot=4',
+    'x.v[0]=null',
+    'x.v[1]=-10',
+    'x.v[2]="0"',
+    'x.v.pop()',
+    'bad.manual[k].push({...x,key:importKey("m")})',
+    'x.kept=[42]',
+    'bad.quickItems[0].key=x.key',
+  ]) {
+    assert.throws(() =>
+      run(
+        `{const bad=JSON.parse(JSON.stringify(state));const x=bad.manual[k][0];${corrupt};readState(bad)}`,
+      ),
+    )
+  }
+})
+test('blank optional macros are distinct from zero, decimal commas work, and changing training leaves a manual snack intact', () => {
+  const { run } = runtime()
+  for (const s of [
+    'manualNumber("",0)',
+    'manualNumber(" ",1)',
+    'manualNumber("-1",3)',
+    'manualNumber("1.2.3",1)',
+  ])
+    assert.throws(() => run(s))
+  assert.equal(run('manualNumber("0",3)'), 0)
+  assert.equal(run('manualNumber("",3)'), null)
+  assert.equal(run('manualNumber("17,6",1)'), 17.6)
+  run(`const k='${monday}', m=putManual(k,2,{name:'',v:[330,22,0,null,null]})`)
+  assert.equal(run('manualAmount(planned(k).filter(x=>x.done),3,0)'), 'Not entered')
+  assert.equal(run('manualAmount(planned(k).filter(x=>x.done),2,0)'), '0 g')
+  assert.equal(run('fuelStateFor(k,"17:00",day(k)[0]).slot.id'), undefined)
+  assert.equal(run('day(k)[2].entry.key'), run('m.key'))
 })

@@ -155,7 +155,8 @@ function sourceDetail(row, info, plan) {
         : met
           ? 'Reference reached. Going above 100% alone is no reason to cut a food.'
           : `${measureMicro(remaining, i)} below the reference${value.missing.length ? ' in the available data' : ''}.`
-  if (!plan && !whole.empty) note += ` Full plan · ${plannedTotal}${week ? ' per day' : ''}.`
+  if (!plan && !whole.empty)
+    note += ` ${info.manualCount ? 'Planned recipes' : 'Full plan'} · ${plannedTotal}${week ? ' per day' : ''}.`
   const sources = value.entries.length
     ? `<div class="foodCaption">${plan ? 'In the plan' : 'From your log'}${week ? ' · daily average' : ''}</div>`
     : ''
@@ -196,7 +197,7 @@ function sourceDetail(row, info, plan) {
           '.')
   if (i === 12) ref += ' · Alpha-tocopherol equivalents.'
   if (upper[i] && !high) ref += ` Adult upper level · ${measureMicro(upper[i], i)}/day over time.`
-  return `<div class="nutSources goalDetail"><p>${note}</p>${sources}${rankedFoods(value, plan ? info.p : info.l, i, info.div)}${more}${advice}${textbtn(i === sodiumIndex ? 'Find lower-sodium recipes' : 'Find recipes with ' + microLabels[i], 'findNutrient:' + i, 'BookOpen')}<p class="small goalRef">${ref}</p>${i === 1 ? vitaminContext(value.total) : ''}</div>`
+  return `<div class="nutSources goalDetail"><p>${note}</p>${sources}${rankedFoods(value, plan ? info.p : info.l, i, microDays(info, plan) || 1)}${more}${advice}${textbtn(i === sodiumIndex ? 'Find lower-sodium recipes' : 'Find recipes with ' + microLabels[i], 'findNutrient:' + i, 'BookOpen')}<p class="small goalRef">${ref}</p>${i === 1 ? vitaminContext(value.total) : ''}</div>`
 }
 function progressRow(row, info, plan) {
   const { i, goal, value, fraction, met, high, limit } = row,
@@ -245,6 +246,14 @@ function mineralPanel(info, staticPlan = false) {
   const plan = staticPlan || microPlan,
     filter = !staticPlan && gapsOnly,
     week = info.div === 7
+  const coverage = microDays(info, plan)
+  const scope = info.manualCount
+    ? week
+      ? `<p class="manualNote">Based on ${coverage} of 7 days. Days with manual food${plan ? '' : ' and days without logged recipes'} are excluded from these averages.</p>`
+      : '<p class="manualNote">Recipe subtotal only. Micronutrients in manual entries are not tracked. Actual intake may be higher.</p>'
+    : ''
+  if (!coverage)
+    return `<h2>Vitamins & minerals</h2><p class="goalPartial">Not tracked</p>${week ? scope : '<p class="manualNote">Manual food has no vitamin or mineral data. Recipe meals will show up here when logged.</p>'}`
   const rows = goalRows(info, plan),
     sodium = rows.pop(),
     met = rows.filter((r) => r.met && !r.high).length
@@ -258,8 +267,8 @@ function mineralPanel(info, staticPlan = false) {
     : plan
       ? 'Planned food, including meals already logged.'
       : 'Only meals marked as eaten count.'
-  return `<h2>Vitamins & minerals</h2>${count}
- <p class="small goalHint">${week ? 'Totals divided by 7, including unlogged days. ' : ''}${hint} Tap a bar for food sources.</p>
+  return `<h2>Vitamins & minerals</h2>${scope}${count}
+ <p class="small goalHint">${week && !info.manualCount ? 'Totals divided by 7, including unlogged days. ' : ''}${hint} Tap a bar for food sources.</p>
  ${rows.some((r) => r.value.missing.length) ? '<p class="small goalPartial">* Some food data is missing.</p>' : ''}
  <div class="barList">${shown.map((row) => progressRow(row, info, plan)).join('') || '<p class="allMet">All 19 references reached.</p>'}</div>
  <div class="limitTitle">Daily limit</div><p class="small">Keep below this amount. Includes salt in the ingredient list.</p>${progressRow(sodium, info, plan)}
@@ -281,7 +290,7 @@ function weeklyNutrition(w) {
   const info = nutritionStats(w, true)
   modal(
     'Nutrition · ' + weekName(w),
-    `<h3>Daily average for this week</h3>${factbar(info.plan, partialFibre(info.p))}<div class="weekGoals">${mineralPanel(info, true)}</div>`,
+    `<h3>Daily average for this week</h3>${factbar(info.plan, partialFibre(info.p), info.items)}${missingMacros(info.items)}<div class="weekGoals">${mineralPanel(info, true)}</div>`,
   )
 }
 
@@ -345,11 +354,11 @@ function dailyNutrition() {
    .slice(1)
    .map(
      (t, j) =>
-       `<div class="macroLine"><span>${t}</span><b>${num(logged[j + 1])} g</b><span>${roundedAmount(left[j + 1])} g</span><b>${num(plan[j + 1])} g</b><span class="nutRail"><i style="width:${frac(j + 1) * 100}%"></i></span></div>`,
+       `<div class="macroLine"><span>${t}</span><b>${manualAmount(eaten, j + 1, logged[j + 1])}</b><span>${roundedAmount(left[j + 1])} g</span><b>${manualAmount(items, j + 1, plan[j + 1])}</b><span class="nutRail"><i style="width:${frac(j + 1) * 100}%"></i></span></div>`,
    )
    .join(
      '',
-   )}<p class="small nutNote">${partialFibre(info.p) ? 'Fibre totals exclude products with no fibre value. ' : ''}${nutWeek ? 'Daily averages over all seven days. Only checked meals count towards Logged.' : 'Left is the food on your plan that you haven’t logged yet.'}</p></section>`
+   )}${missingMacros(items)}<p class="small nutNote">${partialFibre(info.p) ? 'Fibre totals exclude products with no fibre value. ' : ''}${nutWeek ? 'Daily averages over all seven days. Logged includes checked meals and manual food.' : 'Left is the food on your plan that you haven’t logged yet.'}</p></section>`
   const list = nutWeek
     ? days
         .map(({ key: k, items: ms }) => {
@@ -360,17 +369,19 @@ function dailyNutrition() {
         .join('')
     : items
         .map((m) => {
+          if (m.manual) return manualRow(m)
           return `<button class="nutDish" data-a="mealNut:${m.i}">${im(m.id, 'thumb')}<span class="grow"><span class="tag">${slots[m.i] || 'Extra snack'}${m.done ? ' · Logged' : ''}</span><b>${m.name}</b><span class="meta">${summary(m.v)}</span></span>${svg('ChevronRight', 17)}</button>`
         })
         .join('')
   return `<div class="heading nutHead"><div><div class="line"><h1>Nutrition</h1>${(nutWeek ? monday(sel) !== monday(today) : sel !== today) ? textbtn(nutWeek ? 'This week' : 'Today', 'nutNow') : ''}</div><p class="dim">${nutWeek ? 'Plan and food log' : when}</p></div>${nav}</div>
  <div class="row nutSwitch"><div class="timeTabs">${['Day', 'Week'].map((t, i) => `<button aria-pressed="${nutWeek === !!i}" data-a="nutSpan:${i}">${t}</button>`).join('')}</div><span class="meta">${eaten.length} of ${items.length} logged</span></div>
  <div class="timeTabs microTabs" role="group" aria-label="Nutrition totals"><button data-a="microMode:1" aria-pressed="${microPlan}">Planned</button><button data-a="microMode:0" aria-pressed="${!microPlan}">Logged</button></div>
- <div class="nutLayout"><div class="nutMain">${total}</div><section class="panel nutMinerals">${mineralPanel(info)}</section>
+ <div class="nutLayout"><div class="nutMain">${total}${!nutWeek && info.manualCount ? remainingPanel(sel) : ''}</div><section class="panel nutMinerals">${mineralPanel(info)}</section>
  <section class="panel nutMeals"><h2>${nutWeek ? 'Daily breakdown' : 'Meal breakdown'}</h2>${list}</section></div>`
 }
 function mealNutrition(i) {
-  const m = planned(sel)[i]
+  const m = planned(sel).find((row) => row.i === i)
+  if (m?.manual) return manualDetails(sel, m.entry)
   if (!m) return
   const controls =
     i === 4

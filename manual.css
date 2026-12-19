@@ -1,0 +1,297 @@
+.manualBlock + .manualBlock,
+.manualRow + .manualRow,
+.manualBlock + .manualRow,
+.manualRow + .nutDish,
+.nutDish + .manualRow {
+  border-top: 1px solid var(--edge);
+}
+.manualLink {
+  font-size: 0.86rem;
+  min-height: 40px;
+  gap: 7px;
+  color: var(--green);
+}
+.hero .desc .manualLink {
+  display: flex;
+  padding: 0;
+}
+.manualBlock .manualLink {
+  display: flex;
+  margin: 0 auto 5px;
+  justify-content: center;
+  width: calc(100% - 32px);
+  border-top: 1px solid var(--edge);
+  border-radius: 0;
+}
+.manualIcon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--pale);
+  color: var(--green);
+}
+.manualRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 16px;
+}
+.manualRow .grow,
+.manualQuick .grow {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.manualRow .tag {
+  font-size: 0.77rem;
+  color: var(--green);
+}
+.manualRow small,
+.manualShop small,
+.manualFields small,
+.manualNote {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 400;
+}
+.manualRow .thumb {
+  width: 52px;
+  height: 52px;
+}
+.nutMeals .manualRow {
+  padding-inline: 0;
+}
+.manualRemaining {
+  display: grid;
+  gap: 6px;
+  border-radius: 16px;
+  background: var(--pale);
+  color: var(--green);
+  padding: 16px;
+  margin: 12px 0;
+}
+.manualRemaining strong {
+  font-size: 1.18rem;
+}
+.manualRemaining small,
+.manualNote {
+  line-height: 1.45;
+}
+.nutrition .manualRemaining {
+  background: #ffffff12;
+  color: white;
+}
+.nutrition .manualRemaining strong {
+  color: var(--lime);
+}
+.nutrition .manualNote {
+  color: inherit;
+}
+.manualNote {
+  margin-top: 10px;
+}
+.manualFields,
+.manualModes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 10px;
+  min-width: 0;
+}
+.manualModes {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  gap: 6px;
+}
+.manualModes legend {
+  padding: 0;
+  margin: 0 0 10px;
+}
+.manualModes label {
+  display: flex;
+  position: relative;
+  min-height: 45px;
+}
+.manualModes input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.manualModes span {
+  width: 100%;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  padding: 6px;
+}
+.manualModes input:checked + span {
+  color: var(--green);
+  background: var(--pale);
+  border-color: var(--green);
+  font-weight: 650;
+}
+.manualModes input:disabled + span {
+  opacity: 0.55;
+}
+.manualModes input:focus-visible + span {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+#manualForm:has([value='extra']:checked) .manualShop,
+#manualForm:has([value='replace']:checked) .manualKeep {
+  display: none;
+}
+.manualShop,
+.manualKeep,
+.manualQuick,
+.manualFields {
+  margin: 14px 0;
+}
+.manualShop label,
+.manualFields label,
+.manualModes legend {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.manualSlot {
+  font-size: 0.86rem;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+.manualShop label,
+.manualShop small {
+  display: block;
+  margin-top: 7px;
+}
+.manualShop select,
+.manualFields input {
+  margin-top: 6px;
+  font-weight: 400;
+}
+.manualShop select {
+  font-size: 1rem;
+  text-overflow: ellipsis;
+}
+.manualFields label:first-child {
+  grid-column: 1/-1;
+}
+.manualSave {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  margin-top: 8px;
+  font-weight: 550;
+}
+.manualSave input {
+  width: 21px;
+  height: 21px;
+  margin: 0;
+  accent-color: var(--green);
+}
+.manualQuick {
+  border-block: 1px solid var(--edge);
+  padding: 14px 0;
+}
+.manualQuick .grow {
+  padding: 12px 0;
+  text-align: left;
+}
+.manualQuick .row + .row,
+.manualDetails .row {
+  border-top: 1px solid var(--edge);
+}
+.manualQuick .row {
+  gap: 10px;
+}
+.manualDetails h2,
+.manualDetails .tag {
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.manualDetails .row {
+  padding: 12px 0;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.manualTools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: 12px 0;
+  gap: 10px;
+}
+.manualTools .textbtn:last-child {
+  color: var(--warning, #a1351a);
+}
+.manualTools .textbtn {
+  min-height: 44px;
+}
+#manualForm input::placeholder {
+  font-size: 0.9rem;
+}
+.manualBlock .meal {
+  padding-bottom: 10px;
+}
+.nutTotal .manualRemaining {
+  grid-column: 1/-1;
+}
+
+.nutrition > .manualNote,
+.nutrition > .manualRemaining {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.nutrition > .manualRemaining small {
+  display: none;
+}
+.nutrition > .manualRemaining {
+  gap: 3px;
+  padding: 12px 14px;
+  font-size: 0.86rem;
+}
+.nutrition > .manualRemaining strong {
+  font-size: 1rem;
+}
+.nutrition > .manualNote {
+  margin-top: 5px;
+  font-size: 0.8rem;
+}
+.nutrition:has(.manualRemaining) .goalJump {
+  margin-top: 6px;
+}
+@media (max-width: 520px) {
+  .nutrition:has(.manualRemaining) .macro span {
+    text-align: right;
+  }
+  .nutrition:has(.manualRemaining) .macros {
+    gap: 9px;
+  }
+  .nutrition:has(.manualRemaining) {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  }
+  .nutrition:has(.manualRemaining) .ring {
+    display: none;
+  }
+  .nutrition:has(.manualRemaining) .macro {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 6px;
+  }
+  .nutrition:has(.manualRemaining) .macro b {
+    align-self: center;
+  }
+  .manualShop select {
+    font-size: 0.92rem;
+  }
+}

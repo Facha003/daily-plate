@@ -335,6 +335,7 @@ function shoppingLeftovers(w) {
     const k = shift(w, j)
     if (!state.dates[k]) continue
     for (const m of day(k)) {
+      if(m.manual)continue
       const used = state.dates[k]?.[m.i]?.used
       if (used)
         for (const [key, g] of Object.entries(used))

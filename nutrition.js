@@ -12,7 +12,7 @@ function calculate(q) {
   }
   return v.map((x) => x / 100)
 }
-const sum = (ms) => [0, 1, 2, 3, 4].map((j) => ms.reduce((n, m) => n + m.v[j], 0))
+const sum = (ms) => [0, 1, 2, 3, 4].map((j) => ms.reduce((n, m) => n + (m.v[j] ?? 0), 0))
 // The order matches the nutrient columns in menu.js. Values per 100 g, copper in µg.
 const microLabels = [
   'Iodine',
@@ -77,13 +77,38 @@ const dailyRefs = (kcal, lowSun = state.lowSun) => {
     2300,
   ]
 }
+// A manual log carries no micronutrient observations. For a day, show the
+// recipe subtotal. For weekly averages exclude the whole affected date,
+// including its recipes, from both the numerator and denominator.
+function microCoverage(days) {
+  const manualCount = days.reduce((n, d) => n + d.items.filter((m) => m.manual).length, 0)
+  const weekly = days.length === 7
+  const clean = weekly && manualCount ? days.filter((d) => !d.items.some((m) => m.manual)) : days
+  const observed = clean.flatMap((d) => d.items).filter((m) => !m.manual)
+  const eaten = observed.filter((m) => m.done)
+  const qty = (items) => items.reduce((q, m) => addQty(q, m.q), {})
+  const planDays = observed.length || !manualCount ? clean.length : 0
+  const loggedDays = manualCount
+    ? clean.filter((d) => d.items.some((m) => m.done && !m.manual)).length
+    : days.length
+  return { manualCount, microDiv: planDays, logMicroDiv: loggedDays, p: qty(observed), l: qty(eaten) }
+}
+function microDays(info, plan) {
+  return (plan ? info.microDiv : info.logMicroDiv) ?? info.div
+}
 function goalRows(info, plan) {
+  const divP = microDays(info, true),
+    div = microDays(info, plan)
+
   return dailyRefs(info.plan[0]).map((goal, i) => {
-    const whole = microData(info.p, i, info.div),
-      value = plan ? whole : microData(info.l, i, info.div)
+    const whole = microData(info.p, i, divP || 1),
+      value = plan ? whole : microData(info.l, i, div || 1)
+    if (!divP) whole.empty = true
+    if (!div) value.empty = true
     // Vitamin A's reference includes carotenoids. Its upper level applies only to preformed vitamin A.
     const exposure =
-      i === 11 ? contributions(plan ? info.p : info.l, info.div, (k) => DATA.retinol[k]) : value
+      i === 11 ? contributions(plan ? info.p : info.l, div || 1, (k) => DATA.retinol[k]) : value
+    if (!div) exposure.empty = true
     const fraction = value.total / goal,
       limit = i === sodiumIndex
     const high = limit ? value.total > goal + 1e-9 : upper[i] && exposure.total > upper[i] + 1e-9
@@ -132,12 +157,11 @@ function nutritionStats(k, week = false) {
     start = week ? monday(k) : k,
     days = Array.from({ length: div }, (_, j) => ({
       key: shift(start, j),
-      items: planned(shift(start, j)).filter((m) => Object.keys(m.q).length),
+      items: planned(shift(start, j)).filter((m) => m.manual || Object.keys(m.q).length),
     }))
   const items = days.flatMap((d) => d.items),
     eaten = items.filter((m) => m.done)
   const scale = (list) => sum(list).map((n) => n / div)
-  const qty = (list) => list.reduce((q, m) => addQty(q, m.q), {})
   return {
     div,
     days,
@@ -146,7 +170,6 @@ function nutritionStats(k, week = false) {
     plan: scale(items),
     logged: scale(eaten),
     left: scale(items.filter((m) => !m.done)),
-    p: qty(items),
-    l: qty(eaten),
+    ...microCoverage(days),
   }
 }

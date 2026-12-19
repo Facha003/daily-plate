@@ -4,6 +4,15 @@
 
 Daily Plate opens on today's meals. Check off food, change a portion, swap ingredients or shop for a week. Your log stays on your device.
 
+### Log food without a recipe
+
+In **Today**, tap **Enter manually** under any meal. Choose **Replace meal** or **Add extra food**. Calories and protein are required. A blank field means unknown, while typing 0 records a known zero. The app shows what remains against your calorie target and the protein in the day's original recipe plan.
+
+- Replacing a meal keeps the underlying portion, substitutions and check-off. Delete the pencil-marked entry to bring them back. Extra food leaves the recipe in place.
+- Shopping stays unchanged unless you choose **No · remove unbought ingredients**. Ingredients checked at that point stay on the list. Only this serving's unbought amounts come off.
+- Select **Save as a quick item** to reuse that serving. Next time, choose the meal slot and tap the item to log it. Editing a log keeps other servings unchanged. Removing a shortcut keeps past logs.
+- Tap a manual row in **Today** or **Nutrition** to edit or delete it. Device backups include manual entries and quick items.
+
 Tap **Copy recipe** under a recipe name to copy its current serving, nutrition, ingredients and numbered instructions as plain text. The list includes every ticked ingredient and reflects swaps, portions and spice level. Leftover suggestions have the same button inside **Ingredients & method**.
 
 Each recipe groups its ingredients by component. Open a dish to see the cook’s tip, measured ingredients and steps in cooking order. Tap ingredients and steps to keep your place. **Customise recipe** also lets you edit individual seasonings.

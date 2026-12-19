@@ -68,7 +68,11 @@ A swap preview recalculates the selected day and the Monday–Sunday average. It
 1. Start with the recipe weight for the selected ingredient. A swap can change the standard weight. For example, dry rice and raw potatoes have different serving weights.
 2. Apply the portion percentage, rounded to 0.1 g, or use the specific weight entered for that ingredient. Add amounts when the same food appears twice.
 3. Multiply each per-100-g value by the edible weight divided by 100. Use the source's energy value, which may differ from reconstructing calories using rounded macros. Sum without rounding individual food contributions.
-4. Add all meals for **Planned**, only checked meals for **Logged** and all unchecked meals for **Left**. Weekly averages divide each total by seven, including days with no logs. Meal prices, preparation and shopping use the same food weights.
+4. **Planned** includes the current four slots and extras. **Logged** includes checked recipes and all manual entries. **Left** includes unchecked recipes. Weekly calorie and macro averages use all seven days. The calorie review uses completed days, counting a manual replacement as a completed slot and extras as additional intake.
+
+Manual food uses the values entered. Missing carbs, fat or fibre stay unknown. A partial sum includes only known contributions. Remaining energy and protein use logged food against the calorie target and the recipe plan's protein before manual changes.
+
+Manual food has no micronutrient data. On a mixed day the app shows the recipe subtotal. On a week with manual entries, vitamin and mineral averages omit those dates entirely, including their recipe quantities. The logged average also excludes dates without recipe logs in that week. The screen gives the number of days used and says **Not tracked** if none qualify. These averages describe the covered dates only.
 
 Rice, pasta and oats are dry. Meat and fish are raw unless labelled otherwise. Milk uses roughly 1 g per ml. A shelled egg counts as 55 g and edible kiwi as 80 g. Oil, sauces and breading count in full. Actual package weights, drained fat, cooking losses, salt added at home, spices and unlogged food can change intake. The app counts no contribution for a missing value and displays an asterisk for a partial total or a dash when all values are missing.
 

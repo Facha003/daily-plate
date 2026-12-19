@@ -253,8 +253,8 @@ function recipeList({
   for (const row of list) row.rank = rank(row.m)
   return list.sort((a, b) => a.rank - b.rank)
 }
-function projected(list, div) {
-  return { div, p: list.reduce((q, item) => addQty(q, item.q), {}), plan: sum(list).map((n) => n / div) }
+function projected(list, div, days = [{ items: list }]) {
+  return { div, ...microCoverage(days), plan: sum(list).map((n) => n / div) }
 }
 function projectMeal(m, i, ms = planned(sel)) {
   return projected(
@@ -263,11 +263,14 @@ function projectMeal(m, i, ms = planned(sel)) {
   )
 }
 function projectWeek(m, i, dateKey, week = nutritionStats(dateKey, true)) {
+  const days = week.days.map(({ key, items }) => ({
+    key,
+    items: items.map((item) => (key === dateKey && item.i === i ? m : item)),
+  }))
   return projected(
-    week.days.flatMap(({ key, items }) =>
-      items.map((item) => (key === dateKey && item.i === i ? m : item)),
-    ),
+    days.flatMap((d) => d.items),
     7,
+    days,
   )
 }
 function assignedDay(m, i) {
@@ -304,9 +307,9 @@ function swapPreview(m, i) {
  <p>${signed(after.plan[0] - before.plan[0], ' kcal')} · ${signed(after.plan[1] - before.plan[1], ' g protein')} · ${partialCost(m.q) || partialCost(ms[i].q) ? 'Price incomplete' : signed(m.price - ms[i].price, ' kr')}</p>
  <p>Daily goals · ${count(old)} → ${count(rows)} of 19</p>
  ${changes.map(({ i, value, high }) => `<div class="dayShift"><b>${microLabels[i]}</b><span>${measureMicro(old[i].value.total, i)}${old[i].value.missing.length ? '*' : ''} → ${measureMicro(value.total, i)}${value.missing.length ? '*' : ''}${high ? ' · Review' : ''}</span></div>`).join('')}
- <p>Weekly average · ${count(weekBefore)} → ${count(weekAfter)} of 19 goals</p>
+ <p>Weekly average · ${week.microDiv && projection.microDiv ? `${count(weekBefore)} → ${count(weekAfter)} of 19 goals` : 'Micronutrients not tracked for a full comparison'}</p>
  <span class="small">${summary(projection.plan)} per day${weekChange.length ? '<br>' + weekChange.join(' · ') : ''}</span>
- <p class="small">Estimates for planned meals. * Some food values are missing.</p></details>`
+ <p class="small">${before.manualCount || projection.manualCount ? 'Micronutrients use recipe subtotals for the day and exclude days with manual food from weekly averages. ' : ''}Estimates for planned meals. * Some food values are missing.</p></details>`
 }
 const catalogRows = () =>
   recipeList({

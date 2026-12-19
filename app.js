@@ -45,13 +45,15 @@ const textbtn = (txt, a, n = '') =>
   `<button data-a="${a}" class="textbtn">${n ? svg(n, 17) : ''}${txt}</button>`
 const tick = (done) => `<span class="tick ${done ? 'marked' : ''}">${svg('Check', 16)}</span>`
 const im = (id, cls = '', lazy = false) =>
-  state.imports[id]?.origin
-    ? im(state.imports[id].origin.id, cls, lazy)
-    : id === 'plate' || importedID(id)
-      ? plateArt(cls)
-      : collection[id]
-        ? collectionPhoto(id, cls)
-        : `<img class="${cls}" src="./images/${id === 's3' ? 's2' : id}.webp" alt="" ${lazy ? 'loading="lazy"' : ''}>`
+  id === 'manual'
+    ? manualIcon(cls)
+    : state.imports[id]?.origin
+      ? im(state.imports[id].origin.id, cls, lazy)
+      : id === 'plate' || importedID(id)
+        ? plateArt(cls)
+        : collection[id]
+          ? collectionPhoto(id, cls)
+          : `<img class="${cls}" src="./images/${id === 's3' ? 's2' : id}.webp" alt="" ${lazy ? 'loading="lazy"' : ''}>`
 function removeExtraFood() {
   const k = sel,
     previous = state.extraFood[k]
@@ -105,6 +107,8 @@ function changeMeal(k, i, update, msg, time) {
     state.fuelDays[k] = fuelStateFor(k, time).schedule
     state.lastFuelTime = time
   }
+  const previousEntry = replacedMeal(k, i)
+  if (previousEntry) deleteManual(k, previousEntry.key)
   let prev = state.dates[k]?.[i]
   state.dates[k] ??= {}
   state.dates[k][i] = update
@@ -117,6 +121,7 @@ function changeMeal(k, i, update, msg, time) {
       if (prevTiming) state.fuelDays[k] = prevTiming
       else delete state.fuelDays[k]
     }
+    if (previousEntry && !replacedMeal(k, i)) (state.manual[k] ??= []).push(previousEntry)
     state.dates[k][i] = prev || {}
     save()
     render()
@@ -124,6 +129,7 @@ function changeMeal(k, i, update, msg, time) {
 }
 function toggle(i) {
   const m = day(sel)[i]
+  if (m.manual) return manualDetails(sel, m.entry)
   changeMeal(
     sel,
     i,
@@ -219,7 +225,7 @@ function hero(m) {
   if (!m)
     return `<section class="complete row"><div><h2>All four meals logged</h2><p>You can still adjust any meal below.</p></div>${svg('CircleCheck', 46)}</section>`
   const { id, v, i } = m
-  return `<section class="hero"><div class="desc"><div class="tag">${sel === today ? 'Up next · ' + slots[i] : slots[i]} · ${mealTime(sel, m)}</div><h2><button data-a="meal:${i}">${m.name}</button></h2><div class="meta">${summary(v)}</div><div class="line">${btn('View recipe', 'meal:' + i, 'CookingPot')}${icon('Check', 'log:' + i, 'Log ' + slots[i])}</div><button class="textbtn learnLink" data-a="learn:${i}">${svg('BookOpen', 16)} Why this meal?</button></div><div class="picture"><button aria-label="View ${esc(m.name)}" data-a="meal:${i}">${im(id)}</button>${id === 'plate' ? plateHeart(m, i) : fav(id)}</div></section>`
+  return `<section class="hero"><div class="desc"><div class="tag">${sel === today ? 'Up next · ' + slots[i] : slots[i]} · ${mealTime(sel, m)}</div><h2><button data-a="meal:${i}">${m.name}</button></h2><div class="meta">${summary(v)}</div><div class="line">${btn('View recipe', 'meal:' + i, 'CookingPot')}${icon('Check', 'log:' + i, 'Log ' + slots[i])}</div><button class="textbtn learnLink" data-a="learn:${i}">${svg('BookOpen', 16)} Why this meal?</button>${manualButton(i)}</div><div class="picture"><button aria-label="View ${esc(m.name)}" data-a="meal:${i}">${im(id)}</button>${id === 'plate' ? plateHeart(m, i) : fav(id)}</div></section>`
 }
 function rowMeal(m) {
   let { id, i, v, done } = m
@@ -229,10 +235,13 @@ function rowMeal(m) {
 function nutrition(ms) {
   const items = withSavedFood(ms, sel),
     target = sum(items),
+    manual = manualFor(sel).length > 0,
     done = items.filter((m) => m.done),
     ate = sum(done),
     ratio = (j) => Math.min(1, ate[j] / (j === 0 ? state.kcal : target[j] || 1))
-  return `<section class="panel nutrition"><div class="row"><h2>Daily nutrition</h2><span>${done.length} of ${items.length} logged</span></div><div class="summary"><div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="none" stroke="#ffffff30" stroke-width="9"/><circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 * (1 - ratio(0))}"/></svg>${svg('Flame', 33)}</div><div class="energy"><strong>${num(ate[0])}</strong><span class="sub"> / ${num(state.kcal)} kcal</span><p>Logged / goal</p></div></div><div class="macros">${['Protein', 'Carbs', 'Fat'].map((t, i) => `<div class="macro"><b>${t}</b><div class="track"><i style="width:${ratio(i + 1) * 100}%"></i></div><span>${num(ate[i + 1])} / ${num(target[i + 1])} g</span></div>`).join('')}</div><button class="goalJump" data-a="prefs">${svg('SlidersHorizontal', 15)} ${num(target[0])} kcal planned · Edit target</button><button class="nutJump" data-a="nutrition">Nutrition · ${goalCount(nutritionStats(sel), true)}/19 in plan ${svg('ChevronRight', 16)}</button></section>`
+  if (manual) target[1] = remainingNutrition(sel).proteinGoal
+  const info = nutritionStats(sel)
+  return `<section class="panel nutrition"><div class="row"><h2>Daily nutrition</h2><span>${done.length} of ${items.length} logged</span></div><div class="summary"><div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="none" stroke="#ffffff30" stroke-width="9"/><circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 * (1 - ratio(0))}"/></svg>${svg('Flame', 33)}</div><div class="energy"><strong>${num(ate[0])}</strong><span class="sub"> / ${num(state.kcal)} kcal</span><p>Logged / goal</p></div></div><div class="macros">${['Protein', 'Carbs', 'Fat'].map((t, i) => `<div class="macro"><b>${t}</b><div class="track"><i style="width:${ratio(i + 1) * 100}%"></i></div><span>${manual && i > 0 ? homeMacro(done, items, i + 1, ate[i + 1], target[i + 1]) : num(ate[i + 1]) + ' / ' + num(target[i + 1]) + ' g'}</span></div>`).join('')}</div>${manual ? missingMacros(items) + remainingPanel(sel) : ''}<button class="goalJump"  data-a="prefs">${svg('SlidersHorizontal', 15)} ${num(target[0])} kcal planned · Edit target</button><button class="nutJump" data-a="nutrition">Nutrition · ${!info.microDiv ? 'Micronutrients not tracked' : goalCount(info, true) + '/19 in ' + (manual ? 'recipes' : 'plan')} ${svg('ChevronRight', 16)}</button></section>`
 }
 function plain(a, n, t) {
   return `<button class="plainrow" data-a="${a}">${svg(n)}${t}${svg('ChevronRight', 17)}</button>`
@@ -253,16 +262,19 @@ function homePage() {
     ms,
   )
     .filter((m) => m.i !== idx)
-    .map(rowMeal)
+    .map(manualBlock)
     .join(
       '',
-    )}</div>${day(shift(sel, 1))[0].id === 'b2' && day(shift(sel, 1))[0].map.oats === 'oats' && !day(shift(sel, 1))[0].done ? `<button data-a="overnight" class="quick"><span class="icon">${svg('CookingPot', 22)}</span><span class="grow"><b>Prep tonight</b><span class="meta">${day(shift(sel, 1))[0].name} · tomorrow</span></span>${svg('ChevronRight')}</button>` : ''}<button data-a="fast" class="quick"><span class="icon">${svg('Timer', 22)}</span><span class="grow"><b>${buildMeal('quick').name} · 2 min</b><span class="meta">No-cook swap · ${summary(metrics('quick'))}</span></span>${svg('ChevronRight')}</button></section></div><div class="col">${nutrition(ms)}<div class="panel shortcuts">${plain('micro', 'Leaf', 'Weekly nutrition')}${plain('left:open', 'Salad', 'Use leftovers')}${plain('prep', 'CookingPot', 'Prep for the week')}${plain('shop', 'ShoppingBasket', 'Weekly shopping list')}${plain('prefs', 'SlidersHorizontal', 'Meal times & preferences')}</div></div></div>`
+    )}${extraMeals(sel).map(manualRow).join('')}</div>${day(shift(sel, 1))[0].id === 'b2' && day(shift(sel, 1))[0].map.oats === 'oats' && !day(shift(sel, 1))[0].done ? `<button data-a="overnight" class="quick"><span class="icon">${svg('CookingPot', 22)}</span><span class="grow"><b>Prep tonight</b><span class="meta">${day(shift(sel, 1))[0].name} · tomorrow</span></span>${svg('ChevronRight')}</button>` : ''}<button data-a="fast" class="quick"><span class="icon">${svg('Timer', 22)}</span><span class="grow"><b>${buildMeal('quick').name} · 2 min</b><span class="meta">No-cook swap · ${summary(metrics('quick'))}</span></span>${svg('ChevronRight')}</button></section></div><div class="col">${nutrition(ms)}<div class="panel shortcuts">${plain('micro', 'Leaf', 'Weekly nutrition')}${plain('left:open', 'Salad', 'Use leftovers')}${plain('prep', 'CookingPot', 'Prep for the week')}${plain('shop', 'ShoppingBasket', 'Weekly shopping list')}${plain('prefs', 'SlidersHorizontal', 'Meal times & preferences')}</div></div></div>`
 }
 
 function groceries(w) {
   const { qty: list, days } = weekTotals(w)
   const cinnamon = days
     .flat()
+    .map((m) =>
+      m.manual && m.original && (!m.entry.kept || m.entry.kept.includes('extra4')) ? m.original : m,
+    )
     .filter((m) => m.id === 'd21' || state.imports[m.id]?.origin?.id === 'd21')
     .reduce((s, m) => s + scaledGrams(2, m.size?.pct), 0)
   return [...groups, ['Imported ingredients', Object.keys(list).filter(productID).join(' ')]].map(
@@ -321,7 +333,7 @@ function progressPage() {
     prev = stats(shift(w, -7)),
     weekInfo = nutritionStats(w, true),
     plan = weekInfo.plan
-  return `<div class="heading"><div><h1>Progress</h1><p class="dim">Weekly weight and waist trends.</p></div>${weeks(w)}</div><div class="columns"><div class="col"><section class="panel"><div class="row"><h2>Weekly average</h2><span class="small">${st.count} of 7 weigh-ins</span></div><div class="weights"><div><span>Weight</span><b>${st.avg ? st.avg.toFixed(2) + ' kg' : '—'}</b></div><div><span>vs last week</span><b>${diff(st.avg, prev.avg, 'kg')}</b></div><div><span>Waist change</span><b>${diff(st.waist, prev.waist, 'cm')}</b></div></div><div class="chart">${chart(w)}</div><p class="small">Average from 3 or more mornings. Waist uses the first reading each week.</p></section><section class="panel weekly"><h2>Measurements</h2><p class="small">${weekInfo.eaten.filter((m) => m.i < 4).length} of 28 meals logged</p>${st.days.map(historyDay).join('')}</section></div><div class="col"><section class="panel dietAverage"><h2>Weekly meal plan</h2><p class="small">Daily averages for ${weekName(w)}</p>${factbar(plan)}${plain('micro', 'Leaf', 'Vitamins & minerals')}</section>${calorieReview(w)}${reviewAdvice()}</div></div>`
+  return `<div class="heading"><div><h1>Progress</h1><p class="dim">Weekly weight and waist trends.</p></div>${weeks(w)}</div><div class="columns"><div class="col"><section class="panel"><div class="row"><h2>Weekly average</h2><span class="small">${st.count} of 7 weigh-ins</span></div><div class="weights"><div><span>Weight</span><b>${st.avg ? st.avg.toFixed(2) + ' kg' : '—'}</b></div><div><span>vs last week</span><b>${diff(st.avg, prev.avg, 'kg')}</b></div><div><span>Waist change</span><b>${diff(st.waist, prev.waist, 'cm')}</b></div></div><div class="chart">${chart(w)}</div><p class="small">Average from 3 or more mornings. Waist uses the first reading each week.</p></section><section class="panel weekly"><h2>Measurements</h2><p class="small">${weekInfo.eaten.filter((m) => m.i < 4).length} of 28 meals logged</p>${st.days.map(historyDay).join('')}</section></div><div class="col"><section class="panel dietAverage"><h2>Weekly meal plan</h2><p class="small">Daily averages for ${weekName(w)}</p>${factbar(plan, false, weekInfo.items)}${missingMacros(weekInfo.items)}${weekInfo.manualCount ? `<p class="small">Logged per day over 7 days · ${summary(weekInfo.logged)}<br>Includes ${weekInfo.manualCount} manual ${weekInfo.manualCount === 1 ? 'entry' : 'entries'}.</p>` : ''}${plain('micro', 'Leaf', 'Vitamins & minerals')}</section>${calorieReview(w)}${reviewAdvice()}</div></div>`
 }
 function modal(t, body, actions = '', head = '') {
   sheet.innerHTML = `<div class="modalhead"><h3 class="grow">${t}</h3>${head}${icon('X', 'close', 'Close')}</div><div class="modalbody">${body}</div>${actions ? `<div class="modalfoot">${actions}</div>` : ''}`
@@ -332,6 +344,7 @@ function modal(t, body, actions = '', head = '') {
 }
 function closeSheet() {
   leaveImport()
+  manualDraft = null
   fuelEdit = null
   if (view === 'home') selecting = null
   draft = null
@@ -341,8 +354,8 @@ function closeSheet() {
   recipeCtx = null
 }
 
-const factbar = (v, incomplete = false) =>
-  `<div class="facts">${['kcal', 'Protein', 'Carbs', 'Fat', 'Fibre'].map((t, j) => `<div><b>${incomplete && j === 4 ? (v[j] > 0 ? num(v[j]) + ' g*' : '—') : num(v[j]) + (j ? ' g' : '')}</b><span>${t}</span></div>`).join('')}</div>`
+const factbar = (v, incomplete = false, rows = []) =>
+  `<div class="facts">${['kcal', 'Protein', 'Carbs', 'Fat', 'Fibre'].map((t, j) => `<div><b>${rows.some((m) => m.v[j] == null) ? manualAmount(rows, j, v[j]) : incomplete && j === 4 ? (v[j] > 0 ? num(v[j]) + ' g*' : '—') : num(v[j]) + (j ? ' g' : '')}</b><span>${t}</span></div>`).join('')}</div>`
 
 function costsCard(w) {
   const { qty } = weekTotals(w)
@@ -482,6 +495,7 @@ function prefs() {
 document.addEventListener('submit', (e) => {
   const f = e.target
   e.preventDefault()
+  if (f.id === 'manualForm') return submitManual(f)
   if (f.id === 'libraryFilters') {
     filters = readFilters()
     closeSheet()
@@ -580,6 +594,7 @@ document.addEventListener('click', (e) => {
   if (!b) return
   const [a, p, x] = b.dataset.a.split(':'),
     i = Number(p)
+  if (a === 'manual') return manualAction(p, x)
   if (a === 'imp') {
     importAction(p, x).catch(importError)
     return
@@ -700,6 +715,7 @@ document.addEventListener('click', (e) => {
       sheet.querySelector('.why').open = true
       break
     case 'meal':
+      if (day(sel)[i].manual) return manualDetails(sel, day(sel)[i].entry)
       recipe(day(sel)[i].id, i)
       break
     case 'recipe':

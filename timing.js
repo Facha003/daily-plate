@@ -96,8 +96,9 @@ function openLunchChoice(id) {
 }
 function fuelImpact(m) {
   const ms = planned(sel),
-    totals = projectMeal(m, 2, ms).plan
-  return `<span class="fuelImpact">Day · ${summary(totals)}<br>${signed(m.v[0] - ms[2].v[0], ' kcal')} · ${signed(m.v[1] - ms[2].v[1], ' g protein')} vs current snack<br>Weekly average · ${goalCount(projectWeek(m, 2, sel), true)}/19 nutrient goals</span>`
+    totals = projectMeal(m, 2, ms).plan,
+    preview = projectWeek(m, 2, sel)
+  return `<span class="fuelImpact">Day · ${summary(totals)}<br>${signed(m.v[0] - ms[2].v[0], ' kcal')} · ${signed(m.v[1] - ms[2].v[1], ' g protein')} vs current snack<br>Weekly average · ${preview.microDiv ? goalCount(preview, true) + '/19 nutrient goals' : 'Micronutrients not tracked'}</span>`
 }
 function renderSuggestion() {
   const out = $('#fuelPreview')

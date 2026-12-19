@@ -387,7 +387,8 @@ function commitCustom(once, dateKey) {
   if (i < 0 || !validDate(dateKey)) throw Error('Choose a valid meal slot.')
   const previous = state,
     oldSlot = previous.dates[dateKey]?.[i]
-  if (once && oldSlot?.done) throw Error('This meal has already been logged.')
+  if (once && (oldSlot?.done || replacedMeal(dateKey, i)))
+    throw Error('This meal has already been logged.')
   const id = importKey('r')
   const item = {
     name: cleanFoodText(imp.title),

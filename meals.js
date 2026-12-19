@@ -188,7 +188,7 @@ function amounts(id, dairy) {
 function metrics(id, dairy) {
   return buildMeal(id, dairy).v
 }
-function day(k, budget, dairy = state.dairy) {
+function recipeDay(k, budget, dairy = state.dairy) {
   return DATA.week[dow(k)].map((base, i) => {
     let item = state.dates[k]?.[i] || {},
       id = item.id || base
@@ -232,7 +232,7 @@ function readExtraFood(saved) {
   }
   return out
 }
-function withSavedFood(ms, k) {
+function withLegacyFood(ms, k) {
   const mode = state.extraFood?.[k]
   if (!mode) return ms
   const q =
@@ -247,6 +247,17 @@ function withSavedFood(ms, k) {
 function planned(k, budget) {
   return withSavedFood(day(k, budget), k)
 }
+// A customised branded food uses only its label's nutrients. Keep its
+// existing shopping row, prices and leftover credit under the original key.
+function shoppingKeys(m, q = m.q) {
+  if (!state.imports[m.id]?.origin) return { ...q }
+  const out = {}
+  for (const [k, g] of Object.entries(q)) {
+    const f = state.foods[k]
+    addQty(out, { [f?.source === 'brand' ? f.ref : k]: g })
+  }
+  return out
+}
 function weekTotals(w, budget, gross = false) {
   let qty = {},
     costs = 0,
@@ -254,21 +265,15 @@ function weekTotals(w, budget, gross = false) {
   for (let j = 0; j < 7; j++) {
     const d = planned(shift(w, j), budget)
     days.push(d)
-    d.forEach((m) => {
+    d.forEach((row) => {
+      // Kept purchases still cost money, but never count towards meal prep or food eaten.
+      if (row.manual && (!row.original || gross)) return
+      const m = row.original || row
+      const kept = row.entry?.kept
       const used = state.dates[shift(w, j)]?.[m.i]?.used
-      // A customised branded food uses only its label's nutrients. Keep its
-      // existing shopping row, prices and leftover credit under the original key.
-      function shoppingKeys(q) {
-        if (!state.imports[m.id]?.origin) return q
-        const out = {}
-        for (const [k, g] of Object.entries(q)) {
-          const f = state.foods[k]
-          addQty(out, { [f?.source === 'brand' ? f.ref : k]: g })
-        }
-        return out
-      }
-      const groceries = shoppingKeys(m.q)
-      const buy = used && !gross ? neededFood(groceries, shoppingKeys(used)) : groceries
+      const groceries = shoppingKeys(m)
+      if (kept) for (const id of Object.keys(groceries)) if (!kept.includes(id)) delete groceries[id]
+      const buy = used && !gross ? neededFood(groceries, shoppingKeys(m, used)) : groceries
       addQty(qty, buy)
       costs += cost(buy)
     })
